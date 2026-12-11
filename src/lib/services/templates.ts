@@ -21,6 +21,7 @@ export const DEFAULT_TEMPLATES: Def[] = [
   { key: "back_in_stock", channel: "EMAIL", name: "Stok geldi", subject: "{{urun}} yeniden stokta", body: "Merhaba,\n\nBeklediğiniz {{urun}} yeniden stokta: {{link}}", marketing: false },
   { key: "abandoned_cart", channel: "EMAIL", name: "Terk edilen sepet", subject: "Sepetiniz sizi bekliyor", body: "Merhaba {{ad}},\n\nSepetinizdeki parçalar sizi bekliyor: {{link}}", marketing: true },
   { key: "birthday", channel: "EMAIL", name: "Doğum günü", subject: "İyi ki doğdunuz, {{ad}}", body: "Merhaba {{ad}},\n\nDoğum gününüzü kutlarız. Size özel kodunuz: {{kod}}", marketing: true },
+  { key: "admin_new_order", channel: "EMAIL", name: "Yeni sipariş (mağaza sahibine)", subject: "Yeni sipariş · {{siparisNo}} · {{tutar}}", body: "Yeni bir sipariş ödendi.\n\nSipariş: {{siparisNo}}\nMüşteri: {{ad}}\nTutar: {{tutar}}\n\nYönetim panelinde görüntüleyin: {{link}}" },
   { key: "newsletter_confirm", channel: "EMAIL", name: "Bülten onayı", subject: "The Lavionne Letter aboneliğinizi onaylayın", body: "Merhaba,\n\nAboneliğinizi onaylamak için: {{link}}\n\n{{slogan}}" },
   { key: "marketing", channel: "EMAIL", name: "Koleksiyon bülteni", subject: "The Lavionne Letter", body: "Yeni koleksiyon notları...\n\nAbonelikten ayrılmak için: {{link}}", marketing: true },
 ];

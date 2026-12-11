@@ -17,7 +17,7 @@ export async function dashboard(days: number, includeTest: boolean) {
       ORDER BY available ASC LIMIT 10`,
     db.$queryRaw<{ revenue: bigint | null; cost: bigint | null }[]>`
       SELECT SUM(oi."lineTotalKurus" - oi."taxKurus")::bigint AS revenue,
-             SUM(COALESCE(v."costKurus",0) * (oi."quantity" - oi."refundedQty"))::bigint AS cost
+             SUM(COALESCE(oi."unitCostKurus", v."costKurus", 0) * (oi."quantity" - oi."refundedQty"))::bigint AS cost
       FROM "OrderItem" oi JOIN "Order" o ON o."id" = oi."orderId" LEFT JOIN "ProductVariant" v ON v."id" = oi."variantId"
       WHERE o."placedAt" >= ${since} AND o."isDemo" = false AND (${includeTest} OR o."isTest" = false)
         AND o."status" IN ('PAID','PREPARING','SHIPPED','DELIVERED','PARTIALLY_REFUNDED')`,

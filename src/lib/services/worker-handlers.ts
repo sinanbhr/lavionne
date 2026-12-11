@@ -1,5 +1,6 @@
 import { db } from "../db";
 import { deliverMessage } from "./notify";
+import { sendGa4Purchase } from "./conversions";
 import { expireReservation } from "./orders";
 import { issueInvoice, issueRefundInvoice } from "./invoices";
 
@@ -23,5 +24,6 @@ export const handlers: Record<string, (p: Payload) => Promise<void>> = {
     await db.refund.update({ where: { id: refund.id }, data: { status: "PROVIDER_PENDING" } });
     throw new Error(`${paid.provider} iade API'si henüz etkin değil — panelden manuel iade ve kayıt gerekli`);
   },
+  "analytics.purchase": async (p) => { await sendGa4Purchase(String(p.orderId)); },
   "ops.alert": async (p) => { console.warn("[OPERASYON UYARISI]", JSON.stringify(p)); },
 };

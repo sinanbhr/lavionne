@@ -5,15 +5,18 @@
 | TypeScript (`tsc --noEmit`, strict) | Temiz |
 | ESLint (next + typescript + react-hooks) | 0 hata |
 | Production build (`next build`) | Başarılı |
-| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) | 25 / 25 geçti |
-| Veritabanı entegrasyon testleri (PayTR bildirimi dahil) | 12 / 12 geçti |
-| Tarayıcı E2E: 19 yönetim modülü | 19 / 19 açılıyor, konsol hatası yok, yatay taşma yok |
+| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı | 32 / 32 geçti |
+| Veritabanı entegrasyon testleri (PayTR bildirimi, reklam kaynağı, GA4/Ads dönüşümü, kârlılık dahil) | 17 / 17 geçti |
+| Tarayıcı E2E: 20 yönetim modülü | 20 / 20 açılıyor, konsol hatası yok, yatay taşma yok |
 | Tarayıcı E2E: satın alma akışı | Geçti (aşağıda) |
 | Duyarlı tasarım: 320, 375, 390, 430, 768, 1024, 1440 px × 13 mağaza sayfası | Taşma yok, konsol hatası yok |
 | Çerez / erişilebilirlik | Geçti (aşağıda) |
 
 ## Entegrasyon testleri
 Sipariş stok rezervasyonu ve idempotency · eşzamanlı son ürün (aşırı satış yok) · duraklatılmış müşteri sipariş veremez · imzalı webhook onayı, aynı/yeni olayla tekrar → tek stok düşümü, tek fatura işi · geçersiz imza reddi · başarısız ödemede stok tekrar deneme süresince tutulur, süre dolunca bırakılır · iptal → stok ve kupon kullanımı geri alınır · kupon limiti ödeme bekleyen siparişleri sayar · teslimatta puan, kısmi + tam iadede stok/puan/durum · geçersiz durum geçişi reddi · 301 zinciri ve döngü önleme.
+
+## Reklam ve kârlılık (tarayıcı + entegrasyon)
+UTM + gclid ile gelişte rıza öncesi çerez yazılmıyor, "Kabul et" sonrası `lv_kaynak` yazılıyor, sonraki doğrudan ziyaret kaynağı silmiyor, "Reddet" seçende hiç yazılmıyor · siparişe kaynak, kanal, gclid ve sipariş anındaki maliyet kaydediliyor · ödeme onayında mağaza sahibine bildirim kuyruğa alınıyor · GA4 Measurement Protocol yapılandırılmadan gönderilmiyor, yapılandırılınca bir kez gönderiliyor, rızasız siparişte iş açılmıyor · Ads CSV'si test siparişlerini almıyor ve iadeyi düşüyor · reklam harcaması ekle/sil, kâr ve ROAS hesapları · hatalı Ads kimliği reddediliyor.
 
 ## Uçtan uca akış (tarayıcı + gerçek API + worker)
 Kayıt → yanlış kod reddi → e-posta doğrulama → sepete ekleme → ödeme sayfası → sipariş (aynı idempotency anahtarıyla ikinci istek aynı siparişi ve aynı ödeme oturumunu döndürür) → test 3DS sayfası → başarılı ödeme → tekrar webhook (stok değişmez) → TEST faturası + e-postalar kuyrukta → başka müşteri siparişi açamaz (404) → yönetimden hazırlanıyor, kargo + takip no, yolda, teslim → puan kazanıldı → doğrulanmış yorum (ikinci yorum 409) → moderasyonla yayın → ürün sayfasında AggregateRating → kısmi iade (stok, puan, iade faturası) → hesap askıya alma (oturum kapanır, giriş reddedilir) → yeniden aktifleştirme → anonim yönetim/ödeme istekleri 401, farklı Origin'den POST 403.

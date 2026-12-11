@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { getCustomer } from "@/lib/session";
 import { formatTRY } from "@/lib/money";
 import { pageMeta } from "@/lib/seo";
-import { TrackOnce } from "@/components/store/Analytics";
+import { AdsConversionOnce, TrackOnce } from "@/components/store/Analytics";
+import { getSetting } from "@/lib/settings";
+import { ga4ServerReady } from "@/lib/services/conversions";
 
 export const metadata = pageMeta({ title: "Ödeme sonucu", path: "/odeme/sonuc", noindex: true });
 
@@ -13,9 +15,13 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   const o = siparis && c ? await db.order.findFirst({ where: { number: siparis, customerId: c.id }, include: { items: true } }) : null;
   if (!o) return <div className="wrap lv-page"><h1>Sipariş bulunamadı.</h1><Link href="/hesabim/siparisler">Siparişlerim ↗</Link></div>;
   const paid = ["PAID", "PREPARING", "SHIPPED", "DELIVERED"].includes(o.status);
+  const seo = await getSetting("seo");
+  // Sunucu taraflı (doğrulanmış) GA4 gönderimi açıksa tarayıcıdan purchase gönderilmez; çift sayım önlenir
+  const clientPurchase = paid && !(o.gaClientId && ga4ServerReady(seo.ga4Id));
   return (
     <div className="wrap lv-page" style={{ maxWidth: 720 }}>
-      {paid ? <TrackOnce name="purchase" params={{ transaction_id: o.number, currency: "TRY", value: o.totalKurus / 100, tax: o.taxKurus / 100, shipping: o.shippingKurus / 100, items: o.items.map((i) => ({ item_id: i.sku, item_name: i.productName, price: i.unitPriceKurus / 100, quantity: i.quantity })) }} /> : null}
+      {paid && seo.adsId && seo.adsLabel ? <AdsConversionOnce sendTo={`${seo.adsId}/${seo.adsLabel}`} value={o.totalKurus / 100} transactionId={o.number} /> : null}
+      {clientPurchase ? <TrackOnce name="purchase" params={{ transaction_id: o.number, currency: "TRY", value: o.totalKurus / 100, tax: o.taxKurus / 100, shipping: o.shippingKurus / 100, items: o.items.map((i) => ({ item_id: i.sku, item_name: i.productName, price: i.unitPriceKurus / 100, quantity: i.quantity })) }} /> : null}
       <div className="eyebrow">{o.number}</div>
       {paid ? (
         <>

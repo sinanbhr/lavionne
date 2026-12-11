@@ -22,14 +22,16 @@ const env = () => process.env.APP_ENV ?? "development";
 function csp() {
   const dev = process.env.NODE_ENV !== "production";
   const ga = "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
+  // Google Ads dönüşüm etiketi (yalnızca pazarlama çerez onayıyla yüklenir) — Google'ın CSP kılavuzundaki alan adları
+  const ads = "https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://google.com https://pagead2.googlesyndication.com";
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} ${ga}`,
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} ${ga} ${ads}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https:`,
     "font-src 'self' data:",
-    `connect-src 'self' ${ga}${dev ? " ws:" : ""}`,
-    "frame-src 'self' https://www.paytr.com https://*.iyzipay.com",
+    `connect-src 'self' ${ga} ${ads}${dev ? " ws:" : ""}`,
+    "frame-src 'self' https://www.paytr.com https://*.iyzipay.com https://td.doubleclick.net https://www.googletagmanager.com",
     "form-action 'self' https://*.iyzipay.com https://www.paytr.com",
     "frame-ancestors 'none'",
     "object-src 'none'",

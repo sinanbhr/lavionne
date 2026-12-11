@@ -13,7 +13,10 @@ Kod adaptörleri hazır; aşağıdakiler **hesap bilgisi gelene kadar test/manue
 | **İYS** | Bülten çift onaylı; İYS senkronu yok | İYS hesabı (ticari ileti göndermeden önce zorunlu) |
 | **Google Search Console** | Doğrulama meta etiketi alanı hazır; sitemap index hazır | Doğrulama kodu; Search Analytics için Google hesabı + OAuth onayı |
 | **GA4 / GTM** | Yalnızca analitik çerez onayıyla yüklenir; e-ticaret olayları (view_item, add_to_cart, begin_checkout, purchase) | Ölçüm kimliği (G-…) / GTM kimliği |
-| **Merchant Center** | Ürün feed'i: `/feeds/merchant.xml` | Merchant Center hesabı, feed kaydı |
+| **Merchant Center** | Ürün feed'i: `/feeds/merchant.xml` (her istekte veritabanından, 1 saat önbellek; varyant, indirim, stok, kargo, GTIN). Content API ile anlık gönderim yok | Merchant Center hesabı, feed kaydı (günlük/saatlik çekme) |
+| **Google Ads dönüşümü** | Tarayıcı: pazarlama çerez onayıyla, ödeme onaylı sonuç sayfasında sipariş no ile `conversion` olayı. Sunucu: PayTR ile doğrulanmış, gclid'li gerçek siparişlerin çevrimdışı dönüşüm CSV'si (iade düşülmüş değer) — panelden indirme veya `ADS_EXPORT_TOKEN` ile `/api/ads/donusumler?anahtar=…` zamanlanmış yükleme | SEO yönetimi: dönüşüm kimliği (AW-…), etiket, çevrimdışı dönüşüm adı; sunucuya `ADS_EXPORT_TOKEN` (isteğe bağlı) |
+| **GA4 sunucu taraflı satış** | PayTR onayından sonra Measurement Protocol ile `purchase` (yalnızca analitik onayı veren müşterinin `_ga` kimliğiyle; gönderilince tarayıcıdan tekrar gönderilmez) | Sunucuya `GA4_API_SECRET` + SEO yönetiminde GA4 kimliği |
+| **Reklam kaynağı ve kârlılık** | UTM/gclid/yönlendiren site çerez onayıyla siparişe yazılır; Yönetim → Reklam ve kârlılık: kanal/kampanya bazında sipariş, ciro, reklam harcaması (elle), ROAS, maliyet ve kâr | Google Ads/Meta harcamalarının otomatik çekilmesi için reklam hesabı API erişimi (şimdilik elle giriş) |
 | **Medya depolama** | Yerel disk (staging için yeterli) | Production için S3/R2 bucket önerilir |
 | **Hosting + alan adı** | Docker imajı ve compose hazır | Hosting seçimi, staging alt alan adı, PostgreSQL |
 | **Yasal metinler** | KVKK, çerez, gizlilik, mesafeli satış, ön bilgilendirme, teslimat-iade, ticari ileti metinleri **taslak** ve noindex | Avukat/KVKK danışmanı onayı, şirket bilgileri (unvan, MERSİS, VKN, adres, KEP) |

@@ -10,6 +10,20 @@ import { queueMessage } from "@/lib/services/notify";
 import { formatTRY } from "@/lib/money";
 import { siteUrl } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
+import { cookies } from "next/headers";
+import { ATTR_COOKIE, gaClientIdFromCookie, parseAttributionCookie } from "@/lib/attribution";
+
+/** Trafik kaynağı ve GA client_id — yalnızca müşterinin çerez rızası kapsamında okunur. */
+async function trafficContext() {
+  const jar = await cookies();
+  let consent = { analytics: false, marketing: false };
+  try { const c = JSON.parse(decodeURIComponent(jar.get("lv_consent")?.value ?? "")); consent = { analytics: !!c?.analytics, marketing: !!c?.marketing }; } catch { /* rıza yok */ }
+  if (!consent.analytics && !consent.marketing) return { attribution: null, gaClientId: null };
+  return {
+    attribution: parseAttributionCookie(jar.get(ATTR_COOKIE)?.value, consent.marketing),
+    gaClientId: consent.analytics ? gaClientIdFromCookie(jar.get("_ga")?.value) : null,
+  };
+}
 
 const Addr = z.object({ fullName: z.string().trim().min(2).max(80), phone: z.string().trim().regex(/^(\+90|0)?\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}$/, "Geçerli bir cep telefonu girin"), city: z.string().trim().min(2).max(40), district: z.string().trim().min(2).max(60), line: z.string().trim().min(5).max(300), postalCode: z.string().trim().max(10).optional() });
 const Billing = z.discriminatedUnion("type", [
@@ -44,6 +58,7 @@ export const POST = route(async (req) => {
   const order = await createOrderFromCart({
     customerId: c.id, cart, idempotencyKey: b.idempotencyKey, shippingAddress: b.shippingAddress, billing: b.billing,
     consentVersions: Object.fromEntries(legal.map((l) => [l.key, l.version])), note: b.note, isTest: provider.mode() !== "live",
+    ...(await trafficContext()),
   });
   const ip = (await clientIp()) ?? "127.0.0.1";
   await db.consentRecord.createMany({ data: [

@@ -31,8 +31,10 @@ export const DEFAULTS = {
     defaultTitle: "Dekoratif Mumlar ve Tasarım Objeleri | LAVIONNE",
     defaultDesc: "Lavionne ile dekoratif mumlar, vazolar ve heykelsi objeleri keşfedin. Işık, form ve dokuyla yaşam alanınıza sanat katın. Her detay bir sanat.",
     gscVerification: "", ga4Id: "", gtmId: "", metaPixelId: "", merchantId: "",
+    // Google Ads: dönüşüm kimliği (AW-…), satın alma dönüşüm etiketi, çevrimdışı dönüşüm adı (Ads → Dönüşümler → İçe aktar)
+    adsId: "", adsLabel: "", adsOfflineName: "",
   },
-  company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "" },
+  company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "", orderNotifyEmail: "" },
 };
 
 export type SettingKey = keyof typeof DEFAULTS;

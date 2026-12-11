@@ -3,6 +3,7 @@ import { StoreProvider } from "@/components/store/StoreProvider";
 import { Announce, BottomNav, Footer, Header } from "@/components/store/Chrome";
 import { Drawer } from "@/components/store/Drawer";
 import { ConsentAndWelcome } from "@/components/store/Consent";
+import { AttributionCapture } from "@/components/store/Attribution";
 import { getSetting } from "@/lib/settings";
 import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/store/JsonLd";
@@ -26,7 +27,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <BottomNav />
       </div>
       <Drawer />
-      <ConsentAndWelcome version={cookie.version} reconsentDays={cookie.reconsentDays} welcome={welcome} ga4Id={seo.ga4Id} gtmId={seo.gtmId} />
+      <ConsentAndWelcome version={cookie.version} reconsentDays={cookie.reconsentDays} welcome={welcome} ga4Id={seo.ga4Id} gtmId={seo.gtmId} adsId={seo.adsId} />
+      <AttributionCapture />
     </StoreProvider>
   );
 }

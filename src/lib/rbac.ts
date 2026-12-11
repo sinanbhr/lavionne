@@ -12,6 +12,7 @@ export const ADMIN_MODULES = [
   { key: "musteriler", label: "Müşteriler", group: "MÜŞTERİ & PAZARLAMA", perm: "customers" },
   { key: "kuponlar", label: "Kuponlar", group: "MÜŞTERİ & PAZARLAMA", perm: "marketing" },
   { key: "sadakat", label: "Müşteri sadakati", group: "MÜŞTERİ & PAZARLAMA", perm: "marketing" },
+  { key: "reklam", label: "Reklam ve kârlılık", group: "MÜŞTERİ & PAZARLAMA", perm: "marketing" },
   { key: "personel", label: "Personel avantajları", group: "MÜŞTERİ & PAZARLAMA", perm: "staff-benefits" },
   { key: "blog", label: "Blog / Journal", group: "İÇERİK", perm: "content" },
   { key: "bulten", label: "Haber bülteni", group: "İÇERİK", perm: "marketing" },

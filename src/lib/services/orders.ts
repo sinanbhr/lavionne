@@ -8,6 +8,7 @@ import { siteUrl } from "../env";
 import { getSetting } from "../settings";
 import { canTransition, ORDER_TRANSITIONS, ORDER_LABELS } from "../commerce/state";
 import { queueMessage } from "./notify";
+import { channelOf, type Attribution } from "../attribution";
 import type { CartView } from "./cart";
 
 type Tx = Prisma.TransactionClient;
@@ -34,6 +35,7 @@ async function nextOrderNumber(tx: Tx): Promise<string> {
 export async function createOrderFromCart(input: {
   customerId: string; cart: CartView; idempotencyKey: string;
   shippingAddress: ShippingAddressInput; billing: BillingInput; consentVersions: Record<string, string>; note?: string; isTest: boolean; couponId?: string;
+  attribution?: Attribution | null; gaClientId?: string | null;
 }) {
   const existing = await db.order.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
   if (existing) return existing;
@@ -79,6 +81,10 @@ export async function createOrderFromCart(input: {
         couponCode: pricing.appliedCoupon, shippingAddress: input.shippingAddress, billing: input.billing,
         invoiceType: input.billing.type, pricingSnapshot: JSON.parse(JSON.stringify(pricing)), consentVersions: input.consentVersions,
         note: input.note, isTest: input.isTest, isDemo: customer.isDemo,
+        trafficSource: input.attribution?.source ?? null, trafficMedium: input.attribution?.medium ?? null,
+        trafficCampaign: input.attribution?.campaign ?? null, trafficChannel: channelOf(input.attribution),
+        attribution: input.attribution ? (input.attribution as Prisma.InputJsonValue) : undefined,
+        gclid: input.attribution?.gclid ?? null, gaClientId: input.gaClientId ?? null,
         items: {
           create: pricing.lines.map((l) => {
             const v = variants.find((x) => x.id === l.variantId)!;
@@ -86,6 +92,7 @@ export async function createOrderFromCart(input: {
               productId: l.productId, variantId: l.variantId, productName: l.name, variantName: v.name, sku: v.sku,
               imageUrl: v.product.images[0]?.media.url ?? null, unitPriceKurus: l.unitKurus, quantity: l.quantity,
               discountKurus: l.discountKurus, taxRateBps: l.taxRateBps, taxKurus: l.taxKurus, lineTotalKurus: l.netKurus,
+              unitCostKurus: v.costKurus ?? null,
             };
           }),
         },
@@ -154,6 +161,14 @@ export async function confirmPayment(paymentId: string, info: { providerPayId?: 
     await queueMessage({ channel: "EMAIL", templateKey: "payment_success", to: order.customer.email, vars: { ad: order.customer.name, siparisNo: order.number, tutar: formatTRY(order.totalKurus), link }, dedupeKey: `paid:${order.id}` }, tx);
     const inv = await getSetting("invoice");
     if (inv.issueOn === "PAID") await enqueue("invoice.issue", { orderId: order.id }, { dedupeKey: `inv:${order.id}` }, tx);
+    // Mağaza sahibine yeni sipariş bildirimi (Yetkiler ve ayarlar → Şirket bilgileri → Sipariş bildirim e-postası)
+    const company = await getSetting("company");
+    const notifyTo = (company.orderNotifyEmail || company.email).trim();
+    if (notifyTo && !order.isDemo) {
+      await queueMessage({ channel: "EMAIL", templateKey: "admin_new_order", to: notifyTo, vars: { ad: order.customer.name, siparisNo: order.number, tutar: formatTRY(order.totalKurus), link: `${siteUrl()}/admin/siparisler/${order.id}` }, dedupeKey: `adminpaid:${order.id}` }, tx);
+    }
+    // Doğrulanmış satış: GA4 sunucu taraflı purchase (yapılandırılmamışsa iş atlanır)
+    if (order.gaClientId && !order.isDemo) await enqueue("analytics.purchase", { orderId: order.id }, { dedupeKey: `ga4:${order.id}` }, tx);
     await audit({ actorType: info.actor === "webhook" ? "webhook" : "system", action: "order.paid", entity: "Order", entityId: order.id, after: { status: "PAID" } }, tx);
     return { duplicate: false };
   });

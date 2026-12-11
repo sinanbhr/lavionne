@@ -35,6 +35,8 @@ export default async function Settings({ searchParams }: { searchParams: SP }) {
     ["e-Arşiv/e-Fatura entegratörü", false, "Entegratör seçimi ve API bilgileri bekleniyor — şu an TEST faturası"],
     ["Kargo firması API", false, "Firma ve API bilgisi bekleniyor — şu an manuel takip numarası"],
     ["Google Search Console OAuth", false, "Google hesabı bekleniyor"],
+    ["GA4 sunucu taraflı satış (Measurement Protocol)", set("GA4_API_SECRET"), "GA4_API_SECRET (GA4 → Veri akışı → Measurement Protocol API gizli anahtarı) + SEO ekranında GA4 kimliği"],
+    ["Google Ads çevrimdışı dönüşüm dosyası", set("ADS_EXPORT_TOKEN"), "ADS_EXPORT_TOKEN (zamanlanmış yükleme bağlantısı için) + SEO ekranında çevrimdışı dönüşüm adı"],
   ];
   return (
     <>
@@ -84,6 +86,7 @@ export default async function Settings({ searchParams }: { searchParams: SP }) {
             <div className="row2"><label>MERSİS no<input name="mersis" defaultValue={company.mersis} /></label><label>KEP adresi<input name="kep" defaultValue={company.kep} /></label></div>
             <label>Adres<textarea name="address" defaultValue={company.address} /></label>
             <div className="row2"><label>Telefon<input name="phone" defaultValue={company.phone} /></label><label>E-posta<input name="email" type="email" defaultValue={company.email} /></label></div>
+            <label>Yeni sipariş bildirim e-postası (boşsa yukarıdaki e-posta)<input name="orderNotifyEmail" type="email" defaultValue={company.orderNotifyEmail} /></label>
             <button className="mini primary">Kaydet</button>
           </form>
         </Panel>

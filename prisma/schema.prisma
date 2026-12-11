@@ -445,6 +445,15 @@ model Order {
   note            String?
   isDemo          Boolean            @default(false)
   isTest          Boolean            @default(false) // sandbox ödeme ile oluşturuldu
+  // Reklam/trafik kaynağı (çerez rızasına bağlı yakalanır; tıklama kimlikleri yalnızca pazarlama rızasıyla)
+  trafficSource   String?
+  trafficMedium   String?
+  trafficCampaign String?
+  trafficChannel  String?
+  attribution     Json?
+  gclid           String?
+  gaClientId      String?
+  ga4SentAt       DateTime?
   placedAt        DateTime           @default(now())
   paidAt          DateTime?
   deliveredAt     DateTime?
@@ -460,6 +469,7 @@ model Order {
 
   @@index([customerId])
   @@index([status, placedAt])
+  @@index([trafficChannel, placedAt])
 }
 
 model OrderItem {
@@ -478,6 +488,7 @@ model OrderItem {
   taxRateBps     Int
   taxKurus       Int
   lineTotalKurus Int
+  unitCostKurus  Int? // sipariş anındaki ürün maliyeti (kârlılık raporu)
   refundedQty    Int     @default(0)
   review         Review?
 }
@@ -760,6 +771,20 @@ model GoneUrl {
   id        String   @id @default(cuid())
   path      String   @unique
   createdAt DateTime @default(now())
+}
+
+// ───────────── Reklam harcaması (kârlılık raporu) ─────────────
+model AdSpend {
+  id          String   @id @default(cuid())
+  day         DateTime @db.Date
+  channel     String // Google Ads | Meta reklam | ...
+  campaign    String?
+  amountKurus Int // KDV hariç harcama
+  note        String?
+  staffId     String?
+  createdAt   DateTime @default(now())
+
+  @@index([day])
 }
 
 // ───────────── Ayarlar / marka / iletişim ─────────────

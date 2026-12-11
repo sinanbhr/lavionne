@@ -49,11 +49,15 @@ export const saveSeoSettings = adminAction("seo", async (fd, { staff }) => {
   if (gtmId && !/^GTM-[A-Z0-9]{4,}$/.test(gtmId)) throw new UserError("GTM kimliği GTM-XXXXXX biçiminde olmalı");
   if (merchantId && !/^\d{5,}$/.test(merchantId)) throw new UserError("Merchant Center kimliği yalnızca rakam olmalı");
   if (metaPixelId && !/^\d{6,}$/.test(metaPixelId)) throw new UserError("Meta Pixel kimliği yalnızca rakam olmalı");
+  const adsId = str(fd, "adsId").toUpperCase(), adsLabel = str(fd, "adsLabel"), adsOfflineName = str(fd, "adsOfflineName").slice(0, 100);
+  if (adsId && !/^AW-\d{6,}$/.test(adsId)) throw new UserError("Google Ads dönüşüm kimliği AW-123456789 biçiminde olmalı");
+  if (adsLabel && !/^[A-Za-z0-9_-]{6,40}$/.test(adsLabel)) throw new UserError("Google Ads dönüşüm etiketi geçersiz");
+  if (adsLabel && !adsId) throw new UserError("Dönüşüm etiketi için önce Google Ads dönüşüm kimliğini girin");
   const gsc = str(fd, "gscVerification").replace(/.*content="([^"]+)".*/, "$1");
   if (gsc && !/^[A-Za-z0-9_-]{20,}$/.test(gsc)) throw new UserError("Search Console doğrulama kodu geçersiz (meta etiketin content değeri)");
   const titleTemplate = str(fd, "titleTemplate");
   if (!titleTemplate.includes("%s")) throw new UserError("Başlık şablonu %s içermeli");
-  const data = { titleTemplate, defaultTitle: str(fd, "defaultTitle"), defaultDesc: str(fd, "defaultDesc"), gscVerification: gsc, ga4Id, gtmId, merchantId, metaPixelId };
+  const data = { titleTemplate, defaultTitle: str(fd, "defaultTitle"), defaultDesc: str(fd, "defaultDesc"), gscVerification: gsc, ga4Id, gtmId, merchantId, metaPixelId, adsId, adsLabel, adsOfflineName };
   await setSetting("seo", data);
   await audit({ staffId: staff.id, action: "seo.settings", entity: "Setting", entityId: "seo", after: data });
   return "SEO ve Google ayarları kaydedildi";

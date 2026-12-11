@@ -48,6 +48,7 @@ export default async function Seo({ searchParams }: { searchParams: SP }) {
     ["Search Console doğrulama", !!seo.gscVerification, seo.gscVerification ? "Meta etiket ekleniyor" : "Kod bekleniyor"],
     ["GA4 ölçüm kimliği", !!seo.ga4Id, seo.ga4Id ? "Yalnızca analitik çerez onayıyla yüklenir" : "Kimlik bekleniyor"],
     ["Merchant Center", !!seo.merchantId, "Ürün feed'i: /feeds/merchant.xml"],
+    ["Google Ads dönüşümü", !!(seo.adsId && seo.adsLabel), seo.adsId && seo.adsLabel ? "Pazarlama çerez onayıyla, ödeme onayından sonra" : "Dönüşüm kimliği ve etiketi bekleniyor"],
     ["Search Console OAuth / Search Analytics API", false, "Google hesabı ve OAuth onayı bekleniyor (tıklama, gösterim, CTR, ortalama sıra)"],
     ["Üretim alan adı ve HTTPS", env === "production", siteUrl()],
     ["Ürün görsellerinde alt metin", missingAlt === 0, missingAlt ? `${missingAlt} görselde eksik` : "Tamam"],
@@ -78,6 +79,11 @@ export default async function Seo({ searchParams }: { searchParams: SP }) {
           <div className="row2">
             <label>Merchant Center kimliği<input name="merchantId" defaultValue={seo.merchantId} /></label>
             <label>Meta Pixel kimliği<input name="metaPixelId" defaultValue={seo.metaPixelId} /></label>
+          </div>
+          <div className="row3">
+            <label>Google Ads dönüşüm kimliği<input name="adsId" defaultValue={seo.adsId} placeholder="AW-123456789" /></label>
+            <label>Google Ads satın alma dönüşüm etiketi<input name="adsLabel" defaultValue={seo.adsLabel} placeholder="AbC-D_efG1hIjk" /></label>
+            <label>Google Ads çevrimdışı dönüşüm adı<input name="adsOfflineName" defaultValue={seo.adsOfflineName} placeholder="Doğrulanmış satış" /></label>
           </div>
           <p className="hint">Bu kimlikler gizli değildir; API anahtarları ve OAuth sırları panele değil, sunucu ortam değişkenlerine girilir.</p>
           <button className="mini primary">Kaydet</button>
