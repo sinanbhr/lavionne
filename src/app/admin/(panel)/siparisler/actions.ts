@@ -1,0 +1,82 @@
+"use server";
+import type { OrderStatus, ShipmentStatus } from "@prisma/client";
+import { db } from "@/lib/db";
+import { adminAction, bool, int, str, optStr } from "@/lib/admin-action";
+import { cancelOrder, changeOrderStatus, createRefund, OrderError } from "@/lib/services/orders";
+import { canTransition, SHIPMENT_TRANSITIONS } from "@/lib/commerce/state";
+import { CARRIER_TRACKING_URLS } from "@/lib/integrations/shipping";
+import { audit } from "@/lib/audit";
+import { enqueue } from "@/lib/jobs";
+import { queueMessage } from "@/lib/services/notify";
+import { siteUrl } from "@/lib/env";
+
+export const setStatus = adminAction("orders", async (fd, { staff }) => {
+  await changeOrderStatus(str(fd, "orderId"), str(fd, "status") as OrderStatus, staff.id, optStr(fd, "note") ?? undefined);
+  return "Sipariş durumu güncellendi";
+});
+
+export const cancel = adminAction("orders", async (fd, { staff }) => {
+  const reason = str(fd, "reason");
+  if (!reason) throw new OrderError("İptal gerekçesi zorunlu");
+  await cancelOrder(str(fd, "orderId"), staff.id, reason);
+  return "Sipariş iptal edildi; stok ve faydalar geri alındı";
+});
+
+export const addShipment = adminAction("orders", async (fd, { staff }) => {
+  const orderId = str(fd, "orderId");
+  const carrier = str(fd, "carrier");
+  const trackingNo = str(fd, "trackingNo");
+  if (!carrier || !trackingNo) throw new OrderError("Kargo firması ve takip numarası zorunlu");
+  const order = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { customer: true } });
+  const urlBase = CARRIER_TRACKING_URLS[carrier];
+  await db.shipment.create({ data: { orderId, carrier, mode: "manual", trackingNo, trackingUrl: urlBase ? `${urlBase}${encodeURIComponent(trackingNo)}` : null, status: "IN_TRANSIT", isReturn: bool(fd, "isReturn"), events: { create: { status: "IN_TRANSIT", message: "Kargoya verildi", occurredAt: new Date(), source: "manual" } } } });
+  await audit({ staffId: staff.id, action: "shipment.create", entity: "Order", entityId: orderId, after: { carrier, trackingNo } });
+  if (!bool(fd, "isReturn")) {
+    if (order.status === "PAID") await changeOrderStatus(orderId, "PREPARING", staff.id, "Kargo hazırlığı");
+    await changeOrderStatus(orderId, "SHIPPED", staff.id, `${carrier} · ${trackingNo}`);
+    const vars = { ad: order.customer.name, siparisNo: order.number, takipNo: trackingNo, kargoFirmasi: carrier, link: `${siteUrl()}/siparis-takibi` };
+    await queueMessage({ channel: "EMAIL", templateKey: "shipping", to: order.customer.email, vars, dedupeKey: `ship:${orderId}:${trackingNo}` });
+    if (order.customer.phone) await queueMessage({ channel: "SMS", templateKey: "shipping", to: order.customer.phone, vars, dedupeKey: `shipsms:${orderId}:${trackingNo}` });
+  }
+  return "Gönderi kaydedildi";
+});
+
+export const addShipmentEvent = adminAction("orders", async (fd, { staff }) => {
+  const shipmentId = str(fd, "shipmentId");
+  const status = str(fd, "status") as ShipmentStatus;
+  const s = await db.shipment.findUniqueOrThrow({ where: { id: shipmentId } });
+  if (s.status !== status && !canTransition(SHIPMENT_TRANSITIONS, s.status, status)) throw new OrderError("Geçersiz gönderi durumu geçişi");
+  await db.shipment.update({ where: { id: shipmentId }, data: { status, events: { create: { status, message: optStr(fd, "message"), location: optStr(fd, "location"), occurredAt: new Date(), source: "manual" } } } });
+  await audit({ staffId: staff.id, action: "shipment.event", entity: "Shipment", entityId: shipmentId, after: { status } });
+  if (status === "DELIVERED" && !s.isReturn) {
+    const o = await db.order.findUniqueOrThrow({ where: { id: s.orderId } });
+    if (o.status === "SHIPPED") await changeOrderStatus(o.id, "DELIVERED", staff.id, "Kargo teslim etti");
+  }
+  return "Kargo durumu güncellendi";
+});
+
+export const refund = adminAction("orders", async (fd, { staff }) => {
+  const orderId = str(fd, "orderId");
+  const items = await db.orderItem.findMany({ where: { orderId } });
+  const lines = items.map((i) => ({ orderItemId: i.id, qty: int(fd, `qty_${i.id}`) })).filter((l) => l.qty > 0);
+  if (!lines.length) throw new OrderError("İade edilecek ürün adedi seçin");
+  const reason = str(fd, "reason");
+  if (!reason) throw new OrderError("İade gerekçesi zorunlu");
+  const r = await createRefund(orderId, lines, reason, bool(fd, "restock"), staff.id);
+  return `İade oluşturuldu (${(r.amountKurus / 100).toFixed(2)} ₺). Sağlayıcı iadesi kuyrukta.`;
+});
+
+export const addNote = adminAction("orders", async (fd, { staff }) => {
+  const msg = str(fd, "note");
+  if (!msg) throw new OrderError("Not boş olamaz");
+  await db.orderEvent.create({ data: { orderId: str(fd, "orderId"), kind: "note", message: msg.slice(0, 1000), actor: `staff:${staff.id}` } });
+  return "Not eklendi";
+});
+
+export const retryInvoice = adminAction("finance", async (fd, { staff }) => {
+  const orderId = str(fd, "orderId");
+  await db.job.deleteMany({ where: { dedupeKey: `inv:${orderId}`, status: { in: ["DONE", "DEAD", "FAILED"] } } });
+  await enqueue("invoice.issue", { orderId }, { dedupeKey: `inv:${orderId}` });
+  await audit({ staffId: staff.id, action: "invoice.retry", entity: "Order", entityId: orderId });
+  return "Fatura işlemi kuyruğa alındı";
+});

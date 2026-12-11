@@ -1,0 +1,829 @@
+// LA VIONNE — veri modeli
+// Para tutarları kuruş (Int) olarak saklanır. Tüm zaman damgaları UTC; görüntüleme Europe/Istanbul.
+// `isDemo` alanı yalnızca geliştirme seed verisini işaretler; production'da demo kayıt oluşturulamaz.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Personel / yetki ─────────────
+enum StaffRole {
+  OWNER
+  ADMIN
+  OPERATIONS
+  CONTENT
+  FINANCE
+  SUPPORT
+}
+
+model StaffUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  role         StaffRole      @default(SUPPORT)
+  permissions  String[] // rol üstüne ek izinler
+  mfaSecret    String? // TOTP sırrı (şifreli)
+  mfaEnabled   Boolean        @default(false)
+  active       Boolean        @default(true)
+  lastLoginAt  DateTime?
+  failedLogins Int            @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     StaffSession[]
+  auditLogs    AuditLog[]
+  staffBenefit StaffBenefit?
+}
+
+model StaffSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  staffId   String
+  staff     StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  mfaPassed Boolean   @default(false)
+  ip        String?
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([staffId])
+}
+
+model AuditLog {
+  id        String     @id @default(cuid())
+  staffId   String?
+  staff     StaffUser? @relation(fields: [staffId], references: [id])
+  actorType String // staff | customer | system | webhook
+  action    String // ör. product.update
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  reason    String?
+  ip        String?
+  createdAt DateTime   @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+// ───────────── Müşteri / CRM ─────────────
+enum CustomerStatus {
+  ACTIVE
+  PAUSED // yeni alışveriş engellenir
+  SUSPENDED // oturumlar iptal edilir
+}
+
+model Customer {
+  id              String                 @id @default(cuid())
+  email           String                 @unique
+  name            String
+  phone           String?
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  status          CustomerStatus         @default(ACTIVE)
+  birthDate       DateTime?
+  segment         String?
+  notes           String?
+  isDemo          Boolean                @default(false)
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  sessions        CustomerSession[]
+  tokens          CustomerToken[]
+  addresses       Address[]
+  orders          Order[]
+  consents        ConsentRecord[]
+  statusHistory   CustomerStatusChange[]
+  reviews         Review[]
+  favorites       Favorite[]
+  loyaltyAccount  LoyaltyAccount?
+  carts           Cart[]
+  couponUsages    CouponUsage[]
+  staffBenefit    StaffBenefit?
+
+  @@index([status])
+}
+
+model CustomerSession {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  ip         String?
+  userAgent  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId])
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+model CustomerToken {
+  id         String       @id @default(cuid())
+  customerId String
+  customer   Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  purpose    TokenPurpose
+  codeHash   String
+  attempts   Int          @default(0)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([customerId, purpose])
+}
+
+model CustomerStatusChange {
+  id         String         @id @default(cuid())
+  customerId String
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  from       CustomerStatus
+  to         CustomerStatus
+  reason     String
+  staffId    String?
+  createdAt  DateTime       @default(now())
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title      String
+  fullName   String
+  phone      String
+  city       String
+  district   String
+  line       String
+  postalCode String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+enum ConsentKind {
+  KVKK_NOTICE
+  DISTANCE_SALES
+  PRELIMINARY_INFO
+  MARKETING_EMAIL
+  MARKETING_SMS
+  COOKIE
+}
+
+model ConsentRecord {
+  id         String      @id @default(cuid())
+  customerId String?
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+  email      String?
+  kind       ConsentKind
+  granted    Boolean
+  docVersion String?
+  detail     Json? // çerez kategorileri vb.
+  source     String // checkout | account | newsletter | cookie-banner
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime    @default(now())
+
+  @@index([customerId, kind])
+  @@index([email, kind])
+}
+
+model Favorite {
+  customerId String
+  productId  String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([customerId, productId])
+}
+
+// ───────────── Katalog ─────────────
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  imageId     String?
+  image       Media?     @relation(fields: [imageId], references: [id])
+  sortOrder   Int        @default(0)
+  active      Boolean    @default(true)
+  archivedAt  DateTime?
+  seoTitle    String?
+  seoDesc     String?
+  noindex     Boolean    @default(false)
+  isDemo      Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  products    Product[]
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+model Product {
+  id            String           @id @default(cuid())
+  name          String
+  slug          String           @unique
+  shortDesc     String?
+  description   String?
+  careInfo      String?
+  deliveryInfo  String?
+  categoryId    String?
+  category      Category?        @relation(fields: [categoryId], references: [id])
+  status        PublishStatus    @default(DRAFT)
+  publishAt     DateTime?
+  taxRateBps    Int              @default(2000) // KDV, baz puan (2000 = %20) — mali müşavir onayı gerekir
+  seoTitle      String?
+  seoDesc       String?
+  noindex       Boolean          @default(false)
+  featured      Boolean          @default(false)
+  featuredOrder Int              @default(0)
+  isDemo        Boolean          @default(false)
+  archivedAt    DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  variants      ProductVariant[]
+  images        ProductImage[]
+  reviews       Review[]
+  favorites     Favorite[]
+
+  @@index([status, categoryId])
+}
+
+model ProductVariant {
+  id             String             @id @default(cuid())
+  productId      String
+  product        Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku            String             @unique
+  barcode        String?
+  name           String             @default("Standart")
+  options        Json? // { renk: "Fildişi", ölçü: "M" }
+  priceKurus     Int
+  salePriceKurus Int?
+  costKurus      Int?
+  stock          Int                @default(0)
+  reserved       Int                @default(0)
+  lowStockAt     Int                @default(3)
+  weightGr       Int?
+  active         Boolean            @default(true)
+  sortOrder      Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  movements      StockMovement[]
+  reservations   StockReservation[]
+  cartItems      CartItem[]
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media   @relation(fields: [mediaId], references: [id])
+  alt       String
+  sortOrder Int     @default(0)
+}
+
+model Media {
+  id         String         @id @default(cuid())
+  url        String
+  storageKey String         @unique
+  mime       String
+  width      Int?
+  height     Int?
+  sizeBytes  Int
+  alt        String?
+  createdAt  DateTime       @default(now())
+  products   ProductImage[]
+  categories Category[]
+  posts      BlogPost[]
+}
+
+enum StockMovementType {
+  INITIAL
+  ADJUSTMENT
+  SALE
+  RETURN
+  CANCEL
+  RESERVATION
+  RELEASE
+}
+
+model StockMovement {
+  id        String            @id @default(cuid())
+  variantId String
+  variant   ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  type      StockMovementType
+  quantity  Int // + giriş / - çıkış
+  reason    String?
+  orderId   String?
+  staffId   String?
+  createdAt DateTime          @default(now())
+
+  @@index([variantId, createdAt])
+}
+
+model StockReservation {
+  id        String         @id @default(cuid())
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  quantity  Int
+  expiresAt DateTime
+  status    String         @default("ACTIVE") // ACTIVE | CONSUMED | RELEASED
+
+  @@index([status, expiresAt])
+}
+
+model HomeSettings {
+  id            Int      @id @default(1)
+  featuredTitle String   @default("Öne çıkanlar.")
+  showBest      Boolean  @default(true)
+  bestDays      Int      @default(30)
+  blocks        Json?
+  updatedAt     DateTime @updatedAt
+}
+
+// ───────────── Sepet / sipariş ─────────────
+model Cart {
+  id         String     @id @default(cuid())
+  tokenHash  String     @unique // anonim sepet çerezi
+  customerId String?
+  customer   Customer?  @relation(fields: [customerId], references: [id])
+  couponCode String?
+  updatedAt  DateTime   @updatedAt
+  createdAt  DateTime   @default(now())
+  items      CartItem[]
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  cartId    String
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+
+  @@unique([cartId, variantId])
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  PAYMENT_FAILED
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING_3DS
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum ShipmentStatus {
+  NOT_CREATED
+  LABEL_CREATED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  RETURNED
+  EXCEPTION
+}
+
+enum InvoiceType {
+  INDIVIDUAL
+  CORPORATE
+}
+
+model Order {
+  id              String             @id @default(cuid())
+  number          String             @unique // LV-100001
+  customerId      String
+  customer        Customer           @relation(fields: [customerId], references: [id])
+  status          OrderStatus        @default(PENDING_PAYMENT)
+  idempotencyKey  String             @unique
+  subtotalKurus   Int
+  discountKurus   Int                @default(0)
+  loyaltyKurus    Int                @default(0)
+  shippingKurus   Int                @default(0)
+  taxKurus        Int
+  totalKurus      Int
+  currency        String             @default("TRY")
+  couponCode      String?
+  shippingAddress Json // snapshot
+  billing         Json // snapshot: tip, ad/unvan, vergi dairesi, VKN/TCKN(maskeli değil — yalnızca gerektiğinde), adres
+  invoiceType     InvoiceType        @default(INDIVIDUAL)
+  pricingSnapshot Json // indirim/vergi hesap detayı
+  consentVersions Json?
+  note            String?
+  isDemo          Boolean            @default(false)
+  isTest          Boolean            @default(false) // sandbox ödeme ile oluşturuldu
+  placedAt        DateTime           @default(now())
+  paidAt          DateTime?
+  deliveredAt     DateTime?
+  cancelledAt     DateTime?
+  updatedAt       DateTime           @updatedAt
+  items           OrderItem[]
+  payments        Payment[]
+  shipments       Shipment[]
+  invoices        Invoice[]
+  refunds         Refund[]
+  events          OrderEvent[]
+  reservations    StockReservation[]
+
+  @@index([customerId])
+  @@index([status, placedAt])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  variantId      String
+  productName    String
+  variantName    String
+  sku            String
+  imageUrl       String?
+  unitPriceKurus Int
+  quantity       Int
+  discountKurus  Int     @default(0)
+  taxRateBps     Int
+  taxKurus       Int
+  lineTotalKurus Int
+  refundedQty    Int     @default(0)
+  review         Review?
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      String // status | payment | shipment | invoice | note
+  from      String?
+  to        String?
+  message   String?
+  actor     String?
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider       String // iyzico | paytr | mock
+  mode           String // sandbox | live | mock
+  status         PaymentStatus @default(INITIATED)
+  amountKurus    Int
+  providerToken  String?       @unique
+  providerPayId  String?
+  conversationId String        @unique
+  rawLast        Json?
+  failureReason  String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventKey    String // sağlayıcı olay kimliği / imza özeti — tekrarları engeller
+  payload     Json
+  verified    Boolean
+  processedAt DateTime?
+  error       String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([provider, eventKey])
+}
+
+model Refund {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amountKurus Int
+  items       Json // [{orderItemId, qty}]
+  reason      String
+  status      String   @default("REQUESTED") // REQUESTED | APPROVED | PROVIDER_PENDING | COMPLETED | REJECTED
+  providerRef String?
+  restock     Boolean  @default(true)
+  staffId     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Shipment {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  carrier     String // manual | yurtici | aras | mng | ...
+  mode        String // manual | sandbox | live
+  trackingNo  String?
+  trackingUrl String?
+  labelUrl    String?
+  status      ShipmentStatus  @default(NOT_CREATED)
+  isReturn    Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  events      ShipmentEvent[]
+}
+
+model ShipmentEvent {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  status     String
+  location   String?
+  message    String?
+  occurredAt DateTime
+  source     String // manual | carrier
+}
+
+model Invoice {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind       String // E_ARSIV | E_FATURA | IADE
+  provider   String // mock | <entegratör>
+  mode       String // mock | sandbox | live
+  status     String   @default("QUEUED") // QUEUED | ISSUED | FAILED | CANCELLED
+  number     String?
+  uuid       String?
+  pdfUrl     String?
+  totalKurus Int
+  error      String?
+  isLegal    Boolean  @default(false) // yalnızca gerçek entegratörden onaylı belge true olur
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Review {
+  id           String    @id @default(cuid())
+  productId    String
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orderItemId  String    @unique
+  orderItem    OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  rating       Int
+  title        String?
+  body         String
+  status       String    @default("PENDING") // PENDING | PUBLISHED | REJECTED
+  rejectReason String?
+  moderatedBy  String?
+  moderatedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([productId, status])
+}
+
+// ───────────── Pazarlama ─────────────
+model Coupon {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  kind             String // PERCENT | AMOUNT | FREE_SHIPPING
+  value            Int // PERCENT: baz puan, AMOUNT: kuruş
+  minCartKurus     Int           @default(0)
+  maxDiscountKurus Int?
+  startsAt         DateTime?
+  endsAt           DateTime?
+  usageLimit       Int?
+  perCustomer      Int?          @default(1)
+  usedCount        Int           @default(0)
+  productIds       String[]
+  categoryIds      String[]
+  segments         String[]
+  stackable        Boolean       @default(false)
+  active           Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  usages           CouponUsage[]
+}
+
+model CouponUsage {
+  id         String   @id @default(cuid())
+  couponId   String
+  coupon     Coupon   @relation(fields: [couponId], references: [id])
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  orderId    String   @unique
+  reversed   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model LoyaltyTier {
+  id            String  @id @default(cuid())
+  name          String
+  minSpendKurus Int
+  earnRateBps   Int // her 1 TL için kazanılan puan oranı
+  perks         String?
+  sortOrder     Int     @default(0)
+}
+
+model LoyaltySettings {
+  id              Int     @id @default(1)
+  enabled         Boolean @default(true)
+  pointValueKurus Int     @default(1) // 1 puan = 1 kuruş
+  expiryDays      Int     @default(365)
+  maxRedeemBps    Int     @default(2000) // sepetin en fazla %20'si
+}
+
+model LoyaltyAccount {
+  id           String               @id @default(cuid())
+  customerId   String               @unique
+  customer     Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  balance      Int                  @default(0)
+  tierId       String?
+  transactions LoyaltyTransaction[]
+}
+
+model LoyaltyTransaction {
+  id        String         @id @default(cuid())
+  accountId String
+  account   LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  points    Int
+  kind      String // EARN | REDEEM | EXPIRE | REVERSAL | ADJUST
+  orderId   String?
+  expiresAt DateTime?
+  note      String?
+  createdAt DateTime       @default(now())
+
+  @@unique([orderId, kind])
+}
+
+model StaffBenefit {
+  id                String     @id @default(cuid())
+  staffId           String?    @unique
+  staff             StaffUser? @relation(fields: [staffId], references: [id])
+  customerId        String     @unique
+  customer          Customer   @relation(fields: [customerId], references: [id])
+  discountBps       Int
+  monthlyLimitKurus Int
+  validUntil        DateTime?
+  active            Boolean    @default(true)
+  createdAt         DateTime   @default(now())
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  status         String    @default("PENDING") // PENDING | SUBSCRIBED | UNSUBSCRIBED
+  confirmHash    String?
+  unsubToken     String    @unique
+  source         String
+  consentText    String
+  iysSynced      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+}
+
+// ───────────── İçerik / SEO ─────────────
+model BlogPost {
+  id                String        @id @default(cuid())
+  title             String
+  slug              String        @unique
+  excerpt           String?
+  body              String
+  category          String?
+  author            String?
+  coverId           String?
+  cover             Media?        @relation(fields: [coverId], references: [id])
+  coverAlt          String?
+  readMinutes       Int           @default(3)
+  status            PublishStatus @default(DRAFT)
+  publishAt         DateTime?
+  seoTitle          String?
+  seoDesc           String?
+  focusKeyword      String?
+  noindex           Boolean       @default(false)
+  relatedProductIds String[]
+  isDemo            Boolean       @default(false)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model Page {
+  id         String        @id @default(cuid())
+  key        String        @unique // hikayemiz, kvkk, mesafeli-satis...
+  title      String
+  slug       String        @unique
+  body       String
+  version    String        @default("taslak-1")
+  status     PublishStatus @default(DRAFT)
+  legalDraft Boolean       @default(false) // hukuk onayı bekleyen taslak
+  seoTitle   String?
+  seoDesc    String?
+  noindex    Boolean       @default(false)
+  updatedAt  DateTime      @updatedAt
+  createdAt  DateTime      @default(now())
+}
+
+model Redirect {
+  id         String   @id @default(cuid())
+  fromPath   String   @unique
+  toPath     String
+  statusCode Int      @default(301)
+  auto       Boolean  @default(false)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model GoneUrl {
+  id        String   @id @default(cuid())
+  path      String   @unique
+  createdAt DateTime @default(now())
+}
+
+// ───────────── Ayarlar / marka / iletişim ─────────────
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  key       String // verify, welcome, order...
+  channel   String // EMAIL | SMS
+  name      String
+  subject   String?
+  body      String
+  active    Boolean  @default(true)
+  marketing Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@unique([key, channel])
+}
+
+model OutboundMessage {
+  id            String    @id @default(cuid())
+  channel       String
+  templateKey   String
+  to            String
+  subject       String?
+  body          String
+  status        String    @default("QUEUED") // QUEUED | SENT | FAILED | TEST_LOGGED | SKIPPED_NO_PROVIDER
+  provider      String?
+  providerMsgId String?
+  error         String?
+  attempts      Int       @default(0)
+  dedupeKey     String?   @unique
+  createdAt     DateTime  @default(now())
+  sentAt        DateTime?
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json
+  status      String    @default("PENDING") // PENDING | RUNNING | DONE | FAILED | DEAD
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(6)
+  runAt       DateTime  @default(now())
+  lockedAt    DateTime?
+  lastError   String?
+  dedupeKey   String?   @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, runAt])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+model OrderCounter {
+  id    Int @id @default(1)
+  value Int @default(100000)
+}

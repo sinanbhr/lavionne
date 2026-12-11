@@ -1,0 +1,95 @@
+/* LA VIONNE — V9 üzerine yalnızca gerçek uygulamanın gerektirdiği eklemeler (yeni sayfalar, durumlar).
+   V9 görsel dili korunur: aynı renk değişkenleri, tipografi ve bileşen sınıfları kullanılır. */
+.skip-link{position:absolute;left:-999px;top:8px;z-index:999;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px}
+.skip-link:focus{left:8px}
+.lv-page{padding-block:clamp(28px,5vw,64px)}
+.lv-page h1{font-size:clamp(38px,6vw,72px);letter-spacing:-.05em;line-height:.95;margin:10px 0 18px}
+.lv-breadcrumb{font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px;color:#77756d}
+.lv-breadcrumb a{text-decoration:none}
+.lv-pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:start}
+.lv-pdp-gallery{display:grid;gap:10px}
+.lv-pdp-gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#eeebe4}
+.lv-pdp-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lv-pdp-info{position:sticky;top:96px;display:grid;gap:16px}
+.lv-pdp-info .price{font-size:26px}
+.lv-variants{display:flex;flex-wrap:wrap;gap:8px}
+.lv-variants a,.lv-variants span{border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:13px}
+.lv-variants .active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lv-qty{display:flex;gap:10px;align-items:center}
+.lv-details{border-top:1px solid var(--line)}
+.lv-details details{border-bottom:1px solid var(--line);padding:16px 0}
+.lv-details summary{cursor:pointer;font-weight:600;min-height:28px}
+.lv-reviews{display:grid;gap:14px}
+.lv-review{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.stars{color:#a56f50;letter-spacing:1px;margin-right:6px}
+.lv-pagination{display:flex;gap:8px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.lv-pagination a,.lv-pagination span{min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.lv-pagination .current{background:var(--ink);color:#fff}
+.lv-sortrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.lv-sortrow select{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:#fff}
+.lv-checkout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lv-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.lv-card+.lv-card{margin-top:16px}
+.lv-card h2{font-size:22px;margin:0 0 14px;letter-spacing:-.02em}
+.lv-radio{display:flex;gap:10px;flex-wrap:wrap}
+.lv-radio label{border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:44px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.lv-summary{position:sticky;top:96px}
+.lv-error{color:#a33;font-size:12px}
+.lv-badge-test{display:inline-block;background:#f6e3c4;color:#6b4a1b;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.lv-account{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px}
+.lv-account nav{display:grid;gap:10px;align-content:start}
+.lv-account nav a{text-decoration:none;padding:10px 12px;border-radius:10px}
+.lv-account nav a.active{background:#eeebe4}
+.lv-prose{max-width:720px;line-height:1.8;font-size:16px}
+.lv-prose h2{font-size:28px;margin:32px 0 12px}
+.lv-prose p{margin:0 0 16px}
+.lv-empty{padding:48px 0;text-align:center;color:#77756d}
+.lv-table{width:100%;border-collapse:collapse;font-size:14px}
+.lv-table th,.lv-table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:900px){.lv-pdp,.lv-checkout,.lv-account{grid-template-columns:minmax(0,1fr)}.lv-pdp-info,.lv-summary{position:static}}
+/* Yönetim paneli ekleri */
+.admin.real{display:grid}
+.vform .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vform .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:740px){.vform .row2,.vform .row3{grid-template-columns:minmax(0,1fr)}}
+.admin-flash{border-radius:12px;padding:12px 14px;margin-top:14px;font-size:13px}
+.admin-flash.ok{background:#e5efe3;color:#2f5130}
+.admin-flash.err{background:#f6e0dc;color:#7a2a1d}
+.kv{display:grid;grid-template-columns:160px minmax(0,1fr);gap:6px 12px;font-size:13px}
+@media(max-width:740px){.kv{grid-template-columns:minmax(0,1fr)}}
+/* Yönetim menüsü: V9'daki <button> görünümü gerçek bağlantılara (<a>) aynen uygulanır */
+.sidebar #adminNav a,.sidebar .sidebar-link{display:flex;justify-content:space-between;align-items:center;gap:4px;text-align:left;width:100%;padding:12px 10px;margin:3px 0;border-radius:3px;font-size:12px;color:inherit}
+.sidebar #adminNav a.active,.sidebar #adminNav a:hover,.sidebar .sidebar-link:hover{background:#ffffff19}
+.sidebar .newCount:not(:empty){background:#d6c2a1;color:#262720;border-radius:20px;font-size:10px;padding:3px 7px}
+@media(max-width:740px){.sidebar #adminNav a{border:1px solid #ffffff18;border-radius:6px;min-height:42px;margin:0;white-space:normal;overflow-wrap:anywhere}}
+.admin-login{min-height:100vh;display:grid;place-items:center;background:#f4f3ef;padding:20px}
+.admin-login .panel{width:min(440px,100%)}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.filterbar input,.filterbar select{min-height:40px;border:1px solid #d6d2c8;border-radius:8px;padding:8px 10px;background:#fff}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vform .hint{font-weight:400;font-size:11px;color:#77766f}
+.snippet{border:1px solid #e2dfd6;border-radius:10px;padding:14px;background:#fff;font-family:Arial,sans-serif;max-width:640px}
+.snippet .t{color:#1a0dab;font-size:18px}.snippet .u{color:#006621;font-size:13px}.snippet .d{color:#545454;font-size:13px}
+.check-ok{color:#376346}.check-bad{color:#943a37}
+/* Sepet sayfası: V9 çekmece sepet stilleri (otomatik türetildi) */
+.lv-cartpage input:not([type=checkbox]),.lv-cartpage select{width:100%;padding:14px;background:transparent;border:1px solid var(--line);margin:10px 0}
+.lv-cartpage .btn{width:100%;margin-top:12px}
+.lv-cartpage input:not([type=checkbox]),.lv-cartpage select{font-size:16px;border-radius:8px;min-width:0}
+.lv-cartpage .close{min-width:44px;min-height:44px;flex-shrink:0}
+.lv-cartpage .lineitem>div{min-width:0}
+.lv-cartpage .lineitem h3{overflow-wrap:anywhere}
+.lv-cartpage .lineitem img{flex-shrink:0;border-radius:9px}
+@media(max-width:740px){.lv-cartpage .btn{width:100%}}
+.lv-cartpage hr{border:0;border-top:1px solid #ddd;margin:22px 0}
+.lv-cartpage .vform label{overflow-wrap:anywhere}
+.lv-cartpage .review{overflow-wrap:anywhere}
+@media(max-width:740px){.lv-cartpage .vform input[type=file]{font-size:12px}}
+.lv-cartpage .cart-stepper{display:inline-flex;flex:0 0 auto;align-items:center;border:1px solid #d8d3cb;border-radius:8px;overflow:hidden;background:#fff;max-width:100%}
+.lv-cartpage .cart-stepper button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border:0;background:transparent;color:#302d29;font-size:23px;line-height:1;cursor:pointer}
+.lv-cartpage .cart-stepper button:hover:not(:disabled){background:#eeeae4}
+.lv-cartpage .cart-stepper button:disabled{opacity:.35;cursor:not-allowed}
+.lv-cartpage .cart-stepper output{display:grid;place-items:center;min-width:34px;padding:0 5px;height:44px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;border-inline:1px solid #e8e3dd}
+.lv-cartpage .cart-remove{display:inline-flex;align-items:center;gap:5px;color:#b42318;background:transparent;border:0;min-height:44px;padding:0 4px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+.lv-cartpage .cart-remove:hover{color:#8b1610;text-decoration:underline}
+.lv-cartpage .cart-line-total{font-size:12px;margin-top:6px;color:#615b53}
+.lv-cartpage .cart-stepper button:focus-visible,.lv-cartpage .cart-remove:focus-visible{outline:2px solid #77674e;outline-offset:-3px}

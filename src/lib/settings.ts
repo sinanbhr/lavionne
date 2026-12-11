@@ -1,0 +1,50 @@
+import type { Prisma } from "@prisma/client";
+import { db } from "./db";
+
+/** Panelden yönetilen ayarlar ve varsayılanları. */
+export const DEFAULTS = {
+  brand: {
+    name: "LA VIONNE",
+    tagline: "Her detay bir sanat.",
+    taglineEn: "Art in Every Detail.",
+    logoDesktop: "/media/brand/logo.png",
+    logoMobile: "/media/brand/logo.png",
+    logoFooter: "/media/brand/logo.png",
+    logoAdmin: "/media/brand/logo-admin.png",
+    favicon: "/media/brand/favicon.png",
+    logoAlt: "LAVIONNE",
+  },
+  shipping: { flatKurus: 7900, freeOverKurus: 150000, carrier: "manual", estimate: "1–3 iş günü içinde kargoda" },
+  tax: { defaultRateBps: 2000, approvedByAccountant: false },
+  checkout: { reservationMinutes: 15 },
+  payment: { provider: "mock" as "mock" | "iyzico" | "paytr" },
+  invoice: { provider: "mock", issueOn: "PAID" as "PAID" | "SHIPPED" },
+  welcome: {
+    active: true, eyebrow: "LAVIONNE / HOŞ GELDİNİZ", title: "Her detay bir sanat.",
+    text: "Yeni koleksiyonları ve Circle ayrıcalıklarını ilk siz keşfedin.", cta: "Koleksiyonu keşfet", href: "/urunler",
+    image: "/media/demo/urun-3.webp", delaySec: 2, frequencyDays: 7, startsAt: null as string | null, endsAt: null as string | null,
+  },
+  cookie: { version: "2026-12-v1", reconsentDays: 365 },
+  seo: {
+    titleTemplate: "%s | LAVIONNE",
+    defaultTitle: "Dekoratif Mumlar ve Tasarım Objeleri | LAVIONNE",
+    defaultDesc: "Lavionne ile dekoratif mumlar, vazolar ve heykelsi objeleri keşfedin. Işık, form ve dokuyla yaşam alanınıza sanat katın. Her detay bir sanat.",
+    gscVerification: "", ga4Id: "", gtmId: "", metaPixelId: "", merchantId: "",
+  },
+  company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "" },
+};
+
+export type SettingKey = keyof typeof DEFAULTS;
+export type SettingValue<K extends SettingKey> = (typeof DEFAULTS)[K];
+
+export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
+  const row = await db.setting.findUnique({ where: { key } });
+  return { ...DEFAULTS[key], ...((row?.value as object | null) ?? {}) } as SettingValue<K>;
+}
+
+export async function setSetting<K extends SettingKey>(key: K, value: Partial<SettingValue<K>>) {
+  const current = await getSetting(key);
+  const merged = { ...current, ...value } as unknown as Prisma.InputJsonValue;
+  await db.setting.upsert({ where: { key }, create: { key, value: merged }, update: { value: merged } });
+  return merged;
+}

@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { getSetting } from "@/lib/settings";
+import { bestSellers, featuredProducts, listProducts } from "@/lib/services/catalog";
+import { toCard } from "@/lib/services/cards";
+import { ProductCard } from "@/components/store/ProductCard";
+import { NewsletterForm } from "@/components/store/Newsletter";
+
+
+
+export default async function HomePage() {
+  const home = await db.homeSettings.findUnique({ where: { id: 1 } });
+  const [brand, featured, all, best, collections, posts] = await Promise.all([
+    getSetting("brand"),
+    featuredProducts(),
+    listProducts({ perPage: 8 }),
+    home?.showBest === false ? Promise.resolve([]) : bestSellers(home?.bestDays ?? 30, 4),
+    db.category.findMany({ where: { active: true, archivedAt: null, parentId: null }, orderBy: { sortOrder: "asc" }, take: 3, include: { image: true } }),
+    db.blogPost.findMany({ where: { OR: [{ status: "PUBLISHED" }, { status: "SCHEDULED", publishAt: { lte: new Date() } }] }, orderBy: { publishAt: "desc" }, take: 3, include: { cover: true } }),
+  ]);
+  const [l1, l2] = brand.tagline.replace(/\.$/, "").split(/ (?=bir )/);
+
+  return (
+    <>
+      <div className="wrap">
+        <section aria-labelledby="main-title" className="hero">
+          <div className="hero-copy">
+            <div className="eyebrow">LAVIONNE / COLLECTION 01</div>
+            <div>
+              <h1 id="main-title" data-brand-hero="">{l2 ? <>{l1} <br /><em>{l2}.</em></> : brand.tagline}</h1>
+              <p>Bir mumun ışığında, bir objenin formunda, bir mekânın ruhunda. Yaşam alanınıza sanat ve zarafet katan parçaları keşfedin.</p>
+            </div>
+            <div className="hero-bottom">
+              <Link className="btn" href="/urunler">Alışverişe başla <span>↗</span></Link>
+              <span className="eyebrow">FORM / IŞIK / DOKU</span>
+            </div>
+          </div>
+          <div className="hero-photo">
+            <img alt="Lavionne krem renkli heykelsi vazolar, mumluklar ve dekoratif objeler" fetchPriority="high" height={1024} src="/media/demo/urun-3.webp" width={1024} />
+            <div className="photo-tag"><span>01 / THE SOFT FORMS</span><Link aria-label="Koleksiyona git" href="/urunler">↗</Link></div>
+          </div>
+        </section>
+        <div className="ticker"><span>◇ &nbsp; Özenli hediye paketi</span><span>○ &nbsp; Güvenli ödeme</span><span>↗ &nbsp; Sipariş ve kargo takibi</span></div>
+
+        {collections.length ? (
+          <section className="section" id="koleksiyonlar">
+            <div className="section-head">
+              <div><div className="eyebrow">01 / Koleksiyonlar</div><h2>Koleksiyonları keşfet.</h2></div>
+              <Link className="textlink" href="/urunler">Tümünü keşfet ↗</Link>
+            </div>
+            <div className="collections">
+              {collections.map((c, i) => (
+                <Link className="collection" href={`/koleksiyonlar/${c.slug}`} key={c.id}>
+                  <div className="photo">{c.image ? <img src={c.image.url} alt={c.image.alt ?? c.name} loading="lazy" width={1024} height={1024} /> : null}</div>
+                  <div className="labelrow"><h3>{c.name}</h3><span className="index">{String(i + 1).padStart(2, "0")} ↗</span></div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {featured.length ? (
+          <section className="section" id="featuredSection">
+            <div className="section-head">
+              <div><div className="eyebrow">02 / Editörün seçkisi</div><h2 id="featuredTitle">{home?.featuredTitle ?? "Öne çıkanlar."}</h2></div>
+              <Link className="textlink" href="/urunler">Tüm ürünler ↗</Link>
+            </div>
+            <div className="products" id="featuredGrid">{featured.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
+          </section>
+        ) : null}
+
+        <section className="section shop" id="urunler">
+          <div className="section-head">
+            <div><div className="eyebrow">02 / Lavionne seçkisi</div><h2>Tüm ürünler.</h2></div>
+            <Link className="textlink" href="/urunler">Mağazaya git ↗</Link>
+          </div>
+          <div aria-label="Ürün kategorileri" className="filters">
+            <Link className="filter active" href="/urunler">Tümü</Link>
+            {collections.map((c) => <Link className="filter" key={c.id} href={`/koleksiyonlar/${c.slug}`}>{c.name}</Link>)}
+          </div>
+          {all.items.length
+            ? <div className="products" id="products">{all.items.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
+            : <p className="lv-empty">Yakında yeni parçalar burada olacak.</p>}
+        </section>
+
+        {best.length ? (
+          <section className="section" id="bestSection">
+            <div className="section-head">
+              <div><div className="eyebrow">LAVIONNE / FAVORİLER</div><h2>En çok satanlar.</h2></div>
+              <span className="muted small" id="bestPeriod">Son {home?.bestDays ?? 30} gün · teslim edilenler</span>
+            </div>
+            <div className="products" id="bestGrid">{best.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
+          </section>
+        ) : null}
+      </div>
+
+      <section className="feature" id="circle">
+        <div className="feature-photo"><img alt="Lavionne Atelier organik formlu mumlar ve büst kompozisyonu" height={1024} loading="lazy" src="/media/demo/urun-2.webp" width={1024} /></div>
+        <div className="feature-copy">
+          <div className="eyebrow">03 / Lavionne Circle</div>
+          <h2>İyi tasarım.<br />Güzel <i>ayrıcalıklar.</i></h2>
+          <p>Özel koleksiyonlara erken erişim, size özel ayrıcalıklar ve her alışverişte yeni bir avantaj. Lavionne dünyasının bir parçası olun.</p>
+          <Link className="btn light" href="/hesabim/kayit">Circle&apos;a katıl <span>↗</span></Link>
+        </div>
+      </section>
+
+      <div className="wrap">
+        <section className="section lv-story" id="hikaye" aria-labelledby="lv-story-title">
+          <div><div className="eyebrow">LA VIONNE / MARKA HİKÂYEMİZ</div><h2 id="lv-story-title">Sanatla <i>yaşamak.</i></h2></div>
+          <div className="lv-story-copy">
+            <p>Bizce sanat yalnızca duvarlarda sergilenmez. Bazen bir mumun ışığında, bazen bir objenin dokusunda, bazen de yaşam alanınızın en küçük köşesinde hayat bulur.</p>
+            <p>Lavionne, gündelik anları güzelleştirmek, mekânlara ruh katmak ve sıradan olanı özel kılmak için var.</p>
+            <strong data-brand-tag="">{brand.tagline}</strong>
+          </div>
+        </section>
+      </div>
+
+      <div className="wrap">
+        {posts.length ? (
+          <section className="section" id="dergi">
+            <div className="section-head">
+              <div><div className="eyebrow">LAVIONNE JOURNAL / BLOG</div><h2>İlham veren notlar.</h2></div>
+              <Link className="textlink" href="/blog">Tüm yazılar ↗</Link>
+            </div>
+            <div className="journal">
+              {posts.map((a) => (
+                <article className="article" key={a.id}>
+                  <Link href={`/blog/${a.slug}`}>
+                    <div className="photo">{a.cover ? <img alt={a.coverAlt ?? a.title} height={1024} loading="lazy" src={a.cover.url} width={1024} /> : null}</div>
+                    <div className="eyebrow">{a.category ?? "Journal"} · {a.readMinutes} dk okuma</div>
+                    <h3>{a.title}</h3>
+                    <p>{a.excerpt}</p>
+                    <span className="textlink">Yazıyı oku ↗</span>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        <section className="newsletter" id="bulten">
+          <div>
+            <div className="eyebrow" style={{ marginBottom: 12 }}>THE LAVIONNE LETTER</div>
+            <h2>Biraz ilham.<br /><i>Her ay.</i></h2>
+            <p>Yeni koleksiyonlar, sanatla yaşamak üzerine notlar ve üyelerimize özel ayrıcalıklar. İlham, posta kutunuzda.</p>
+          </div>
+          <NewsletterForm />
+        </section>
+      </div>
+    </>
+  );
+}

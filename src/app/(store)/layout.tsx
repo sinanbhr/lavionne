@@ -1,0 +1,32 @@
+import { Sprite } from "@/components/store/Sprite";
+import { StoreProvider } from "@/components/store/StoreProvider";
+import { Announce, BottomNav, Footer, Header } from "@/components/store/Chrome";
+import { Drawer } from "@/components/store/Drawer";
+import { ConsentAndWelcome } from "@/components/store/Consent";
+import { getSetting } from "@/lib/settings";
+import { siteUrl } from "@/lib/env";
+import { JsonLd } from "@/components/store/JsonLd";
+
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const [brand, welcome, cookie, seo, company] = await Promise.all([getSetting("brand"), getSetting("welcome"), getSetting("cookie"), getSetting("seo"), getSetting("company")]);
+  const base = siteUrl();
+  return (
+    <StoreProvider>
+      <a className="skip-link" href="#icerik">İçeriğe geç</a>
+      <Sprite />
+      <JsonLd data={[
+        { "@context": "https://schema.org", "@type": "Organization", name: "LA VIONNE", url: base, logo: `${base}${brand.logoDesktop}`, slogan: brand.tagline, ...(company.email ? { email: company.email } : {}) },
+        { "@context": "https://schema.org", "@type": "WebSite", name: "LA VIONNE", url: base, inLanguage: "tr-TR", potentialAction: { "@type": "SearchAction", target: `${base}/arama?q={search_term_string}`, "query-input": "required name=search_term_string" } },
+      ]} />
+      <div id="store">
+        <Announce brand={brand} />
+        <Header brand={brand} />
+        <main id="icerik">{children}</main>
+        <Footer brand={brand} />
+        <BottomNav />
+      </div>
+      <Drawer />
+      <ConsentAndWelcome version={cookie.version} reconsentDays={cookie.reconsentDays} welcome={welcome} ga4Id={seo.ga4Id} gtmId={seo.gtmId} />
+    </StoreProvider>
+  );
+}

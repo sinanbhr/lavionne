@@ -1,0 +1,40 @@
+/** Varsayılan Türkçe, markalı mesaj şablonları. Panelden düzenlenebilir (MessageTemplate tablosu). */
+export const TEMPLATE_VARIABLES = ["ad", "siparisNo", "tutar", "kod", "link", "takipNo", "kargoFirmasi", "faturaNo", "urun", "magaza", "slogan"] as const;
+export type TemplateVars = Partial<Record<(typeof TEMPLATE_VARIABLES)[number], string>>;
+
+type Def = { key: string; channel: "EMAIL" | "SMS"; name: string; subject?: string; body: string; marketing?: boolean };
+
+export const DEFAULT_TEMPLATES: Def[] = [
+  { key: "verify", channel: "EMAIL", name: "E-posta doğrulama", subject: "LA VIONNE doğrulama kodunuz", body: "Merhaba {{ad}},\n\nHesabınızı doğrulamak için kodunuz: {{kod}}\nKod 15 dakika geçerlidir.\n\n{{slogan}}" },
+  { key: "welcome", channel: "EMAIL", name: "Hoş geldiniz", subject: "LA VIONNE dünyasına hoş geldiniz", body: "Merhaba {{ad}},\n\nLavionne Circle'a hoş geldiniz. Yeni koleksiyonlar ve size özel ayrıcalıklar sizi bekliyor.\n\n{{slogan}}" },
+  { key: "reset", channel: "EMAIL", name: "Şifre yenileme", subject: "Şifre yenileme kodunuz", body: "Merhaba {{ad}},\n\nŞifrenizi yenilemek için kodunuz: {{kod}}\nBu talebi siz yapmadıysanız bu e-postayı dikkate almayın." },
+  { key: "order", channel: "EMAIL", name: "Sipariş alındı", subject: "{{siparisNo}} numaralı siparişiniz alındı", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz alındı. Ödenecek tutar: {{tutar}}.\n\nSiparişinizi takip edin: {{link}}" },
+  { key: "payment_success", channel: "EMAIL", name: "Ödeme başarılı", subject: "Ödemeniz onaylandı · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişinizin ödemesi ({{tutar}}) onaylandı. Siparişiniz özenle hazırlanıyor." },
+  { key: "payment_failed", channel: "EMAIL", name: "Ödeme başarısız", subject: "Ödemeniz tamamlanamadı · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişinizin ödemesi tamamlanamadı. Tekrar denemek için: {{link}}" },
+  { key: "shipping", channel: "EMAIL", name: "Kargoya verildi", subject: "Siparişiniz yolda · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz {{kargoFirmasi}} ile kargoya verildi. Takip no: {{takipNo}}\n{{link}}" },
+  { key: "shipping", channel: "SMS", name: "Kargoya verildi (SMS)", body: "LA VIONNE: {{siparisNo}} siparisiniz kargoda. Takip: {{takipNo}}" },
+  { key: "delivered", channel: "EMAIL", name: "Teslimat / yorum daveti", subject: "Siparişiniz teslim edildi", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz teslim edildi. Deneyiminizi değerlendirmek ister misiniz? {{link}}" },
+  { key: "invoice", channel: "EMAIL", name: "Fatura hazır", subject: "Faturanız hazır · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişinizin faturası ({{faturaNo}}) hesabınızda: {{link}}" },
+  { key: "cancel", channel: "EMAIL", name: "Sipariş iptali", subject: "Siparişiniz iptal edildi · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz iptal edildi. Ödeme yapıldıysa iade süreci başlatılmıştır." },
+  { key: "refund", channel: "EMAIL", name: "İade", subject: "İadeniz işlendi · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz için {{tutar}} tutarındaki iadeniz işlendi." },
+  { key: "review", channel: "EMAIL", name: "Değerlendirme hatırlatma", subject: "{{urun}} hakkında ne düşünüyorsunuz?", body: "Merhaba {{ad}},\n\n{{urun}} ile ilgili deneyiminizi paylaşın: {{link}}" },
+  { key: "back_in_stock", channel: "EMAIL", name: "Stok geldi", subject: "{{urun}} yeniden stokta", body: "Merhaba,\n\nBeklediğiniz {{urun}} yeniden stokta: {{link}}", marketing: false },
+  { key: "abandoned_cart", channel: "EMAIL", name: "Terk edilen sepet", subject: "Sepetiniz sizi bekliyor", body: "Merhaba {{ad}},\n\nSepetinizdeki parçalar sizi bekliyor: {{link}}", marketing: true },
+  { key: "birthday", channel: "EMAIL", name: "Doğum günü", subject: "İyi ki doğdunuz, {{ad}}", body: "Merhaba {{ad}},\n\nDoğum gününüzü kutlarız. Size özel kodunuz: {{kod}}", marketing: true },
+  { key: "newsletter_confirm", channel: "EMAIL", name: "Bülten onayı", subject: "The Lavionne Letter aboneliğinizi onaylayın", body: "Merhaba,\n\nAboneliğinizi onaylamak için: {{link}}\n\n{{slogan}}" },
+  { key: "marketing", channel: "EMAIL", name: "Koleksiyon bülteni", subject: "The Lavionne Letter", body: "Yeni koleksiyon notları...\n\nAbonelikten ayrılmak için: {{link}}", marketing: true },
+];
+
+/** Yalnızca izin verilen değişkenler değiştirilir; diğerleri boş kalır. HTML kaçışı uygulanır. */
+export function renderTemplate(body: string, vars: TemplateVars, opts: { html?: boolean } = {}): string {
+  return body.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_m, k: string) => {
+    if (!(TEMPLATE_VARIABLES as readonly string[]).includes(k)) return "";
+    const v = vars[k as keyof TemplateVars] ?? "";
+    return opts.html ? v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!) : v;
+  });
+}
+
+export function emailHtml(text: string): string {
+  const paragraphs = text.split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px;line-height:1.7">${p.replace(/\n/g, "<br>")}</p>`).join("");
+  return `<!doctype html><html lang="tr"><body style="margin:0;background:#faf9f6;font-family:Arial,Helvetica,sans-serif;color:#22221f"><div style="max-width:560px;margin:0 auto;padding:32px 24px"><div style="font-family:Georgia,serif;font-size:24px;letter-spacing:.08em;margin-bottom:24px">LA VIONNE</div>${paragraphs}<hr style="border:0;border-top:1px solid #e3dfd7;margin:24px 0"><p style="font-size:12px;color:#77756d">Her detay bir sanat.</p></div></body></html>`;
+}
