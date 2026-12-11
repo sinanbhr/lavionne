@@ -143,3 +143,29 @@ describe("SEO yönlendirmeleri", () => {
     for (const r of all) expect(all.find((x) => x.fromPath === r.toPath)).toBeUndefined();
   });
 });
+
+describe("PayTR bildirimi", () => {
+  beforeEach(resetDb);
+  it("imzalı başarı bildirimi siparişi onaylar, tekrarlar tek kez işlenir, tutar uyuşmazlığı onaylanmaz", async () => {
+    process.env.PAYTR_MERCHANT_KEY = "k"; process.env.PAYTR_MERCHANT_SALT = "s";
+    const { createHmac } = await import("node:crypto");
+    const { variant, product, category } = await seedCatalog(5);
+    const c = await customer();
+    const mk = async (amount: number) => {
+      const o = await createOrderFromCart({ customerId: c.id, cart: cart([{ variantId: variant.id, productId: product.id, categoryId: category.id, unitKurus: 69000, quantity: 1 }]), idempotencyKey: randomUUID(), shippingAddress: addr, billing, consentVersions: {}, isTest: true });
+      const pay = await db.payment.create({ data: { orderId: o.id, provider: "paytr", mode: "sandbox", amountKurus: o.totalKurus, conversationId: `${o.number.replace("-", "")}Ptest${amount}`, status: "PENDING_3DS" } });
+      const f = { merchant_oid: pay.conversationId, status: "success", total_amount: String(amount), payment_amount: String(amount) };
+      const body = new URLSearchParams({ ...f, hash: createHmac("sha256", "k").update(f.merchant_oid + "s" + f.status + f.total_amount).digest("base64") }).toString();
+      return { o, body };
+    };
+    const ok = await mk(76900);
+    expect((await processWebhook("paytr", new Headers(), ok.body)).status).toBe(200);
+    expect((await processWebhook("paytr", new Headers(), ok.body)).message).toBe("duplicate");
+    expect((await db.order.findUniqueOrThrow({ where: { id: ok.o.id } })).status).toBe("PAID");
+    const bad = await mk(100);
+    await processWebhook("paytr", new Headers(), bad.body);
+    expect((await db.order.findUniqueOrThrow({ where: { id: bad.o.id } })).status).toBe("PENDING_PAYMENT");
+    expect(await db.job.count({ where: { type: "ops.alert" } })).toBe(1);
+    delete process.env.PAYTR_MERCHANT_KEY; delete process.env.PAYTR_MERCHANT_SALT;
+  });
+});

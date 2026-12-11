@@ -68,7 +68,7 @@ log('after shipment', sql(`SELECT status FROM "Order" WHERE id='${oid}'`), sql(`
 for (const st of ['IN_TRANSIT','DELIVERED']) {
   const s = adm.locator('form:has(button:text("Kargo hareketi ekle")) select[name=status]').first();
   const opts = await s.locator('option').allTextContents(); 
-  await s.selectOption(st).catch(e=>log('opt missing', st, opts));
+  await s.selectOption(st).catch(()=>log('opt missing', st, opts));
   await Promise.all([adm.waitForURL(/ok=|hata=/), adm.click('button:text("Kargo hareketi ekle")')]);
   log('shipment ->', st, decodeURIComponent(adm.url().split(/ok=|hata=/)[1]||''));
 }

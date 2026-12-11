@@ -24,8 +24,6 @@ console.log('focus still inside after 15 tabs', await p.evaluate(()=>!!document.
 await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 console.log('after Esc', await p.evaluate(()=>({ open: document.querySelectorAll('[aria-modal=true],dialog[open]').length, focus: document.activeElement?.getAttribute('aria-label') })));
 // cart stepper/tap target sizes with an item
-await p.evaluate(async()=>{ const r = await fetch('/api/search?q=mum'); });
-const vid = await p.evaluate(async()=>{ const h = await (await fetch('/urun/colonne-mum-seti')).text(); return null; });
 await p.goto(B+'/urun/colonne-mum-seti',{waitUntil:'networkidle'});
 await p.locator('button:has-text("Sepete ekle")').first().click(); await p.waitForTimeout(800);
 await p.goto(B+'/sepetim',{waitUntil:'networkidle'});

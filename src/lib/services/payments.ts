@@ -18,7 +18,8 @@ export async function startPayment(orderId: string, ip: string) {
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { customer: true, items: true } });
   if (order.status !== "PENDING_PAYMENT" && order.status !== "PAYMENT_FAILED") throw new Error("Bu sipariş için ödeme başlatılamaz");
   const provider = await activeProvider();
-  const conversationId = `${order.number}-${randomToken(6)}`;
+  // Yalnızca harf/rakam: PayTR merchant_oid kuralı (iyzico da kabul eder)
+  const conversationId = `${order.number.replace(/[^A-Za-z0-9]/g, "")}P${randomToken(9).replace(/[^A-Za-z0-9]/g, "").slice(0, 10)}${Date.now().toString(36)}`;
   const payment = await db.payment.create({ data: { orderId, provider: provider.name, mode: provider.mode(), amountKurus: order.totalKurus, conversationId } });
   if (order.status === "PAYMENT_FAILED") await db.order.update({ where: { id: orderId }, data: { status: "PENDING_PAYMENT" } });
   const addr = order.shippingAddress as { fullName: string; phone: string; city: string; district: string; line: string };

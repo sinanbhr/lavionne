@@ -5,8 +5,8 @@
 | TypeScript (`tsc --noEmit`, strict) | Temiz |
 | ESLint (next + typescript + react-hooks) | 0 hata |
 | Production build (`next build`) | Başarılı |
-| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi) | 23 / 23 geçti |
-| Veritabanı entegrasyon testleri | 11 / 11 geçti |
+| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) | 25 / 25 geçti |
+| Veritabanı entegrasyon testleri (PayTR bildirimi dahil) | 12 / 12 geçti |
 | Tarayıcı E2E: 19 yönetim modülü | 19 / 19 açılıyor, konsol hatası yok, yatay taşma yok |
 | Tarayıcı E2E: satın alma akışı | Geçti (aşağıda) |
 | Duyarlı tasarım: 320, 375, 390, 430, 768, 1024, 1440 px × 13 mağaza sayfası | Taşma yok, konsol hatası yok |
@@ -29,7 +29,7 @@ Reddet / Tercihler / Kabul düğmeleri eşit boyut ve görünümde · reddetmede
 5. Sepet sayfasında +/− düğmeleri 21 px idi → 44 px.
 
 ## Test edilmeyenler / bilinen sınırlar
-- iyzico, PayTR, e-fatura entegratörü, SMTP, Netgsm, kargo API'leri **gerçek hesapla test edilmedi** (hesap bilgisi yok). İmza formülleri iyzico belgelerine göre yazıldı; PayTR hash'i belgelerle henüz karşılaştırılmadı.
+- iyzico, PayTR, e-fatura entegratörü, SMTP, Netgsm, kargo API'leri **gerçek hesapla test edilmedi** (hesap bilgisi yok). iyzico ve PayTR imza formülleri resmî belgelere göre yazıldı ve testlendi (PayTR: token + bildirim hash'i, tekrar bildirim, tutar uyuşmazlığı).
 - Docker imajı bu ortamda derlenmedi (Docker yok); `npm run build` ve `npm start` yolu doğrulandı.
 - CSP, Next.js satır içi betikleri nedeniyle `'unsafe-inline'` içeriyor; nonce tabanlı sıkı CSP sonraki iyileştirme.
 - Yorum hatırlatma, terk edilen sepet, doğum günü, stok geldi bildirimleri için şablonlar var ama otomatik tetikleyicileri (zamanlanmış işler) henüz yazılmadı.

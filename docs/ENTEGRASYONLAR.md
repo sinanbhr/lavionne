@@ -4,8 +4,8 @@ Kod adaptörleri hazır; aşağıdakiler **hesap bilgisi gelene kadar test/manue
 
 | Entegrasyon | Şu anki durum | Gerekenler (sizden) |
 |---|---|---|
-| **Ödeme: iyzico** | Adaptör hazır (Checkout Form, IYZWSv2 imza, imzalı webhook, sonucu sağlayıcıdan ikinci kez doğrulama). Gerçek hesapla test edilmedi. | Sandbox API key + secret key; sonra canlı anahtarlar; webhook URL'sinin iyzico panelinde tanımlanması |
-| **Ödeme: PayTR** (alternatif) | Adaptör hazır (iFrame token, bildirim hash doğrulaması). Hash formülü gerçek hesapla doğrulanmalı. | Merchant ID / key / salt, bildirim URL'si |
+| **Ödeme: PayTR (seçildi)** | Varsayılan sağlayıcı. iFrame token ve bildirim hash'i [resmî belgelerle](https://dev.paytr.com/en/iframe-api) karşılaştırılıp testlendi; tekrar bildirimler tek işlenir, `payment_amount` sipariş tutarıyla karşılaştırılır. Gerçek mağaza hesabıyla henüz denenmedi. | Merchant ID / key / salt (sunucu ortamına); PayTR panelinde Bildirim URL: `https://<staging-alan-adı>/api/payments/paytr/webhook` |
+| **Ödeme: iyzico** (yedek) | Adaptör hazır (Checkout Form, IYZWSv2 imza, imzalı webhook, sonucu sağlayıcıdan ikinci kez doğrulama). Gerçek hesapla test edilmedi. | Sandbox API key + secret key; sonra canlı anahtarlar; webhook URL'sinin iyzico panelinde tanımlanması |
 | **e-Arşiv / e-Fatura** | Yalnızca **TEST** sağlayıcı (belgeler "yasal değil" olarak işaretli; production'da çalışmayı reddeder) | Entegratör seçimi (ör. Foriba/Sovos, Uyumsoft, Logo, Paraşüt, Kolaysoft…), API bilgileri, mali müşavirin KDV ve fatura kurgusu onayı |
 | **Kargo** | Manuel: takip no elle, firma takip linki otomatik; durum güncellemeleri panelden | Firma seçimi (Yurtiçi/Aras/MNG/PTT/Sürat…) ve API erişimi |
 | **E-posta (SMTP)** | Kuyruk + 18 Türkçe şablon hazır; SMTP yokken "Test kaydı" | SMTP sağlayıcı, gönderici adres; alan adında SPF, DKIM, DMARC |

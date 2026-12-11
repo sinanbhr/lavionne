@@ -33,7 +33,7 @@ export interface PaymentProvider {
   /** 3DS/ödeme sayfası dönüşünde sağlayıcıdan sonucu sorgular (istemci verisine güvenilmez). */
   retrieve(token: string): Promise<VerifyResult>;
   /** İmzalı webhook doğrulaması. */
-  verifyWebhook(headers: Headers, body: string): { valid: boolean; eventKey: string; token?: string; conversationId?: string; status?: string };
+  verifyWebhook(headers: Headers, body: string): { valid: boolean; eventKey: string; token?: string; conversationId?: string; status?: string; paidKurus?: number; providerPayId?: string; reason?: string };
 }
 
 // ── Mock (test) ──
@@ -141,7 +141,8 @@ export const paytrProvider: PaymentProvider = {
     const id = process.env.PAYTR_MERCHANT_ID!, key = process.env.PAYTR_MERCHANT_KEY!, salt = process.env.PAYTR_MERCHANT_SALT!;
     const testMode = this.mode() === "live" ? "0" : "1";
     const basket = Buffer.from(JSON.stringify(input.items.map((i) => [i.name, toDecimalString(i.amountKurus), 1]))).toString("base64");
-    const merchantOid = input.conversationId.replace(/[^A-Za-z0-9]/g, "");
+    // PayTR merchant_oid yalnızca harf/rakam kabul eder; conversationId bu biçimde üretilir (payments.ts)
+    const merchantOid = input.conversationId;
     const payment_amount = String(input.amountKurus);
     const hashStr = `${id}${input.buyer.ip}${merchantOid}${input.buyer.email}${payment_amount}${basket}0` + `0TL${testMode}`;
     const token = hmacSha256(key, hashStr + salt, "base64");
@@ -162,7 +163,13 @@ export const paytrProvider: PaymentProvider = {
     const key = process.env.PAYTR_MERCHANT_KEY ?? "", salt = process.env.PAYTR_MERCHANT_SALT ?? "";
     const expected = hmacSha256(key, `${p.merchant_oid}${salt}${p.status}${p.total_amount}`, "base64");
     const valid = !!key && !!p.hash && safeEqual(expected, p.hash);
-    return { valid, eventKey: `${p.merchant_oid}:${p.status}`, conversationId: p.merchant_oid, status: p.status === "success" ? "SUCCESS" : "FAILURE" };
+    // Belge: dev.paytr.com/iframe-api/iframe-api-2-adim — tekrar bildirimler beklenir; aynı merchant_oid+status bir kez işlenir.
+    // payment_amount (yalnızca başarıda) sipariş tutarıyla karşılaştırılır; total_amount taksit farkıyla büyük olabilir.
+    return {
+      valid, eventKey: `${p.merchant_oid}:${p.status}`, conversationId: p.merchant_oid, status: p.status === "success" ? "SUCCESS" : "FAILURE",
+      paidKurus: p.status === "success" && p.payment_amount ? Number(p.payment_amount) : undefined,
+      reason: p.status === "success" ? undefined : `${p.failed_reason_code ?? ""} ${p.failed_reason_msg ?? ""}`.trim() || undefined,
+    };
   },
 };
 

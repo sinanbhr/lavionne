@@ -24,7 +24,7 @@ export async function processWebhook(providerName: string, headers: Headers, bod
   }
   const payment = v.token
     ? await db.payment.findUnique({ where: { providerToken: v.token } })
-    : await db.payment.findFirst({ where: { OR: [{ conversationId: v.conversationId ?? "" }, { conversationId: { startsWith: v.conversationId ?? "§" } }] } });
+    : await db.payment.findFirst({ where: { conversationId: v.conversationId ?? "", provider: providerName } });
   if (!payment) {
     await db.webhookEvent.update({ where: { provider_eventKey: { provider: providerName, eventKey: v.eventKey } }, data: { error: "Ödeme kaydı bulunamadı", processedAt: new Date() } });
     return { status: 200 as const, message: "unknown payment" };
@@ -36,10 +36,10 @@ export async function processWebhook(providerName: string, headers: Headers, bod
       const r = await provider.retrieve(v.token);
       if (r.ok && r.status === "SUCCEEDED") await confirmPayment(payment.id, { providerPayId: r.providerPayId, paidKurus: r.paidKurus, raw: r.raw, actor: "webhook" });
     } else {
-      await confirmPayment(payment.id, { actor: "webhook" });
+      await confirmPayment(payment.id, { actor: "webhook", paidKurus: v.paidKurus, raw: payload });
     }
   } else {
-    await failPayment(payment.id, `Sağlayıcı bildirimi: ${v.status}`);
+    await failPayment(payment.id, `Sağlayıcı bildirimi: ${v.reason ?? v.status}`, payload);
   }
   await db.webhookEvent.update({ where: { provider_eventKey: { provider: providerName, eventKey: v.eventKey } }, data: { processedAt: new Date() } });
   return { status: 200 as const, message: "ok" };

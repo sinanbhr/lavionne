@@ -17,7 +17,8 @@ export const DEFAULTS = {
   shipping: { flatKurus: 7900, freeOverKurus: 150000, carrier: "manual", estimate: "1–3 iş günü içinde kargoda" },
   tax: { defaultRateBps: 2000, approvedByAccountant: false },
   checkout: { reservationMinutes: 15 },
-  payment: { provider: "mock" as "mock" | "iyzico" | "paytr" },
+  // PayTR seçildi (2026-12-11). Anahtarlar tanımlı değilse geliştirme/staging test sağlayıcıya düşer; production reddeder.
+  payment: { provider: "paytr" as "mock" | "iyzico" | "paytr" },
   invoice: { provider: "mock", issueOn: "PAID" as "PAID" | "SHIPPED" },
   welcome: {
     active: true, eyebrow: "LAVIONNE / HOŞ GELDİNİZ", title: "Her detay bir sanat.",
