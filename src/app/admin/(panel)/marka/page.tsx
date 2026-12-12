@@ -1,5 +1,5 @@
 import { requireStaffPage } from "@/lib/admin-auth";
-import { getSetting } from "@/lib/settings";
+import { DEFAULTS, getSetting } from "@/lib/settings";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, type SP } from "@/components/admin/ui";
 import { resetBrandAsset, saveBrand } from "./actions";
@@ -18,14 +18,15 @@ export default async function Brand({ searchParams }: { searchParams: SP }) {
           <input type="hidden" name="_back" value="/admin/marka" />
           <div className="row2"><label>Marka adı<input name="name" defaultValue={b.name} required /></label><label>Logo alt metni<input name="logoAlt" defaultValue={b.logoAlt} required /></label></div>
           <div className="row2"><label>Slogan<input name="tagline" defaultValue={b.tagline} required /></label><label>Slogan (EN)<input name="taglineEn" defaultValue={b.taglineEn} /></label></div>
-          <div className="picklist">
+          <div className="lv-brand-slots">
             {SLOTS.map(([k, label]) => (
-              <div className="pick" key={k}>
-                <label style={{ flex: 1 }}>
-                  <span style={{ background: k === "logoAdmin" ? "#22221f" : "#f4f1ea", padding: 8, borderRadius: 8, display: "inline-flex" }}><img src={b[k]} alt="" style={{ maxHeight: 40, width: "auto", objectFit: "contain" }} /></span>
-                  <span>{label}<small>{b[k]}</small></span>
-                </label>
-                <input type="file" name={k} accept={k === "favicon" ? "image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" : "image/png,image/webp,image/svg+xml"} aria-label={label} />
+              <div className="lv-brand-slot" key={k}>
+                <div className={`lv-brand-prev${k === "logoAdmin" ? " dark" : ""}`}><img src={b[k]} alt={`${label} önizleme`} /></div>
+                <div className="lv-brand-info">
+                  <b>{label}</b>
+                  <small title={b[k]}>{b[k] === DEFAULTS.brand[k] ? "Orijinal dosya" : "Yüklenen dosya"} · {b[k].split("/").pop()}</small>
+                  <input type="file" name={k} accept={k === "favicon" ? "image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" : "image/png,image/webp,image/svg+xml"} aria-label={`${label} dosyası seç`} />
+                </div>
               </div>
             ))}
           </div>
