@@ -19,7 +19,7 @@ async function rules(): Promise<Rules> {
 
 const env = () => process.env.APP_ENV ?? "development";
 
-function csp() {
+function csp(path = "") {
   const dev = process.env.NODE_ENV !== "production";
   const ga = "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
   // Google Ads dönüşüm etiketi (yalnızca pazarlama çerez onayıyla yüklenir) — Google'ın CSP kılavuzundaki alan adları
@@ -33,7 +33,8 @@ function csp() {
     `connect-src 'self' ${ga} ${ads}${dev ? " ws:" : ""}`,
     "frame-src 'self' https://www.paytr.com https://*.iyzipay.com https://td.doubleclick.net https://www.googletagmanager.com",
     "form-action 'self' https://*.iyzipay.com https://www.paytr.com",
-    "frame-ancestors 'none'",
+    // E-posta önizlemeleri yalnızca kendi yönetim panelimizde çerçeve içinde gösterilebilir
+    path.endsWith("-onizleme") ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     ...(dev ? [] : ["upgrade-insecure-requests"]),
@@ -41,9 +42,9 @@ function csp() {
 }
 
 function secure(res: NextResponse, path: string) {
-  res.headers.set("Content-Security-Policy", csp());
+  res.headers.set("Content-Security-Policy", csp(path));
   res.headers.set("X-Content-Type-Options", "nosniff");
-  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("X-Frame-Options", path.endsWith("-onizleme") ? "SAMEORIGIN" : "DENY");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self)");
   res.headers.set("Cross-Origin-Opener-Policy", "same-origin");
@@ -59,6 +60,8 @@ function needsAuth(path: string) {
   if (path.startsWith("/api/payments/") || path === "/api/health") return null;
   // Yüklenen ürün görselleri (rastgele adlı) e-postalarda görünebilsin diye parolasız; sayfalar korunmaya devam eder
   if (path.startsWith("/media/u/")) return null;
+  // Bülten takip pikseli/tıklama yönlendirmesi ve tek tıkla ayrılma (posta sağlayıcıları parola giremez)
+  if (path.startsWith("/api/bulten/") || path === "/api/newsletter/ayril" || path === "/api/newsletter/onay") return null;
   return creds;
 }
 

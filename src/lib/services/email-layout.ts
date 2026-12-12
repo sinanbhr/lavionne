@@ -144,11 +144,20 @@ export async function renderEmail(templateKey: string, body: string, vars: Templ
   const reason = meta.reason === "order" ? "Bu e-posta, lavionne.com üzerinden verdiğiniz sipariş nedeniyle gönderilmiştir."
     : meta.reason === "marketing" ? "Bu e-postayı ticari ileti onayınız nedeniyle aldınız."
     : "Bu e-posta, lavionne.com hesabınızla ilgili olduğu için gönderilmiştir.";
-  const legal = [company.legalName, company.address, company.mersis ? `MERSİS ${company.mersis}` : ""].filter(Boolean).map(esc).join(" · ");
   const unsub = meta.reason === "marketing" ? `<br><a href="${esc(v.link || `${site}/hesabim`)}" style="color:${C.ink}">Abonelikten ayrıl</a>` : "";
-  const logo = abs(brand.logoDesktop);
-  const preheader = esc(paras[0]?.slice(0, 110) ?? fill(meta.eyebrow, v));
+  const preheader = paras[0]?.slice(0, 110) ?? fill(meta.eyebrow, v);
+  return wrap({ brand, company, parts, preheader, reason, unsub, preview: opts.preview });
+}
 
+type Brand = Awaited<ReturnType<typeof getSetting<"brand">>>;
+type Company = Awaited<ReturnType<typeof getSetting<"company">>>;
+function wrap(x: { brand: Brand; company: Company; parts: string[]; preheader: string; reason: string; unsub: string; preview?: boolean; pixel?: string }) {
+  const { brand, company, parts } = x;
+  const site = siteUrl();
+  const legal = [company.legalName, company.address, company.mersis ? `MERSİS ${company.mersis}` : ""].filter(Boolean).map(esc).join(" · ");
+  const logo = abs(brand.logoDesktop);
+  const preheader = esc(x.preheader);
+  const reason = x.reason, unsub = x.unsub, opts = { preview: x.preview };
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(brand.name)}</title></head>
 <body style="margin:0;padding:0;background:${C.page};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preheader}</div>
@@ -163,5 +172,38 @@ ${parts.join("\n")}
 ${reason}${legal ? `<br>${legal}` : ""}${unsub}
 <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:${C.italic};margin-top:10px">Her detay bir sanat.</div>
 </td></tr></table>
-</td></tr></table></body></html>`;
+</td></tr></table>${x.pixel ?? ""}</body></html>`;
+}
+export type CampaignProduct = { name: string; priceKurus: number; compareKurus?: number | null; image: string | null; url: string };
+export type CampaignContent = { eyebrow: string; heading: string; body: string; preheader?: string | null; heroUrl?: string | null; products: CampaignProduct[]; ctaLabel?: string | null; ctaUrl?: string | null };
+
+/** Bülten kampanyası: onaylı kurumsal düzen + ürün kartları. Bağlantılar linkWrap ile tıklama takibine sarılabilir. */
+export async function renderCampaign(c: CampaignContent, o: { unsubUrl: string; pixelUrl?: string; linkWrap?: (url: string) => string; preview?: boolean }) {
+  const [brand, company] = await Promise.all([getSetting("brand"), getSetting("company")]);
+  const L = (u: string) => (o.linkWrap ? o.linkWrap(abs(u)) : abs(u));
+  const parts: string[] = [];
+  if (c.heroUrl) parts.push(row(`<img src="${esc(abs(c.heroUrl))}" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;max-height:300px;object-fit:cover;border-radius:14px">`, "32px 40px 0"));
+  parts.push(row(`<div style="font-size:10px;letter-spacing:.18em;font-weight:700;color:${C.accent}">${esc(c.eyebrow)}</div>
+<h1 style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.04em;color:${C.ink}">${titleHtml(c.heading)}</h1>`, "36px 40px 0"));
+  const paras = c.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  if (paras.length) parts.push(row(paras.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:${C.muted}">${esc(p).replace(/\n/g, "<br>")}</p>`).join(""), "18px 40px 0"));
+  if (c.products.length) {
+    const cell = (p: CampaignProduct) => `<td valign="top" width="50%" style="padding:0 6px 14px">
+<a href="${esc(L(p.url))}" style="text-decoration:none;color:${C.ink}">${p.image ? `<img src="${esc(abs(p.image))}" width="248" alt="${esc(p.name)}" style="display:block;width:100%;max-width:248px;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:${C.soft}">` : `<div style="height:200px;border-radius:12px;background:${C.soft}"></div>`}
+<div style="font-size:15px;font-weight:700;margin-top:10px;letter-spacing:-.01em">${esc(p.name)}</div>
+<div style="font-size:14px;margin-top:4px;color:${C.ink}">${p.compareKurus ? `<s style="color:${C.label};font-weight:400">${formatTRY(p.compareKurus)}</s>&nbsp; ` : ""}<strong>${formatTRY(p.priceKurus)}</strong></div>
+<div style="font-size:12px;font-weight:700;color:${C.accent};margin-top:6px">İncele →</div></a></td>`;
+    const rows: string[] = [];
+    for (let i = 0; i < c.products.length; i += 2) rows.push(`<tr>${cell(c.products[i]!)}${c.products[i + 1] ? cell(c.products[i + 1]!) : `<td width="50%"></td>`}</tr>`);
+    parts.push(row(`${label("SEÇKİ")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -6px">${rows.join("")}</table>`, "22px 40px 0"));
+  }
+  if (c.ctaLabel && c.ctaUrl) parts.push(row(button(c.ctaLabel, L(c.ctaUrl)), "18px 40px 0"));
+  const unsub = `<br><a href="${esc(o.unsubUrl)}" style="color:${C.ink}">Abonelikten ayrıl</a>`;
+  const html = wrap({
+    brand, company, parts, preheader: c.preheader || paras[0]?.slice(0, 110) || c.heading.replace(/\[\[|\]\]/g, ""),
+    reason: "Bu e-postayı LA VIONNE bülten aboneliğiniz ve ticari ileti onayınız nedeniyle aldınız.", unsub, preview: o.preview,
+    pixel: o.pixelUrl ? `<img src="${esc(o.pixelUrl)}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">` : "",
+  });
+  const text = [c.heading.replace(/\[\[|\]\]/g, ""), ...paras, ...c.products.map((p) => `${p.name} — ${formatTRY(p.priceKurus)}: ${abs(p.url)}`), c.ctaUrl ? `${c.ctaLabel ?? "Keşfet"}: ${abs(c.ctaUrl)}` : "", "", `Abonelikten ayrıl: ${o.unsubUrl}`].filter((l) => l !== undefined).join("\n\n");
+  return { html, text };
 }

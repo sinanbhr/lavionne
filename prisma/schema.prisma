@@ -714,6 +714,54 @@ model NewsletterSubscriber {
   createdAt      DateTime  @default(now())
   confirmedAt    DateTime?
   unsubscribedAt DateTime?
+  deliveries     NewsletterDelivery[]
+}
+
+/// Bülten kampanyası (yalnızca çift onaylı abonelere gönderilir).
+model NewsletterCampaign {
+  id          String               @id @default(cuid())
+  name        String
+  subject     String
+  preheader   String?
+  eyebrow     String               @default("THE LAVIONNE LETTER")
+  heading     String
+  body        String
+  heroUrl     String?
+  productIds  String[]
+  ctaLabel    String?
+  ctaUrl      String?
+  audience    String               @default("ALL") // ALL | CIRCLE | BUYERS | NON_BUYERS
+  status      String               @default("DRAFT") // DRAFT | SCHEDULED | SENDING | SENT | CANCELLED
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  sentAt      DateTime?
+  recipients  Int                  @default(0)
+  sentCount   Int                  @default(0)
+  failedCount Int                  @default(0)
+  createdBy   String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  deliveries  NewsletterDelivery[]
+
+  @@index([status, scheduledAt])
+}
+
+model NewsletterDelivery {
+  id           String               @id @default(cuid())
+  campaignId   String
+  campaign     NewsletterCampaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriberId String
+  subscriber   NewsletterSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  email        String
+  status       String               @default("QUEUED") // QUEUED | SENT | FAILED | SKIPPED
+  error        String?
+  sentAt       DateTime?
+  openedAt     DateTime?
+  clickedAt    DateTime?
+  clicks       Int                  @default(0)
+
+  @@unique([campaignId, subscriberId])
+  @@index([campaignId, status])
 }
 
 // ───────────── İçerik / SEO ─────────────

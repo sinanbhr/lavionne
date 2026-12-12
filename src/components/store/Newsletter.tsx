@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api } from "./api";
 import { useStore } from "./StoreProvider";
 
@@ -8,6 +8,14 @@ export function NewsletterForm() {
   const { toast } = useStore();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // E-postadaki onay / ayrılma bağlantısından dönüşte sonucu göster
+  useEffect(() => {
+    const r = new URLSearchParams(window.location.search).get("bulten");
+    const text = r === "onaylandi" ? "Aboneliğiniz onaylandı. The Lavionne Letter’a hoş geldiniz." : r === "ayrildi" ? "Bülten aboneliğinizden ayrıldınız. Bir daha ticari e-posta almayacaksınız." : r === "gecersiz" ? "Bu onay bağlantısı geçersiz veya daha önce kullanılmış." : "";
+    if (!text) return;
+    const t = setTimeout(() => { setMsg(text); toast(text, r === "gecersiz" ? "warning" : "success"); }, 0);
+    return () => clearTimeout(t);
+  }, [toast]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;

@@ -28,7 +28,7 @@ export function smtpTransport() {
   });
 }
 
-export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<SendResult> {
+export async function sendEmail(to: string, subject: string, html: string, text: string, opts: { headers?: Record<string, string> } = {}): Promise<SendResult> {
   await loadSecrets();
   if (!emailConfigured()) {
     if (process.env.APP_ENV !== "production") console.info(`[e-posta TEST] ${to} · ${subject}\n${text}`);
@@ -36,7 +36,7 @@ export async function sendEmail(to: string, subject: string, html: string, text:
   }
   try {
     const t = smtpTransport();
-    const info = await t.sendMail({ from: cfg("MAIL_FROM"), to, subject, html, text });
+    const info = await t.sendMail({ from: cfg("MAIL_FROM"), to, subject, html, text, headers: opts.headers });
     return { status: "SENT", provider: "smtp", providerMsgId: info.messageId };
   } catch (e) {
     return { status: "FAILED", provider: "smtp", error: (e as Error).message };

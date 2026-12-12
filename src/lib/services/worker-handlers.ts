@@ -3,6 +3,7 @@ import { deliverMessage } from "./notify";
 import { sendGa4Purchase } from "./conversions";
 import { expireReservation } from "./orders";
 import { issueInvoice, issueRefundInvoice } from "./invoices";
+import { processBatch, startCampaign } from "./newsletter";
 
 type Payload = Record<string, unknown>;
 
@@ -25,5 +26,12 @@ export const handlers: Record<string, (p: Payload) => Promise<void>> = {
     throw new Error(`${paid.provider} iade API'si henüz etkin değil — panelden manuel iade ve kayıt gerekli`);
   },
   "analytics.purchase": async (p) => { await sendGa4Purchase(String(p.orderId)); },
+  "newsletter.start": async (p) => {
+    const c = await db.newsletterCampaign.findUnique({ where: { id: String(p.campaignId) } });
+    // Zamanlama değiştirildiyse veya iptal edildiyse eski iş bir şey yapmaz
+    if (!c || c.status !== "SCHEDULED" || c.scheduledAt?.getTime() !== Number(p.at)) return;
+    await startCampaign(c.id);
+  },
+  "newsletter.batch": async (p) => processBatch(String(p.campaignId)),
   "ops.alert": async (p) => { console.warn("[OPERASYON UYARISI]", JSON.stringify(p)); },
 };

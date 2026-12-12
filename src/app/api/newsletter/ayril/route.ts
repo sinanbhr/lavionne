@@ -10,7 +10,7 @@ async function handle(req: NextRequest) {
     await db.newsletterSubscriber.update({ where: { id: sub.id }, data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date(), iysSynced: false } });
     await db.consentRecord.create({ data: { email: sub.email, kind: "MARKETING_EMAIL", granted: false, source: "unsubscribe" } });
   }
-  return NextResponse.redirect(`${siteUrl()}/?bulten=ayrildi`);
+  return NextResponse.redirect(`${siteUrl()}/?bulten=ayrildi#bulten`);
 }
 export const GET = handle;
 export const POST = handle;
