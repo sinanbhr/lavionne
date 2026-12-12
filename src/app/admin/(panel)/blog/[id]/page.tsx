@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
 import { siteUrl } from "@/lib/env";
+import { ImageField } from "@/components/admin/ImageField";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, type SP } from "@/components/admin/ui";
 import { savePost } from "../actions";
@@ -37,7 +38,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
           <label>Özet<textarea name="excerpt" defaultValue={p.excerpt ?? ""} maxLength={300} /></label>
           <label>İçerik (## alt başlık, **kalın**, - liste, [bağlantı](/urunler))<textarea name="body" defaultValue={p.body} style={{ minHeight: 320, fontFamily: "ui-monospace, monospace" }} /></label>
           <div className="row2">
-            <label>Kapak görseli{p.cover ? <img src={p.cover.url} alt="" style={{ width: 120, borderRadius: 8 }} /> : null}<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" /></label>
+            <ImageField label="Kapak görseli" name="cover" current={p.cover?.url} />
             <label>Kapak alt metni<input name="coverAlt" defaultValue={p.coverAlt ?? ""} /></label>
           </div>
           <label>İlgili ürünler<select name="relatedProductIds" multiple defaultValue={p.relatedProductIds} style={{ minHeight: 110 }}>{products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>

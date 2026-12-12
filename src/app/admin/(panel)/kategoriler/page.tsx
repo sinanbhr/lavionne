@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
+import { ImageField } from "@/components/admin/ImageField";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Table, type SP } from "@/components/admin/ui";
 import { archiveCategory, saveCategory } from "./actions";
 import type { Category } from "@prisma/client";
 
-function CategoryForm({ c, all }: { c?: Category; all: Category[] }) {
+function CategoryForm({ c, all }: { c?: Category & { image?: { url: string } | null }; all: Category[] }) {
   return (
     <form className="vform" action={saveCategory}>
       <input type="hidden" name="_back" value="/admin/kategoriler" />
@@ -21,7 +22,7 @@ function CategoryForm({ c, all }: { c?: Category; all: Category[] }) {
         <label>Meta açıklama<input name="seoDesc" defaultValue={c?.seoDesc ?? ""} maxLength={170} /></label>
         <label>Sıra<input type="number" name="sortOrder" defaultValue={c?.sortOrder ?? 0} /></label>
       </div>
-      <label>Kategori görseli<input type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label>
+      <ImageField label="Kategori görseli" name="image" current={c?.image?.url} />
       <label className="check"><input type="checkbox" name="active" defaultChecked={c?.active ?? true} /> Mağazada göster</label>
       <label className="check"><input type="checkbox" name="noindex" defaultChecked={c?.noindex} /> noindex</label>
       <button className="mini primary">{c ? "Kaydet" : "Kategori oluştur"}</button>

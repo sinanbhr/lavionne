@@ -392,3 +392,20 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-brand-info small{color:#6f6b63;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-brand-info input[type=file]{width:100%;font-size:13px;padding:6px;border:1px dashed #cfc9bd;border-radius:8px;background:#faf8f4}
 @media (max-width:520px){.lv-brand-slots{grid-template-columns:1fr}.lv-brand-prev{width:88px;height:52px}}
+
+/* Form hizası: satırdaki bir alan uzun olsa da diğer alanlar esnemesin */
+.vform label{align-content:start}
+.vform .row2,.vform .row3{align-items:start}
+/* Görsel yükleme alanı */
+.lv-imgfield{display:grid;gap:6px;min-width:0}
+.lv-imgfield-label{font-size:13px;font-weight:600}
+.lv-imgfield-box{display:flex;gap:12px;align-items:center;border:1px solid #d6d2c8;border-radius:8px;padding:8px;background:#fff;min-width:0}
+.lv-imgfield-prev{flex:none;width:64px;height:64px;border-radius:6px;background:#f4f1ea;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lv-imgfield-prev img{width:100%!important;height:100%!important;object-fit:cover}
+.lv-imgfield-prev span{font-size:10px;color:#8a867d;text-align:center;padding:4px}
+.lv-imgfield-body{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.vform .lv-imgfield-body input[type=file]{min-height:0;padding:6px;font-size:13px;border:1px dashed #cfc9bd;background:#faf8f4}
+.lv-imgfield-body small{font-size:11px;color:#77766f;line-height:1.35}
+/* Pop-up açık/kapalı satırı */
+.lv-togglerow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #e3dfd7;border-radius:10px;background:#faf8f4}
+.lv-togglerow small{color:#77766f;font-size:12px;font-weight:400}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
 import { kurusToInput } from "@/lib/admin-action";
+import { ImageField } from "@/components/admin/ImageField";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Table, type SP } from "@/components/admin/ui";
 import { adjustStock, duplicateProduct, saveProduct, saveVariant, updateImage, uploadImage } from "../actions";
@@ -82,7 +83,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
         </div>
         <form className="vform" action={uploadImage}>
           <Back to={back} /><input type="hidden" name="productId" value={p.id} />
-          <div className="row2"><label>Görsel (JPG, PNG, WebP · en fazla 8 MB)<input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/avif" required /></label><label>Alt metin<input name="alt" required defaultValue={p.name} /></label></div>
+          <div className="row2"><ImageField label="Yeni görsel" name="file" accept="image/jpeg,image/png,image/webp,image/avif" hint="JPG, PNG, WebP · en fazla 8 MB" required /><label>Alt metin<input name="alt" required defaultValue={p.name} /></label></div>
           <button className="mini primary">Görsel yükle</button>
           <span className="hint">Görseller otomatik WebP&apos;ye dönüştürülür, EXIF verisi silinir.</span>
         </form>

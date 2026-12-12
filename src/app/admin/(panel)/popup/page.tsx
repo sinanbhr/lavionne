@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
 import { getSetting } from "@/lib/settings";
+import { ImageField } from "@/components/admin/ImageField";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Stat, Table, type SP } from "@/components/admin/ui";
 import { bumpCookieVersion, saveWelcome } from "./actions";
@@ -25,11 +26,11 @@ export default async function Popup({ searchParams }: { searchParams: SP }) {
           <input type="hidden" name="_back" value="/admin/popup" />
           <div className="row2"><label>Üst başlık<input name="eyebrow" defaultValue={w.eyebrow} /></label><label>Başlık<input name="title" defaultValue={w.title} required /></label></div>
           <label>Metin<textarea name="text" defaultValue={w.text} /></label>
-          <div className="row3"><label>Buton metni<input name="cta" defaultValue={w.cta} /></label><label>Bağlantı<input name="href" defaultValue={w.href} /></label><label>Görsel{w.image ? <img src={w.image} alt="" style={{ width: 90, borderRadius: 8 }} /> : null}<input type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label></div>
+          <div className="row3"><label>Buton metni<input name="cta" defaultValue={w.cta} /></label><label>Bağlantı<input name="href" defaultValue={w.href} /></label><ImageField label="Görsel" name="image" current={w.image} /></div>
           <div className="row2"><label>Gecikme (sn)<input type="number" name="delaySec" defaultValue={w.delaySec} /></label><label>Aynı ziyaretçiye tekrar gösterim (gün)<input type="number" name="frequencyDays" defaultValue={w.frequencyDays} /></label></div>
           <div className="row2"><label>Başlangıç<input type="datetime-local" name="startsAt" defaultValue={dt(w.startsAt)} /></label><label>Bitiş<input type="datetime-local" name="endsAt" defaultValue={dt(w.endsAt)} /></label></div>
-          <label className="check"><input type="checkbox" name="active" defaultChecked={w.active} /> Pop-up açık</label>
-          <button className="mini primary">Kaydet</button>
+          <div className="lv-togglerow"><span><b>Pop-up yayında</b><br /><small>Kapalıyken ziyaretçilere gösterilmez. Başlangıç/bitiş girilirse yalnızca o aralıkta görünür.</small></span><label className="lv-switch"><input type="checkbox" name="active" role="switch" defaultChecked={w.active} /></label></div>
+          <button className="btn">Kaydet</button>
         </form>
       </Panel>
       <Panel title="Çerez politikası sürümü">
