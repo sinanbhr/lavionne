@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { resolveRange } from "@/lib/services/date-range";
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
 import { getSetting } from "@/lib/settings";
@@ -19,7 +20,7 @@ export default async function Finance({ searchParams }: { searchParams: SP }) {
   const page = Math.max(1, Number(sp.sayfa ?? 1) || 1);
   const where: Prisma.InvoiceWhereInput = sp.durum && L[sp.durum] ? { status: sp.durum } : {};
   const [inv, tax, m30, total, list, refunds] = await Promise.all([
-    getSetting("invoice"), getSetting("tax"), dashboard(30, sp.test === "1"),
+    getSetting("invoice"), getSetting("tax"), (() => { const r = resolveRange({ donem: "30" }); return dashboard(r.from, r.to, sp.test === "1"); })(),
     db.invoice.count({ where }),
     db.invoice.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER, take: PER, include: { order: true } }),
     db.refund.findMany({ orderBy: { createdAt: "desc" }, take: 15, include: { order: true } }),
