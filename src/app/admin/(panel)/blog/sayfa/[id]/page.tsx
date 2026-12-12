@@ -5,6 +5,7 @@ import { requireStaffPage } from "@/lib/admin-auth";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, type SP } from "@/components/admin/ui";
 import { savePage } from "./actions";
+import { StoryPanel } from "./StoryPanel";
 
 export default async function EditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
   await requireStaffPage("content");
@@ -28,6 +29,7 @@ export default async function EditPage({ params, searchParams }: { params: Promi
           <button className="btn">Kaydet</button>
         </form>
       </Panel>
+      {p.key === "hikayemiz" ? <StoryPanel back={`/admin/blog/sayfa/${p.id}`} /> : null}
     </>
   );
 }

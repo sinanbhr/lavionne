@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { THEME_PRESETS, type SeasonalTheme } from "./theme-presets";
+import { STORY_DEFAULTS } from "./story";
 
 /** Panelden yönetilen ayarlar ve varsayılanları. */
 export const DEFAULTS = {
@@ -39,6 +40,7 @@ export const DEFAULTS = {
     // Google Ads: dönüşüm kimliği (AW-…), satın alma dönüşüm etiketi, çevrimdışı dönüşüm adı (Ads → Dönüşümler → İçe aktar)
     adsId: "", adsLabel: "", adsOfflineName: "",
   },
+  story: STORY_DEFAULTS,
   themes: { list: THEME_PRESETS as SeasonalTheme[] },
   company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "", orderNotifyEmail: "" },
 };
