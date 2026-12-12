@@ -66,25 +66,60 @@ export function Drawer() {
 type CartItem = { variantId: string; slug: string; name: string; variantName: string; image: string | null; imageAlt: string; unitKurus: number; quantity: number; max: number };
 type CartData = {
   items: CartItem[]; count: number; couponCode: string | null; couponError: string | null; warnings: string[];
-  pricing: { subtotalKurus: number; discountKurus: number; shippingKurus: number; taxKurus: number; totalKurus: number; appliedCoupon: string | null };
+  pricing: { subtotalKurus: number; discountKurus: number; shippingKurus: number; taxKurus: number; totalKurus: number; appliedCoupon: string | null; loyaltyKurus: number; loyaltyPointsUsed: number };
+  loyalty: { balance: number; pointValueKurus: number; maxRedeemBps: number; maxUsablePoints: number } | null;
 };
+export type { CartData };
 
-export function CartLines({ onChange, compact = false }: { onChange?: (d: CartData) => void; compact?: boolean }) {
+type Suggestion = { productId: string; variantId: string; slug: string; name: string; image: string | null; imageAlt: string; priceKurus: number; compareKurus: number | null; reason: string };
+
+/** "Bunu alanlar bunları da aldı" — tek tıkla sepete ekleme. */
+export function CrossSell({ title = "Bunu alanlar bunları da aldı" }: { title?: string }) {
+  const { addToCart, cartVersion, closeDrawer } = useStore();
+  const [items, setItems] = useState<Suggestion[]>([]);
+  const [adding, setAdding] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ items: Suggestion[] }>("/api/cart/oneriler").then((r) => setItems(r.items)).catch(() => setItems([]));
+  }, [cartVersion]);
+  if (!items.length) return null;
+  return (
+    <section className="lv-xsell" aria-label={title}>
+      <h3>{title}</h3>
+      <ul>
+        {items.map((s) => (
+          <li key={s.productId}>
+            <Link href={`/urun/${s.slug}`} onClick={closeDrawer} className="img">{s.image ? <img src={s.image} alt={s.imageAlt} loading="lazy" /> : <span />}</Link>
+            <div>
+              <small>{s.reason}</small>
+              <Link href={`/urun/${s.slug}`} onClick={closeDrawer}>{s.name}</Link>
+              <span className="price">{s.compareKurus ? <s>{formatTRY(s.compareKurus)}</s> : null} {formatTRY(s.priceKurus)}</span>
+            </div>
+            <button type="button" className="mini" disabled={adding === s.variantId} onClick={async () => { setAdding(s.variantId); await addToCart(s.variantId, 1); setAdding(null); }} aria-label={`${s.name} sepete ekle`}>{adding === s.variantId ? "…" : "+ Ekle"}</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function CartLines({ onChange, compact = false, points = 0 }: { onChange?: (d: CartData) => void; compact?: boolean; points?: number }) {
   const { setCartCount, toast, closeDrawer, cartVersion } = useStore();
   const [data, setData] = useState<CartData | null>(null);
   const [busy, setBusy] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [confirm, setConfirm] = useState<CartItem | null>(null);
 
+  const load = () => api<CartData>(`/api/cart${points > 0 ? `?puan=${points}` : ""}`);
   useEffect(() => {
-    api<CartData>("/api/cart").then((d) => { setData(d); onChange?.(d); setCoupon(d.couponCode ?? ""); }).catch(() => setData(null));
+    load().then((d) => { setData(d); onChange?.(d); setCoupon(d.couponCode ?? ""); }).catch(() => setData(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartVersion]);
+  }, [cartVersion, points]);
 
   async function update(variantId: string, quantity: number) {
     setBusy(true);
     try {
-      const d = await api<CartData>("/api/cart", { body: { variantId, quantity, mode: "set", full: true } });
+      let d = await api<CartData>("/api/cart", { body: { variantId, quantity, mode: "set", full: true } });
+      if (points > 0) d = await load();
       setData(d); setCartCount(d.count); onChange?.(d);
       if (quantity === 0) toast("Ürün sepetten kaldırıldı", "success");
     } catch (e) { toast((e as Error).message, "warning"); } finally { setBusy(false); }
@@ -92,7 +127,8 @@ export function CartLines({ onChange, compact = false }: { onChange?: (d: CartDa
   async function applyCoupon(e: FormEvent) {
     e.preventDefault();
     try {
-      const d = await api<CartData>("/api/cart/coupon", { body: { code: coupon || null } });
+      let d = await api<CartData>("/api/cart/coupon", { body: { code: coupon || null } });
+      if (points > 0) d = await load();
       setData(d); onChange?.(d);
       if (d.pricing.appliedCoupon) toast("Kupon uygulandı", "success");
       else if (coupon) toast(d.couponError ?? "Kupon uygulanamadı", "warning");
@@ -140,7 +176,8 @@ export function CartLines({ onChange, compact = false }: { onChange?: (d: CartDa
       ) : null}
       <div className="small" style={{ display: "grid", gap: 6, marginTop: 18 }}>
         <span>Ara toplam: {formatTRY(p.subtotalKurus)}</span>
-        {p.discountKurus > 0 ? <span>İndirim: −{formatTRY(p.discountKurus)}</span> : null}
+        {p.discountKurus - (p.loyaltyKurus ?? 0) > 0 ? <span>İndirim: −{formatTRY(p.discountKurus - (p.loyaltyKurus ?? 0))}</span> : null}
+        {p.loyaltyKurus > 0 ? <span className="lv-loyalty-line">Circle puanı ({p.loyaltyPointsUsed.toLocaleString("tr-TR")} puan): −{formatTRY(p.loyaltyKurus)}</span> : null}
         <span>Kargo: {p.shippingKurus === 0 ? "Ücretsiz" : formatTRY(p.shippingKurus)}</span>
         <span className="muted">KDV dahil · KDV tutarı {formatTRY(p.taxKurus)}</span>
       </div>
@@ -151,6 +188,7 @@ export function CartLines({ onChange, compact = false }: { onChange?: (d: CartDa
       </form>
       {data.couponError ? <p className="small" style={{ color: "#a33" }}>{data.couponError}</p> : null}
       {!compact ? <Link className="btn" href="/odeme" onClick={closeDrawer}>Ödemeye geç ↗</Link> : null}
+      <CrossSell />
     </>
   );
 }

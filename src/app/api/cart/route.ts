@@ -3,7 +3,8 @@ import { route, ok, parseJson } from "@/lib/http";
 import { cartView, setCartItem } from "@/lib/services/cart";
 
 export const GET = route(async (req) => {
-  const v = await cartView();
+  const puan = Math.max(0, Math.min(10_000_000, Math.floor(Number(req.nextUrl.searchParams.get("puan") ?? 0) || 0)));
+  const v = await cartView({ loyaltyPoints: puan || undefined });
   if (req.nextUrl.searchParams.get("ozet")) return ok({ count: v.count });
   return ok(v);
 });

@@ -111,7 +111,7 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
   const loyaltySettings = await db.loyaltySettings.findUnique({ where: { id: 1 } });
   const loyaltyAcc = customer ? await db.loyaltyAccount.findUnique({ where: { customerId: customer.id } }) : null;
 
-  const pricing = priceCart({
+  const pricingInput: Parameters<typeof priceCart>[0] = {
     lines: valid.map((i) => ({
       variantId: i.variantId, productId: i.variant.productId, categoryId: i.variant.product.categoryId,
       name: i.variant.product.name, unitKurus: i.variant.salePriceKurus ?? i.variant.priceKurus,
@@ -120,7 +120,11 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
     shipping, coupon,
     staffDiscountBps: staffActive ? staff!.discountBps : null, staffRemainingKurus: staffRemaining,
     loyaltyPoints: opts.loyaltyPoints, loyalty: loyaltySettings?.enabled && loyaltyAcc ? { ...loyaltySettings, balance: loyaltyAcc.balance } : null,
-  });
+  };
+  const pricing = priceCart(pricingInput);
+  // Bu sepette en fazla kaç puan kullanılabilir (bakiye ve sepet tavanı)
+  const L = pricingInput.loyalty;
+  const maxPricing = L && L.balance > 0 ? priceCart({ ...pricingInput, loyaltyPoints: L.balance }) : null;
   for (const i of valid) if (i.quantity > available(i.variant)) warnings.push(`${i.variant.product.name} için stok ${available(i.variant)} adede düştü.`);
   return {
     cartId: cart?.id ?? null,
@@ -135,6 +139,7 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
     pricing, warnings,
     count: valid.reduce((a, i) => a + i.quantity, 0),
     loyaltyBalance: loyaltyAcc?.balance ?? 0,
+    loyalty: L ? { balance: L.balance, pointValueKurus: L.pointValueKurus, maxRedeemBps: L.maxRedeemBps, maxUsablePoints: maxPricing?.loyaltyPointsUsed ?? 0 } : null,
   };
 }
 

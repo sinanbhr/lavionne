@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { formatTRY } from "@/lib/money";
 import { api } from "./api";
 import { useStore } from "./StoreProvider";
-import { CartLines } from "./Drawer";
+import { CartLines, type CartData } from "./Drawer";
 import { trackEvent } from "./Consent";
 
 type Addr = { id: string; title: string; fullName: string; phone: string; city: string; district: string; line: string; postalCode: string };
@@ -25,6 +26,25 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
   const [errors, setErrors] = useState<Record<string, string>>({});
   const idem = useMemo(() => crypto.randomUUID(), []);
   const chosen = addresses.find((a) => a.id === addrId);
+  const [loyalty, setLoyalty] = useState<CartData["loyalty"]>(null);
+  const [usedPts, setUsedPts] = useState(0); // sunucunun gerçekten uyguladığı puan
+  const [draft, setDraft] = useState(0); // kaydırıcıdaki değer
+  const [points, setPoints] = useState(0); // sunucuya sorulan değer
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const maxPts = loyalty?.maxUsablePoints ?? 0;
+  const pv = loyalty?.pointValueKurus ?? 1;
+  function choosePoints(n: number, now = false) {
+    const v = Math.max(0, Math.min(maxPts, Math.floor(n) || 0));
+    setDraft(v);
+    if (timer.current) clearTimeout(timer.current);
+    if (now) setPoints(v); else timer.current = setTimeout(() => setPoints(v), 250);
+  }
+  function onCart(d: CartData) {
+    setLoyalty(d.loyalty);
+    setUsedPts(d.pricing.loyaltyPointsUsed ?? 0);
+    const cap = d.loyalty?.maxUsablePoints ?? 0;
+    if (points > cap) { setDraft(cap); setPoints(cap); }
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,7 +68,7 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
     try {
       trackEvent("begin_checkout", { currency: "TRY" });
       const r = await api<{ redirectUrl?: string; orderNumber: string }>("/api/checkout", {
-        body: { idempotencyKey: idem, shippingAddress: shipping, saveAddress: !chosen && f.get("saveAddress") === "on", billing, loyaltyPoints: Number(f.get("loyaltyPoints") || 0), note: g("note"), agree: true },
+        body: { idempotencyKey: idem, shippingAddress: shipping, saveAddress: !chosen && f.get("saveAddress") === "on", billing, loyaltyPoints: usedPts, note: g("note"), agree: true },
       });
       if (r.redirectUrl) window.location.assign(r.redirectUrl);
     } catch (err) { toast((err as Error).message, "warning"); setBusy(false); }
@@ -101,9 +121,30 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
             </>
           ) : null}
         </section>
+        {loyaltyBalance > 0 && loyalty ? (
+          <section className="lv-card lv-circle">
+            <div className="lv-circle-head">
+              <div>
+                <span className="eyebrow">LAVIONNE CIRCLE</span>
+                <h2>Puanlarınızla ödeyin</h2>
+                <p className="small muted">Bakiyeniz <strong>{loyalty.balance.toLocaleString("tr-TR")} puan</strong> = {formatTRY(loyalty.balance * pv)} · 1 puan = {formatTRY(pv)}</p>
+              </div>
+              <label className="lv-switch"><input type="checkbox" checked={draft > 0} disabled={maxPts === 0} onChange={(e) => choosePoints(e.target.checked ? maxPts : 0, true)} /><span>Puanımı kullan</span></label>
+            </div>
+            {maxPts > 0 ? (
+              <>
+                <input type="range" aria-label="Kullanılacak puan" min={0} max={maxPts} step={Math.max(1, Math.round(maxPts / 100))} value={draft} onChange={(e) => choosePoints(Number(e.target.value))} />
+                <div className="lv-circle-row">
+                  <label>Kullanılacak puan<input type="number" inputMode="numeric" min={0} max={maxPts} value={draft} onChange={(e) => choosePoints(Number(e.target.value))} /></label>
+                  <div className="lv-circle-save"><small>Bu siparişte indirim</small><strong>−{formatTRY(usedPts * pv)}</strong></div>
+                </div>
+                <p className="small muted">Bu sepette en fazla {maxPts.toLocaleString("tr-TR")} puan kullanılabilir (sepet tutarının %{Math.round(loyalty.maxRedeemBps / 100)}’i). Puanlar siparişi onayladığınızda bakiyenizden düşer; ödeme tamamlanmazsa geri yüklenir.</p>
+              </>
+            ) : <p className="small muted">Bu sepette puan kullanılamıyor.</p>}
+          </section>
+        ) : null}
         <section className="lv-card">
           <h2>Sipariş notu ve onaylar</h2>
-          {loyaltyBalance > 0 ? <label>Kullanılacak Circle puanı (bakiye {loyaltyBalance})<input name="loyaltyPoints" type="number" min={0} max={loyaltyBalance} defaultValue={0} /></label> : null}
           <label>Sipariş notu (isteğe bağlı)<textarea name="note" maxLength={500} /></label>
           <label className="check"><input type="checkbox" name="agree" required /> <span>
             <Link href={`/sayfa/${legal["on-bilgilendirme"]?.slug ?? "on-bilgilendirme-formu"}`} target="_blank">Ön bilgilendirme formunu</Link> ve{" "}
@@ -114,7 +155,7 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
       </div>
       <aside className="lv-summary lv-card">
         <h2>Sipariş özeti</h2>
-        <div className="drawer-content" style={{ padding: 0 }}><CartLines compact /></div>
+        <div className="drawer-content" style={{ padding: 0 }}><CartLines compact points={points} onChange={onCart} /></div>
         <button className="btn" type="submit" disabled={busy} style={{ width: "100%", marginTop: 16 }}>{busy ? "Yönlendiriliyor…" : "Siparişi onayla ve öde ↗"}</button>
       </aside>
     </form>

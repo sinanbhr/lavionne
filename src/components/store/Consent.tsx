@@ -58,7 +58,8 @@ export function ConsentAndWelcome({ version, reconsentDays, welcome, ga4Id, gtmI
     if (welcome.endsAt && new Date(welcome.endsAt).getTime() < now) return;
     const last = Number(localStorage.getItem("lv_welcome_seen") ?? 0);
     if (now - last < welcome.frequencyDays * 864e5) return;
-    const t = setTimeout(() => setWelcomeOpen(true), welcome.delaySec * 1000);
+    // Ödeme, sepet ve hesap ekranlarında satın almayı bölmesin
+    const t = setTimeout(() => { if (!/^\/(odeme|sepetim|hesabim)(\/|$)/.test(window.location.pathname)) setWelcomeOpen(true); }, welcome.delaySec * 1000);
     return () => clearTimeout(t);
   }, [consent, welcome, prefsOpen]);
 
