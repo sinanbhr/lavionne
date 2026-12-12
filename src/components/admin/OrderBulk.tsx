@@ -1,8 +1,8 @@
 "use client";
 
 /** Seçili siparişler için yazdırma ve tümünü seç düğmeleri (form="toplu" içindeki ids kutuları). */
-export function SelectAll() {
-  return <input type="checkbox" aria-label="Tümünü seç" onChange={(e) => document.querySelectorAll<HTMLInputElement>('input[name="ids"][form="toplu"]').forEach((c) => { c.checked = e.currentTarget.checked; })} />;
+export function SelectAll({ form = "toplu" }: { form?: string }) {
+  return <input type="checkbox" aria-label="Tümünü seç" onChange={(e) => { const on = e.currentTarget.checked; document.querySelectorAll<HTMLInputElement>(`input[name="ids"][form="${form}"]`).forEach((c) => { c.checked = on; }); }} />;
 }
 
 export function PrintSelected() {

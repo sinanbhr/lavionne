@@ -81,11 +81,11 @@ export function OrderAlerts({ since }: { since: string }) {
 
   return (
     <>
-      <div className="lv-alertbar" aria-label="Sipariş bildirim ayarları">
+      {path.startsWith("/admin/siparisler") ? <div className="lv-alertbar" aria-label="Sipariş bildirim ayarları">
         <button type="button" className="mini" onClick={toggleSound} aria-pressed={sound}>{sound ? "🔔 Sesli bildirim açık" : "🔕 Sesli bildirim kapalı"}</button>
         {perm === "default" ? <button type="button" className="mini" onClick={askPerm}>Masaüstü bildirimlerini aç</button> : null}
         {perm === "denied" ? <small className="muted">Masaüstü bildirimleri tarayıcıda engelli</small> : null}
-      </div>
+      </div> : null}
       <div className="lv-alerts" aria-live="assertive" role="status">
         {alerts.map((o) => (
           <div key={o.id} className="lv-alert">

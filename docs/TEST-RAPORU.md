@@ -5,7 +5,7 @@
 | TypeScript (`tsc --noEmit`, strict) | Temiz |
 | ESLint (next + typescript + react-hooks) | 0 hata |
 | Production build (`next build`) | Başarılı |
-| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı + sipariş kuyruğu | 35 / 35 geçti |
+| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı + sipariş kuyruğu + ürün/stok | 38 / 38 geçti |
 | Veritabanı entegrasyon testleri (PayTR bildirimi, reklam kaynağı, GA4/Ads dönüşümü, kârlılık dahil) | 17 / 17 geçti |
 | Tarayıcı E2E: 20 yönetim modülü | 20 / 20 açılıyor, konsol hatası yok, yatay taşma yok |
 | Tarayıcı E2E: satın alma akışı | Geçti (aşağıda) |
@@ -14,6 +14,9 @@
 
 ## Entegrasyon testleri
 Sipariş stok rezervasyonu ve idempotency · eşzamanlı son ürün (aşırı satış yok) · duraklatılmış müşteri sipariş veremez · imzalı webhook onayı, aynı/yeni olayla tekrar → tek stok düşümü, tek fatura işi · geçersiz imza reddi · başarısız ödemede stok tekrar deneme süresince tutulur, süre dolunca bırakılır · iptal → stok ve kupon kullanımı geri alınır · kupon limiti ödeme bekleyen siparişleri sayar · teslimatta puan, kısmi + tam iadede stok/puan/durum · geçersiz durum geçişi reddi · 301 zinciri ve döngü önleme.
+
+## Ürünler ve stok (tarayıcı, 12 Aralık 2026)
+Durum ve stok sekmeleri (Yayında, Taslak, Kritik, Tükendi, Arşiv) · listeden hızlı stok girişi (+5, hareket kaydı) · toplu öne çıkarma · görselsiz ürünün toplu yayını reddediliyor · tarihsiz zamanlanmış yayın reddediliyor · sağ sütundaki yayın/SEO alanları kaydediliyor · ürün kopyalama (taslak, stok 0, yeni SKU) · toplu sayım (2 SKU) · bilinmeyen SKU'da hiçbir stok değişmiyor · stok ve satış sıralaması · 390/768 px'te taşma yok.
 
 ## Sipariş operasyonu ve canlı bildirim (tarayıcı, 12 Aralık 2026)
 Durum sekmeleri ve sayaçlar · varsayılan "İşlem bekleyen" (en eski üstte) · panel açıkken ödemesi onaylanan sipariş 15 sn içinde ekran bildirimi + menü sayacı · listeden tek tıkla "Hazırlamaya al" · toplu hazırlamaya alma · detayda adım çubuğu, "Kargoya ver ve müşteriye bildir" (kargo e-postası kuyruğa), "Teslim edildi olarak işaretle" · fiyatsız paketleme fişi (2 sipariş) · 390 ve 768 px'te taşma yok · anonim akış isteği 401. Ayrıca yönetim panelinin mobilde menüyü yanda tuttuğu (içeriği daralttığı) hata düzeltildi; V9'daki gibi menü üstte.
