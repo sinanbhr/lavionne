@@ -22,6 +22,7 @@ export const INTEGRATION_GROUPS: IntegrationGroup[] = [
     fields: [
       { name: "SMTP_HOST", label: "SMTP sunucusu", kind: "text", required: true, placeholder: "smtp.lavionne.com" },
       { name: "SMTP_PORT", label: "Bağlantı", kind: "select", options: [["587", "587 · STARTTLS (önerilen)"], ["465", "465 · SSL"], ["25", "25 · STARTTLS"]] },
+      { name: "SMTP_TLS", label: "Şifreleme", kind: "select", options: [["required", "Şifreli bağlantı (önerilen)"], ["none", "Şifresiz (yalnızca sağlayıcı TLS sunmuyorsa)"]], help: "Şifresizde parola ve e-postalar internette açık metin gider. Sağlayıcı TLS desteği verdiğinde şifreliye dönün." },
       { name: "SMTP_USER", label: "Kullanıcı adı (e-posta adresi)", kind: "text", required: true, placeholder: "info@lavionne.com" },
       { name: "SMTP_PASSWORD", label: "E-posta parolası", kind: "secret", required: true },
       { name: "MAIL_FROM", label: "Gönderen", kind: "text", required: true, placeholder: "LA VIONNE <info@lavionne.com>", help: "Kullanıcı adıyla aynı adres olmalı." },

@@ -14,13 +14,14 @@ export function smsConfigured() {
   return !!cfg("NETGSM_USERCODE") && !!cfg("NETGSM_PASSWORD") && !!cfg("NETGSM_HEADER");
 }
 
-/** SMTP bağlantısı: 465 → doğrudan TLS, diğerleri STARTTLS zorunlu. Sertifika her zaman doğrulanır. */
+/** SMTP bağlantısı: 465 → doğrudan TLS, diğerleri STARTTLS zorunlu; sertifika her zaman doğrulanır. "Şifresiz" yalnızca panelde açıkça seçilirse. */
 export function smtpTransport() {
   const port = Number(cfg("SMTP_PORT") || 587);
-  const secure = port === 465 || cfg("SMTP_SECURE") === "true";
+  const plain = cfg("SMTP_TLS") === "none";
+  const secure = !plain && (port === 465 || cfg("SMTP_SECURE") === "true");
   const servername = cfg("SMTP_TLS_SERVERNAME");
   return nodemailer.createTransport({
-    host: cfg("SMTP_HOST"), port, secure, requireTLS: !secure,
+    host: cfg("SMTP_HOST"), port, secure, requireTLS: !secure && !plain, ignoreTLS: plain,
     auth: cfg("SMTP_USER") ? { user: cfg("SMTP_USER")!, pass: cfg("SMTP_PASSWORD") ?? "" } : undefined,
     tls: { minVersion: "TLSv1.2", ...(servername ? { servername } : {}) },
     connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 30_000,

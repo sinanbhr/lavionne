@@ -68,6 +68,8 @@ export default async function Integrations({ searchParams }: { searchParams: SP 
                       );
                     })}
                   </div>
+                  {g.id === "smtp" && st.SMTP_TLS?.value === "none" ? <div className="admin-flash err" role="note">Şifresiz SMTP açık: e-posta parolası ve gönderilen e-postalar internette açık metin gidiyor. Sağlayıcınızdan TLS desteği isteyin veya işlem e-postaları için TLS destekleyen bir servise geçin.</div> : null}
+                  {g.id === "smtp" ? <label style={{ flexDirection: "row", gap: 8, alignItems: "center", display: "flex" }}><input type="checkbox" name="sifresiz_onay" /> Şifresiz seçersem parolanın açık metin gideceğini biliyorum</label> : null}
                   {g.id === "paytr" ? <label style={{ flexDirection: "row", gap: 8, alignItems: "center", display: "flex" }}><input type="checkbox" name="canli_onay" /> Canlı modda gerçek ödeme alınacağını onaylıyorum</label> : null}
                   <div className="btnrow" style={{ alignItems: "end" }}>
                     {staff.mfaEnabled ? <label style={{ maxWidth: 220 }}>Doğrulama kodu (Authenticator)<input name="mfa" inputMode="numeric" pattern="[0-9 ]{6,7}" maxLength={7} required autoComplete="one-time-code" placeholder="6 haneli kod" /></label> : null}

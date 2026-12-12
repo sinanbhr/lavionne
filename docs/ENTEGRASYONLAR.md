@@ -9,7 +9,8 @@ Yönetim → Yetkiler ve ayarlar → **Bilgileri gir / düzenle** (`/admin/yetki
 - Parolalar/gizli anahtarlar sayfaya bir daha yazdırılmaz (yalnızca "Kayıtlı ••••ab"); boş bırakılan gizli alan değişmez, "Paneldeki değeri sil" ile silinir.
 - Denetim kaydına yalnızca değişen alan adları yazılır, değerler yazılmaz.
 - Panel değeri, sunucu ortam değişkeninden önce gelir; panelde boşsa `.env` değeri kullanılır. Web ve iş kuyruğu 15 sn içinde yeni değeri görür.
-- Test: SMTP için "Test e-postası gönder" (sertifika her zaman doğrulanır, 587'de STARTTLS zorunlu), Netgsm için bakiye sorgusu (SMS göndermez). PayTR canlı moda geçiş ayrıca onay kutusu ister.
+- SMTP varsayılanı şifreli (465 SSL / 587 STARTTLS zorunlu, sertifika doğrulanır). İsimTescil HybridMail (smtp.lavionne.com, 93.89.226.86) 2026-12-12 itibarıyla TLS sunmuyor (587 ve 465 düz metin, yalnızca AUTH LOGIN); bu yüzden "Şifreleme: Şifresiz" seçeneği eklendi — ayrı onay kutusu ister, panelde kırmızı uyarı gösterir. Production öncesi TLS destekli işlem e-postası servisine geçilmesi önerilir.
+- Test: SMTP için "Test e-postası gönder", Netgsm için bakiye sorgusu (SMS göndermez). PayTR canlı moda geçiş ayrıca onay kutusu ister.
 
 
 | Entegrasyon | Şu anki durum | Gerekenler (sizden) |

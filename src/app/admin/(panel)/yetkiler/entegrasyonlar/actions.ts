@@ -55,6 +55,9 @@ export const saveIntegration = adminAction("settings", async (fd, ctx) => {
   if (group.id === "paytr" && changes.PAYTR_TEST_MODE === "0" && cfg("PAYTR_TEST_MODE") !== "0" && !bool(fd, "canli_onay")) {
     throw new UserError("Canlı moda geçmek için \"gerçek ödeme alınacağını onaylıyorum\" kutusunu işaretleyin");
   }
+  if (group.id === "smtp" && changes.SMTP_TLS === "none" && cfg("SMTP_TLS") !== "none" && !bool(fd, "sifresiz_onay")) {
+    throw new UserError("Şifresiz SMTP için \"parolanın açık metin gideceğini biliyorum\" kutusunu işaretleyin");
+  }
   const changed = await saveSecrets(changes, ctx.staff.id);
   await audit({ staffId: ctx.staff.id, action: "integration.update", entity: "Integration", entityId: group.id, after: { changed }, reason: "Değerler şifreli saklanır; kayda yazılmaz" });
   await loadSecrets(0);
@@ -94,8 +97,8 @@ function smtpHint(e: Error & { code?: string; responseCode?: number; command?: s
   if (e.code === "EAUTH" || e.responseCode === 535) return "kullanıcı adı veya parola hatalı." + raw;
   if (e.code === "EDNS" || /ENOTFOUND|EAI_AGAIN/.test(m)) return "sunucu adı bulunamadı. SMTP sunucusu adını kontrol edin." + raw;
   if (/altnames|certificate|self.signed|CERT_/i.test(m)) return "sunucunun SSL sertifikası bu adla eşleşmiyor. Sağlayıcının sertifikadaki sunucu adını \"Sertifika sunucu adı\" alanına yazın." + raw;
-  if (/STARTTLS/i.test(m)) return "sunucu 587'de STARTTLS sunmuyor. 465 · SSL deneyin." + raw;
-  if (/secure TLS connection|wrong version number|ECONNRESET/i.test(m)) return "şifreli bağlantı kurulamadı (port ile bağlantı türü uyuşmuyor olabilir: 465 = SSL, 587 = STARTTLS)." + raw;
+  if (/STARTTLS/i.test(m)) return "sunucu şifreli bağlantı (STARTTLS) sunmuyor. Önce 465 · SSL deneyin; o da olmazsa sağlayıcı TLS desteklemiyordur (Şifreleme: Şifresiz)." + raw;
+  if (/secure TLS connection|wrong version number|ECONNRESET/i.test(m)) return "şifreli bağlantı kurulamadı; bu portta sunucu şifresiz konuşuyor. Sağlayıcı TLS desteklemiyorsa 587 + Şifreleme: Şifresiz seçin." + raw;
   if (e.code === "ETIMEDOUT" || e.code === "ECONNECTION" || /ECONNREFUSED|timeout/i.test(m)) return "sunucuya ulaşılamadı (port kapalı veya sunucu çıkışı engelliyor olabilir)." + raw;
   if (e.code === "EENVELOPE" || e.responseCode === 553 || e.responseCode === 550) return "gönderen adresi reddedildi; gönderen, kullanıcı adıyla aynı adres olmalı." + raw;
   return (m || "bilinmeyen hata") + raw;
