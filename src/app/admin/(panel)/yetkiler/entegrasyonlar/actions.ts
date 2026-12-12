@@ -67,7 +67,8 @@ export const testSmtp = adminAction("settings", async (fd, { staff }) => {
   if (!rl.ok) throw new UserError("Çok fazla test. Birkaç dakika sonra tekrar deneyin.");
   await loadSecrets(0);
   if (!cfg("SMTP_HOST") || !cfg("MAIL_FROM")) throw new UserError("Önce SMTP bilgilerini kaydedin");
-  const to = str(fd, "to") || staff.email;
+  const to = str(fd, "to");
+  if (!to) throw new UserError("Test e-postasının gideceği adresi yazın (ör. kendi Gmail adresiniz)");
   if (!EMAIL.test(to)) throw new UserError("Test alıcısı geçersiz");
   const t = smtpTransport();
   try {
@@ -87,15 +88,17 @@ export const testSmtp = adminAction("settings", async (fd, { staff }) => {
   } finally { t.close(); }
 });
 
-function smtpHint(e: Error & { code?: string; responseCode?: number }): string {
-  const m = (e.message ?? "").slice(0, 160);
-  if (e.code === "EAUTH" || e.responseCode === 535) return "kullanıcı adı veya parola hatalı (535).";
-  if (/STARTTLS|TLS/i.test(m) && !/certificate|altnames/i.test(m)) return "sunucu şifreli bağlantı (TLS) sunmuyor. Port 465'i deneyin.";
-  if (/altnames|certificate|self.signed|CERT/i.test(m)) return `sertifika doğrulanamadı (${m}). Sağlayıcının SSL sertifikasındaki sunucu adını "Sertifika sunucu adı" alanına yazın.`;
-  if (e.code === "EDNS" || /ENOTFOUND|EAI_AGAIN/.test(m)) return "sunucu adı bulunamadı. SMTP sunucusu adını kontrol edin (ör. smtp.lavionne.com).";
-  if (e.code === "ETIMEDOUT" || e.code === "ECONNECTION" || e.code === "ESOCKET") return `sunucuya ulaşılamadı (${e.code}). Sunucu adı ve port (587/465) doğru mu?`;
-  if (e.code === "EENVELOPE" || e.responseCode === 553 || e.responseCode === 550) return `gönderen adresi reddedildi (${m}). Gönderen, kullanıcı adıyla aynı adres olmalı.`;
-  return m || "bilinmeyen hata";
+function smtpHint(e: Error & { code?: string; responseCode?: number; command?: string }): string {
+  const m = (e.message ?? "").replace(/\s+/g, " ").slice(0, 180);
+  const raw = ` [Ayrıntı: ${e.code ?? "-"}${e.responseCode ? ` ${e.responseCode}` : ""} · ${m}]`;
+  if (e.code === "EAUTH" || e.responseCode === 535) return "kullanıcı adı veya parola hatalı." + raw;
+  if (e.code === "EDNS" || /ENOTFOUND|EAI_AGAIN/.test(m)) return "sunucu adı bulunamadı. SMTP sunucusu adını kontrol edin." + raw;
+  if (/altnames|certificate|self.signed|CERT_/i.test(m)) return "sunucunun SSL sertifikası bu adla eşleşmiyor. Sağlayıcının sertifikadaki sunucu adını \"Sertifika sunucu adı\" alanına yazın." + raw;
+  if (/STARTTLS/i.test(m)) return "sunucu 587'de STARTTLS sunmuyor. 465 · SSL deneyin." + raw;
+  if (/secure TLS connection|wrong version number|ECONNRESET/i.test(m)) return "şifreli bağlantı kurulamadı (port ile bağlantı türü uyuşmuyor olabilir: 465 = SSL, 587 = STARTTLS)." + raw;
+  if (e.code === "ETIMEDOUT" || e.code === "ECONNECTION" || /ECONNREFUSED|timeout/i.test(m)) return "sunucuya ulaşılamadı (port kapalı veya sunucu çıkışı engelliyor olabilir)." + raw;
+  if (e.code === "EENVELOPE" || e.responseCode === 553 || e.responseCode === 550) return "gönderen adresi reddedildi; gönderen, kullanıcı adıyla aynı adres olmalı." + raw;
+  return (m || "bilinmeyen hata") + raw;
 }
 
 export const testNetgsm = adminAction("settings", async (_fd, { staff }) => {

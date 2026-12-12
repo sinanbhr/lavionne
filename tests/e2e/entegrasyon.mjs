@@ -33,7 +33,7 @@ console.log('durum:', await p.locator('#smtp .pill').first().textContent());
 // boş parola alanı ile kaydet → parola korunur
 console.log('tekrar kaydet:', await save(p.locator('#smtp form').first()));
 // SMTP testi: sunucu yok → anlaşılır hata
-let u=p.url(); await Promise.all([p.waitForURL(x=>x.toString()!==u), p.click('text=Test e-postası gönder')]);
+let u=p.url(); await p.fill('#smtp input[name=to]','test@lavionne.test'); await Promise.all([p.waitForURL(x=>x.toString()!==u), p.click('text=Test e-postası gönder')]);
 console.log('test (ulaşılamaz):', await flash());
 // PayTR: canlı mod onaysız reddedilir
 const pt = p.locator('#paytr form').first();

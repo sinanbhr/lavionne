@@ -79,7 +79,7 @@ export default async function Integrations({ searchParams }: { searchParams: SP 
               {g.id === "smtp" && owner ? (
                 <form className="btnrow" action={testSmtp} style={{ marginTop: 14 }}>
                   <H />
-                  <input name="to" type="email" defaultValue={staff.email} aria-label="Test alıcısı" style={{ flex: 1, minHeight: 38, border: "1px solid #ddd", borderRadius: 8, padding: "0 8px" }} />
+                  <input name="to" type="email" required placeholder="Test e-postasının gideceği adres (ör. kendi Gmail adresiniz)" aria-label="Test alıcısı" style={{ flex: 1, minHeight: 38, border: "1px solid #ddd", borderRadius: 8, padding: "0 8px" }} />
                   <button className="mini">Test e-postası gönder</button>
                 </form>
               ) : null}
