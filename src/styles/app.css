@@ -409,3 +409,29 @@ a.x-kpi:hover{border-color:#8a624c}
 /* Pop-up açık/kapalı satırı */
 .lv-togglerow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #e3dfd7;border-radius:10px;background:#faf8f4}
 .lv-togglerow small{color:#77766f;font-size:12px;font-weight:400}
+
+/* Özel gün temaları */
+.nav{overflow:visible}
+.lv-tema-garland{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none;z-index:11}
+.lv-tema-garland svg{position:absolute;left:0;top:-4px;overflow:visible}
+.lv-tema-hang{position:absolute;inset:0 0 auto 0;height:0;pointer-events:none;z-index:2}
+.lv-tema-hang svg{position:absolute;top:0;transform:translateX(-50%);overflow:visible}
+.lv-tema-sw{transform-box:fill-box;transform-origin:50% 0;animation:lvTemaSw 4.5s ease-in-out infinite alternate}
+.lv-tema-hang .lv-tema-sw{transform-origin:50% 0;animation-name:lvTemaSwX}
+@keyframes lvTemaSw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes lvTemaSwX{from{transform:translateX(-50%) rotate(-5deg)}to{transform:translateX(-50%) rotate(5deg)}}
+.lv-tema-tw{animation:lvTemaTw 2.2s ease-in-out infinite alternate}
+@keyframes lvTemaTw{from{opacity:.25}to{opacity:1}}
+.lv-tema-particles{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9}
+[data-tema] .products .product:nth-child(-n+3) .product-photo::before{content:var(--lv-badge);position:absolute;top:12px;left:12px;z-index:2;background:var(--paper);color:var(--dark);font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:7px 10px;border-left:2px solid var(--accent);pointer-events:none}
+@media(max-width:740px){.lv-tema-hang svg:nth-child(n+4){display:none}.lv-tema-hang svg{scale:.75;transform-origin:50% 0}}
+@media(prefers-reduced-motion:reduce){.lv-tema-sw,.lv-tema-tw{animation:none}.lv-tema-hang .lv-tema-sw{transform:translateX(-50%)}}
+.lv-themes{display:grid;gap:14px;margin-top:16px}
+.lv-theme-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lv-theme-head h3{margin:0!important;font-size:20px}.lv-theme-head small{color:#77766f;font-size:12px}
+.lv-theme-sw{display:flex;gap:4px}.lv-theme-sw i{width:22px;height:22px;border-radius:6px;border:1px solid #0001;display:block}
+.lv-theme-edit{margin-top:12px;border-top:1px solid #eae7df;padding-top:10px}
+.lv-theme-edit summary{cursor:pointer;font-weight:600;font-size:13px;min-height:36px;display:flex;align-items:center}
+.lv-theme-checks{display:flex;gap:18px;flex-wrap:wrap}
+.vform input[type=color]{padding:4px;height:44px;cursor:pointer}
+.vform label.lv-togglerow{display:flex}

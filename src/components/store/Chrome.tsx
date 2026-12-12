@@ -3,12 +3,15 @@ import Link from "next/link";
 import { useStore } from "./StoreProvider";
 import { Ico } from "./Sprite";
 import type { Brand } from "./types";
+import type { ThemeMotif } from "@/lib/theme-presets";
+import { Garland } from "./SeasonalDecor";
 
-export function Announce({ brand }: { brand: Brand }) {
+export function Announce({ brand, text }: { brand: Brand; text?: string }) {
+  if (text) return <div className="announce">{text}</div>;
   return <div className="announce">LA VIONNE  ·  <span data-brand-tag="">{brand.tagline}</span></div>;
 }
 
-export function Header({ brand }: { brand: Brand }) {
+export function Header({ brand, garland }: { brand: Brand; garland?: ThemeMotif }) {
   const { openDrawer, cartCount } = useStore();
   return (
     <header className="nav">
@@ -33,6 +36,7 @@ export function Header({ brand }: { brand: Brand }) {
           <button aria-label="Sepet" className="tool" onClick={() => openDrawer("cart")}><Ico id="bag" /><span className="count">{cartCount}</span></button>
         </div>
       </div>
+      {garland ? <Garland motif={garland} /> : null}
     </header>
   );
 }

@@ -5,6 +5,8 @@ import { bestSellers, featuredProducts, listProducts } from "@/lib/services/cata
 import { toCard } from "@/lib/services/cards";
 import { ProductCard } from "@/components/store/ProductCard";
 import { NewsletterForm } from "@/components/store/Newsletter";
+import { currentTheme } from "@/lib/themes";
+import { HangingOrnaments } from "@/components/store/ThemeShapes";
 
 
 
@@ -18,6 +20,7 @@ export default async function HomePage() {
     db.category.findMany({ where: { active: true, archivedAt: null, parentId: null }, orderBy: { sortOrder: "asc" }, take: 3, include: { image: true } }),
     db.blogPost.findMany({ where: { OR: [{ status: "PUBLISHED" }, { status: "SCHEDULED", publishAt: { lte: new Date() } }] }, orderBy: { publishAt: "desc" }, take: 3, include: { cover: true } }),
   ]);
+  const theme = await currentTheme();
   const [l1, l2] = brand.tagline.replace(/\.$/, "").split(/ (?=bir )/);
 
   return (
@@ -25,7 +28,7 @@ export default async function HomePage() {
       <div className="wrap">
         <section aria-labelledby="main-title" className="hero">
           <div className="hero-copy">
-            <div className="eyebrow">LAVIONNE / COLLECTION 01</div>
+            <div className="eyebrow">{theme?.eyebrow || "LAVIONNE / COLLECTION 01"}</div>
             <div>
               <h1 id="main-title" data-brand-hero="">{l2 ? <>{l1} <br /><em>{l2}.</em></> : brand.tagline}</h1>
               <p>Bir mumun ışığında, bir objenin formunda, bir mekânın ruhunda. Yaşam alanınıza sanat ve zarafet katan parçaları keşfedin.</p>
@@ -36,11 +39,12 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="hero-photo">
+            {theme?.hanging ? <HangingOrnaments motif={theme.motif} /> : null}
             <img alt="Lavionne krem renkli heykelsi vazolar, mumluklar ve dekoratif objeler" fetchPriority="high" height={1024} src="/media/demo/urun-3.webp" width={1024} />
-            <div className="photo-tag"><span>01 / THE SOFT FORMS</span><Link aria-label="Koleksiyona git" href="/urunler">↗</Link></div>
+            <div className="photo-tag"><span>{theme?.tag || "01 / THE SOFT FORMS"}</span><Link aria-label="Koleksiyona git" href="/urunler">↗</Link></div>
           </div>
         </section>
-        <div className="ticker"><span>◇ &nbsp; Özenli hediye paketi</span><span>○ &nbsp; Güvenli ödeme</span><span>↗ &nbsp; Sipariş ve kargo takibi</span></div>
+        <div className="ticker"><span>{theme?.ticker || <>◇ &nbsp; Özenli hediye paketi</>}</span><span>○ &nbsp; Güvenli ödeme</span><span>↗ &nbsp; Sipariş ve kargo takibi</span></div>
 
         {collections.length ? (
           <section className="section" id="koleksiyonlar">

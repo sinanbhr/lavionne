@@ -10,6 +10,12 @@ import { UserError } from "./errors";
  * Yönetim server action sarmalayıcı: yetki kontrolü (sunucu tarafı RBAC), hata → kullanıcı mesajı,
  * sonuç → ?ok= / ?hata= ile aynı sayfaya dönüş. Server Actions Origin kontrolü ile CSRF'e karşı korunur.
  */
+/** Sorguyu #bölüm işaretinden önce ekler (/a#b → /a?ok=..#b). */
+export function withQuery(url: string, q: string): string {
+  const [path, hash] = url.split("#", 2) as [string, string | undefined];
+  return `${path}${path.includes("?") ? "&" : "?"}${q}${hash ? `#${hash}` : ""}`;
+}
+
 export function adminAction(perm: Permission, fn: (fd: FormData, ctx: StaffContext) => Promise<string | { message: string; to?: string } | void>) {
   return async (fd: FormData) => {
     const back = String(fd.get("_back") ?? "/admin");
@@ -20,12 +26,12 @@ export function adminAction(perm: Permission, fn: (fd: FormData, ctx: StaffConte
       const r = await fn(fd, ctx);
       const msg = typeof r === "string" ? r : r?.message ?? "Kaydedildi";
       const to = typeof r === "object" && r?.to ? r.to : safeBack;
-      target = `${to}${to.includes("?") ? "&" : "?"}ok=${encodeURIComponent(msg)}`;
+      target = withQuery(to, `ok=${encodeURIComponent(msg)}`);
     } catch (e) {
       unstable_rethrow(e);
       const msg = e instanceof HttpError || e instanceof UserError ? e.message : e instanceof ZodError ? (e.issues[0]?.message ?? "Geçersiz veri") : "İşlem tamamlanamadı";
       if (!(e instanceof HttpError || e instanceof UserError || e instanceof ZodError)) console.error(e);
-      target = `${safeBack}?hata=${encodeURIComponent(msg)}`;
+      target = withQuery(safeBack, `hata=${encodeURIComponent(msg)}`);
     }
     redirect(target);
   };

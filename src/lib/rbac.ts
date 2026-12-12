@@ -21,6 +21,7 @@ export const ADMIN_MODULES = [
   { key: "yetkiler", label: "Yetkiler ve ayarlar", group: "İŞLETME", perm: "settings" },
   { key: "iletisim", label: "E-posta ve SMS", group: "İLETİŞİM", perm: "communication" },
   { key: "popup", label: "Pop-up ve çerezler", group: "DENEYİM", perm: "content" },
+  { key: "temalar", label: "Özel gün temaları", group: "DENEYİM", perm: "content" },
   { key: "marka", label: "Logo ve marka kimliği", group: "DENEYİM", perm: "brand" },
 ] as const;
 
