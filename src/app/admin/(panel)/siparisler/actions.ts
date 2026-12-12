@@ -10,6 +10,7 @@ import { audit } from "@/lib/audit";
 import { enqueue } from "@/lib/jobs";
 import { queueMessage } from "@/lib/services/notify";
 import { siteUrl } from "@/lib/env";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const setStatus = adminAction("orders", async (fd, { staff }) => {
   await changeOrderStatus(str(fd, "orderId"), str(fd, "status") as OrderStatus, staff.id, optStr(fd, "note") ?? undefined);
@@ -103,4 +104,18 @@ export const bulkPrepare = adminAction("orders", async (fd, { staff }) => {
   }
   const skipped = ids.length - done;
   return `${done} sipariş hazırlamaya alındı${skipped ? ` · ${skipped} sipariş "Yeni" durumunda olmadığı için atlandı` : ""}`;
+});
+
+/** Değerlendirme davetini (teslim e-postası) yeniden gönderir. */
+export const resendReviewInvite = adminAction("orders", async (fd, { staff }) => {
+  const orderId = str(fd, "orderId");
+  const rl = await rateLimit(`review-invite:${orderId}`, 3, 3600);
+  if (!rl.ok) throw new OrderError("Bu sipariş için kısa sürede çok fazla davet gönderildi; biraz sonra tekrar deneyin");
+  const o = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { customer: true } });
+  if (!["DELIVERED", "PARTIALLY_REFUNDED"].includes(o.status)) throw new OrderError("Davet yalnızca teslim edilmiş siparişlere gönderilir");
+  const link = `${siteUrl()}/hesabim/siparisler/${o.number}?degerlendir=1#urunler`;
+  const m = await queueMessage({ channel: "EMAIL", templateKey: "delivered", to: o.customer.email, vars: { ad: o.customer.name, siparisNo: o.number, link }, dedupeKey: `delivered:${o.id}:yeniden:${Date.now()}` });
+  if (!m) throw new OrderError("“Teslimat / yorum daveti” şablonu kapalı; İletişim ekranından açın");
+  await audit({ staffId: staff.id, action: "order.review_invite", entity: "Order", entityId: o.id, after: { to: o.customer.email } });
+  return `Değerlendirme daveti ${o.customer.email} adresine gönderilmek üzere sıraya alındı`;
 });

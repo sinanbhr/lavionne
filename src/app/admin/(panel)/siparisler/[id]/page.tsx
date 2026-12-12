@@ -10,7 +10,7 @@ import { waiting } from "@/lib/services/order-queue";
 import { can } from "@/lib/rbac";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Table, type SP } from "@/components/admin/ui";
-import { addNote, addShipment, addShipmentEvent, cancel, prepare, refund, retryInvoice, setStatus } from "../actions";
+import { addNote, addShipment, addShipmentEvent, cancel, prepare, refund, resendReviewInvite, retryInvoice, setStatus } from "../actions";
 
 const tr = (d: Date) => d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const nowMs = () => Date.now();
@@ -45,6 +45,21 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const refundable = ["PAID", "PREPARING", "SHIPPED", "DELIVERED", "PARTIALLY_REFUNDED"].includes(o.status);
   const deliveredOk = lastShip && SHIPMENT_TRANSITIONS[lastShip.status].includes("DELIVERED");
 
+  const invites = ["DELIVERED", "PARTIALLY_REFUNDED"].includes(o.status)
+    ? await db.outboundMessage.findMany({ where: { templateKey: "delivered", dedupeKey: { startsWith: `delivered:${o.id}` } }, orderBy: { createdAt: "desc" }, take: 5 })
+    : [];
+  const inv = invites[0];
+  const INVITE_STATE: Record<string, string> = { SENT: "gönderildi", QUEUED: "gönderim sırasında", FAILED: "gönderilemedi", TEST_LOGGED: "gönderilmedi (o sırada e-posta ayarı yoktu, yalnızca kayda alındı)", SKIPPED_NO_PROVIDER: "gönderilmedi (e-posta ayarı yok)" };
+  const inviteBox = (
+    <div>
+      {inv ? (
+        <p>Değerlendirme daveti ({inv.to}): <strong className={inv.status === "SENT" ? undefined : "lv-late"}>{INVITE_STATE[inv.status] ?? inv.status}</strong>{inv.sentAt ? ` · ${tr(inv.sentAt)}` : ` · ${tr(inv.createdAt)}`}{inv.status === "FAILED" && inv.error ? <><br /><span className="small muted">{inv.error}</span></> : null}</p>
+      ) : <p>Bu sipariş için henüz değerlendirme daveti oluşturulmamış.</p>}
+      <form action={resendReviewInvite} className="btnrow"><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="mini">{inv ? "Daveti yeniden gönder" : "Değerlendirme daveti gönder"}</button><a className="mini" href={`/admin/iletisim-onizleme?anahtar=delivered`} target="_blank" rel="noopener">E-postayı önizle ↗</a></form>
+      <p className="hint">Davet, “Siparişiniz teslim edildi” e-postasıdır; içindeki “Deneyiminizi paylaşın” düğmesi müşteriyi değerlendirme formuna götürür.</p>
+    </div>
+  );
+
   const nextStep = (() => {
     switch (o.status) {
       case "PENDING_PAYMENT": return <p>Müşteri ödeme ekranında. Ödeme kuruluşundan onay gelince sipariş otomatik olarak <strong>Yeni</strong> durumuna geçer ve bildirim alırsınız.{o.reservations[0] ? <> Stok rezervasyonu {tr(o.reservations[0].expiresAt)} tarihinde düşer.</> : null}</p>;
@@ -72,7 +87,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           {deliveredOk ? <form action={addShipmentEvent}><input type="hidden" name="_back" value={back} /><input type="hidden" name="shipmentId" value={lastShip!.id} /><input type="hidden" name="status" value="DELIVERED" /><button className="btn">Teslim edildi olarak işaretle</button></form> : null}
         </div>
       );
-      case "DELIVERED": return <p>Sipariş tamamlandı. Müşteriye değerlendirme daveti gönderildi.</p>;
+      case "DELIVERED": return <><p>Sipariş tamamlandı.</p>{inviteBox}</>;
       default: return <p>Bu sipariş kapandı ({ORDER_LABELS[o.status]}).</p>;
     }
   })();
