@@ -1,0 +1,44 @@
+# LA VIONNE staging — ITM sunucusunda, mevcut Caddy (itm-caddy-1) arkasında.
+# Dışarıya port açılmaz; Caddy "caddy-ortak" ağı üzerinden lavionne-web:3000'e yönlendirir.
+# Gizli değerler: /opt/lavionne/.env.staging (repoya girmez, chmod 600).
+name: lavionne
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: /opt/lavionne/.env.staging
+    environment:
+      POSTGRES_DB: lavionne_staging
+      POSTGRES_USER: lavionne
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [ic]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U lavionne -d lavionne_staging"], interval: 5s, retries: 20 }
+    mem_limit: 768m
+  migrate:
+    image: lavionne:staging
+    env_file: /opt/lavionne/.env.staging
+    command: ["npx", "prisma", "migrate", "deploy"]
+    networks: [ic]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    image: lavionne:staging
+    build: { context: /opt/lavionne/kod }
+    container_name: lavionne-web
+    restart: unless-stopped
+    env_file: /opt/lavionne/.env.staging
+    volumes: [medya:/app/storage]
+    networks: [ic, caddy-ortak]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    mem_limit: 1g
+  worker:
+    image: lavionne:staging
+    restart: unless-stopped
+    env_file: /opt/lavionne/.env.staging
+    command: ["npx", "tsx", "scripts/worker.ts"]
+    networks: [ic]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    mem_limit: 512m
+volumes: { pgdata: {}, medya: {} }
+networks:
+  ic: {}
+  caddy-ortak: { external: true }
