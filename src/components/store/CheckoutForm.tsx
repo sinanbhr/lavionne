@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import { formatTRY } from "@/lib/money";
 import { api } from "./api";
 import { useStore } from "./StoreProvider";
-import { CartLines, type CartData } from "./Drawer";
+import { CartLines, CrossSell, type CartData } from "./Drawer";
 import { trackEvent } from "./Consent";
 
 type Addr = { id: string; title: string; fullName: string; phone: string; city: string; district: string; line: string; postalCode: string };
@@ -121,28 +121,6 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
             </>
           ) : null}
         </section>
-        {loyaltyBalance > 0 && loyalty ? (
-          <section className="lv-card lv-circle">
-            <div className="lv-circle-head">
-              <div>
-                <span className="eyebrow">LAVIONNE CIRCLE</span>
-                <h2>Puanlarınızla ödeyin</h2>
-                <p className="small muted">Bakiyeniz <strong>{loyalty.balance.toLocaleString("tr-TR")} puan</strong> = {formatTRY(loyalty.balance * pv)} · 1 puan = {formatTRY(pv)}</p>
-              </div>
-              <label className="lv-switch"><input type="checkbox" checked={draft > 0} disabled={maxPts === 0} onChange={(e) => choosePoints(e.target.checked ? maxPts : 0, true)} /><span>Puanımı kullan</span></label>
-            </div>
-            {maxPts > 0 ? (
-              <>
-                <input type="range" aria-label="Kullanılacak puan" min={0} max={maxPts} step={Math.max(1, Math.round(maxPts / 100))} value={draft} onChange={(e) => choosePoints(Number(e.target.value))} />
-                <div className="lv-circle-row">
-                  <label>Kullanılacak puan<input type="number" inputMode="numeric" min={0} max={maxPts} value={draft} onChange={(e) => choosePoints(Number(e.target.value))} /></label>
-                  <div className="lv-circle-save"><small>Bu siparişte indirim</small><strong>−{formatTRY(usedPts * pv)}</strong></div>
-                </div>
-                <p className="small muted">Bu sepette en fazla {maxPts.toLocaleString("tr-TR")} puan kullanılabilir (sepet tutarının %{Math.round(loyalty.maxRedeemBps / 100)}’i). Puanlar siparişi onayladığınızda bakiyenizden düşer; ödeme tamamlanmazsa geri yüklenir.</p>
-              </>
-            ) : <p className="small muted">Bu sepette puan kullanılamıyor.</p>}
-          </section>
-        ) : null}
         <section className="lv-card">
           <h2>Sipariş notu ve onaylar</h2>
           <label>Sipariş notu (isteğe bağlı)<textarea name="note" maxLength={500} /></label>
@@ -156,7 +134,29 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
       <aside className="lv-summary lv-card">
         <h2>Sipariş özeti</h2>
         <div className="drawer-content" style={{ padding: 0 }}><CartLines compact points={points} onChange={onCart} /></div>
+        {loyaltyBalance > 0 && loyalty ? (
+          <div className="lv-circle">
+            <div className="lv-circle-head">
+              <div>
+                <span className="eyebrow">LAVIONNE CIRCLE</span>
+                <p className="small"><strong>{loyalty.balance.toLocaleString("tr-TR")} puan</strong> <span className="muted">= {formatTRY(loyalty.balance * pv)}</span></p>
+              </div>
+              <label className="lv-switch"><input type="checkbox" checked={draft > 0} disabled={maxPts === 0} onChange={(e) => choosePoints(e.target.checked ? maxPts : 0, true)} /><span>Puanımı kullan</span></label>
+            </div>
+            {maxPts > 0 && draft > 0 ? (
+              <>
+                <input type="range" aria-label="Kullanılacak puan" min={0} max={maxPts} step={Math.max(1, Math.round(maxPts / 100))} value={draft} onChange={(e) => choosePoints(Number(e.target.value))} />
+                <div className="lv-circle-row">
+                  <input type="number" aria-label="Kullanılacak puan" inputMode="numeric" min={0} max={maxPts} value={draft} onChange={(e) => choosePoints(Number(e.target.value))} />
+                  <strong className="lv-circle-save">−{formatTRY(usedPts * pv)}</strong>
+                </div>
+                <p className="small muted">En fazla {maxPts.toLocaleString("tr-TR")} puan (sepetin %{Math.round(loyalty.maxRedeemBps / 100)}’i). Puan sipariş onayında düşer, ödeme tamamlanmazsa geri yüklenir.</p>
+              </>
+            ) : maxPts === 0 ? <p className="small muted">Bu sepette puan kullanılamıyor.</p> : null}
+          </div>
+        ) : null}
         <button className="btn" type="submit" disabled={busy} style={{ width: "100%", marginTop: 16 }}>{busy ? "Yönlendiriliyor…" : "Siparişi onayla ve öde ↗"}</button>
+        <CrossSell />
       </aside>
     </form>
   );

@@ -203,19 +203,20 @@ details.lv-adv summary{cursor:pointer;font-size:13px;color:#6c7468;min-height:32
   .lv-order-review{padding:11px 14px}
 }
 
-/* Ödeme: Circle puanı */
-.lv-circle{background:linear-gradient(135deg,#fff 0%,#f6f1ea 100%);border-color:#d9c8b8}
-.lv-circle-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.lv-circle-head h2{margin:4px 0 4px}
-.lv-circle .eyebrow{font-size:10px;letter-spacing:.2em;color:#8a624c;font-weight:700}
-.lv-switch{display:inline-flex!important;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
-.lv-switch input{appearance:none;-webkit-appearance:none;width:44px!important;height:24px!important;border-radius:999px;background:#d8d4c9;position:relative;cursor:pointer;transition:background .2s;margin:0;padding:0!important;border:0!important}
+/* Ödeme: Circle puanı (sipariş özetinde) */
+.lv-circle{margin-top:14px;padding:14px;border:1px solid #d9c8b8;border-radius:12px;background:linear-gradient(135deg,#fff 0%,#f6f1ea 100%)}
+.lv-circle-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.lv-circle .eyebrow{display:block;font-size:10px;letter-spacing:.2em;color:#8a624c;font-weight:700;margin-bottom:2px}
+.lv-switch{display:inline-flex!important;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;margin:0!important}
+.lv-switch input{appearance:none;-webkit-appearance:none;width:44px!important;height:24px!important;min-height:0!important;border-radius:999px;background:#d8d4c9;position:relative;cursor:pointer;transition:background .2s;margin:0!important;padding:0!important;border:0!important;flex:none}
 .lv-switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .lv-switch input:checked{background:#8a624c}.lv-switch input:checked::after{transform:translateX(20px)}
 .lv-switch input:disabled{opacity:.5;cursor:not-allowed}
-.lv-circle input[type=range]{width:100%;accent-color:#8a624c;margin:16px 0 8px;padding:0;border:0;background:none}
-.lv-circle-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
-.lv-circle-save{text-align:right;padding-bottom:10px}.lv-circle-save small{display:block;font-size:12px;color:#6b675e}.lv-circle-save strong{font-size:22px;color:#2f5a33}
+.lv-circle input[type=range]{width:100%;accent-color:#8a624c;margin:12px 0 8px;padding:0;border:0;background:none}
+.lv-circle-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.lv-circle-row input{margin:0!important}
+.lv-circle-save{font-size:20px;color:#2f5a33;white-space:nowrap}
+.lv-circle p.small.muted{margin-top:8px;font-size:12px;line-height:1.45}
 .lv-loyalty-line{color:#2f5a33;font-weight:600}
 
 /* Sepet: çapraz satış */
@@ -231,3 +232,21 @@ details.lv-adv summary{cursor:pointer;font-size:13px;color:#6c7468;min-height:32
 .lv-xsell li>div small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a624c}
 .lv-xsell .price s{color:#9a968c;margin-right:4px}
 .lv-xsell .mini{white-space:nowrap}
+
+/* Ödeme özeti: adet ve kaldır kontrolleri */
+.lv-summary .lineitem{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #e3dfd7;align-items:flex-start}
+.lv-summary .lineitem img{width:84px;height:84px;border-radius:10px;flex:none;object-fit:cover}
+.lv-summary .lineitem>div{flex:1;min-width:0}
+.lv-summary .lineitem h3{font-size:17px;margin:0 0 2px;overflow-wrap:anywhere}
+.lv-summary .cart-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
+.lv-summary .cart-stepper{flex:none;width:auto!important;display:inline-flex;align-items:center;border:1px solid #cfc9bf;border-radius:999px;overflow:hidden;background:#fff}
+.lv-summary .cart-stepper button{flex:none;min-height:0;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:#22221f;font-size:20px;line-height:1;cursor:pointer}
+.lv-summary .cart-stepper button:hover:not(:disabled){background:#eeebe4}
+.lv-summary .cart-stepper button:disabled{opacity:.3;cursor:not-allowed}
+.lv-summary .cart-stepper output{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.lv-summary .cart-remove{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #ecc9c3;border-radius:999px;background:#fff;color:#b42318;font-size:13px;font-weight:600;cursor:pointer}
+.lv-summary .cart-remove svg{width:16px;height:16px}
+.lv-summary .cart-remove:hover{background:#fdf0ee;border-color:#b42318}
+.lv-summary .cart-stepper button:focus-visible,.lv-summary .cart-remove:focus-visible{outline:2px solid #8a624c;outline-offset:2px}
+.lv-summary .cart-line-total{font-size:13px;margin-top:8px;color:#615b53}
+@media(max-width:700px){.lv-summary .cart-stepper button{width:44px;height:44px}.lv-summary .cart-remove{min-height:44px}}

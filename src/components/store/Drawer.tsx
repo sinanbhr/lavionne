@@ -188,7 +188,7 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
       </form>
       {data.couponError ? <p className="small" style={{ color: "#a33" }}>{data.couponError}</p> : null}
       {!compact ? <Link className="btn" href="/odeme" onClick={closeDrawer}>Ödemeye geç ↗</Link> : null}
-      <CrossSell />
+      {!compact ? <CrossSell /> : null}
     </>
   );
 }

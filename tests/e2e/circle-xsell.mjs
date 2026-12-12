@@ -16,18 +16,18 @@ await p.goto(B + "/odeme"); await p.waitForSelector(".lv-circle");
 const total = async () => (await p.locator(".lv-summary h3").filter({ hasText: "Toplam" }).innerText()).trim();
 const t0 = await total(); console.log("önce", t0);
 await p.click(".lv-switch"); await p.waitForSelector(".lv-loyalty-line"); await p.waitForTimeout(300);
-console.log("puan açık", await total(), "|", await p.locator(".lv-loyalty-line").innerText(), "| kart", await p.locator(".lv-circle-save strong").innerText());
+console.log("puan açık", await total(), "|", await p.locator(".lv-loyalty-line").innerText(), "| kart", await p.locator(".lv-circle-save").innerText());
 await p.fill(".lv-circle input[type=number]", "500"); await p.waitForTimeout(900);
 console.log("500 puan", await total(), "|", await p.locator(".lv-loyalty-line").innerText());
 await p.fill(".lv-circle input[type=number]", "999999"); await p.waitForTimeout(900);
 console.log("aşırı değer kırpıldı", await p.locator(".lv-circle input[type=number]").inputValue());
-await p.screenshot({ path: "/tmp/circle.png", fullPage: true });
+await p.locator(".lv-summary").screenshot({ path: "/tmp/circle.png" });
 const xs = p.locator(".lv-summary .lv-xsell li"); console.log("öneri sayısı", await xs.count());
 console.log("açık dialog", await p.locator("dialog[open]").count());
 if (await xs.count()) { const n = await p.locator(".lv-summary .lineitem").count(); await xs.first().locator("button").click(); await p.waitForTimeout(1500); console.log("ekle sonrası satır", n, "→", await p.locator(".lv-summary .lineitem").count(), "| toplam", await total(), "| puan satırı", await p.locator(".lv-loyalty-line").count()); }
 await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await p.waitForSelector(".lv-circle");
 console.log("mobil taşma", await p.evaluate(() => document.documentElement.scrollWidth - innerWidth));
-await p.locator(".lv-circle").screenshot({ path: "/tmp/circle-m.png" });
+await p.click(".lv-switch"); await p.waitForTimeout(800); await p.locator(".lv-summary").screenshot({ path: "/tmp/circle-m.png" }); console.log("özet içinde circle", await p.locator(".lv-summary .lv-circle").count(), "| dokunma hedefi", await p.locator(".lv-summary .cart-stepper button").first().evaluate((e) => e.getBoundingClientRect().height));
 console.log("hatalar", errs); await b.close();
 // Siparişi ver: puan bakiyeden düşmeli
 {
@@ -39,7 +39,7 @@ console.log("hatalar", errs); await b.close();
   await q.locator("button:has-text('Sepete ekle')").first().click(); await q.waitForTimeout(800);
   await q.goto(B + "/odeme"); await q.waitForSelector(".lv-circle");
   const bal0 = await q.locator(".lv-circle-head strong").innerText();
-  await q.fill(".lv-circle input[type=number]", "1500"); await q.waitForTimeout(1000);
+  await q.click(".lv-switch"); await q.waitForSelector(".lv-circle input[type=number]"); await q.fill(".lv-circle input[type=number]", "1500"); await q.waitForTimeout(1000);
   if (await q.locator("input[name=city]").count()) { await q.fill("input[name=city]", "İstanbul"); await q.fill("input[name=district]", "Kadıköy"); await q.fill("textarea[name=line]", "Moda Cad. No:1"); }
   await q.check("input[name=agree]"); await Promise.all([q.waitForURL((u) => !u.pathname.endsWith("/odeme"), { timeout: 20000 }), q.click("button:has-text('Siparişi onayla')")]);
   console.log("sipariş verildi →", new URL(q.url()).pathname, "| bakiye önce", bal0);
