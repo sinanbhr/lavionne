@@ -5,7 +5,7 @@
 | TypeScript (`tsc --noEmit`, strict) | Temiz |
 | ESLint (next + typescript + react-hooks) | 0 hata |
 | Production build (`next build`) | Başarılı |
-| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı + sipariş kuyruğu + ürün/stok | 38 / 38 geçti |
+| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı + sipariş kuyruğu + ürün/stok + SMTP şifreleme + e-posta düzeni | 43 / 43 geçti |
 | Veritabanı entegrasyon testleri (PayTR bildirimi, reklam kaynağı, GA4/Ads dönüşümü, kârlılık dahil) (+ şifreli entegrasyon bilgileri) | 21 / 21 geçti |
 | Tarayıcı E2E: 20 yönetim modülü | 20 / 20 açılıyor, konsol hatası yok, yatay taşma yok |
 | Tarayıcı E2E: satın alma akışı | Geçti (aşağıda) |
@@ -14,6 +14,9 @@
 
 ## Entegrasyon testleri
 Sipariş stok rezervasyonu ve idempotency · eşzamanlı son ürün (aşırı satış yok) · duraklatılmış müşteri sipariş veremez · imzalı webhook onayı, aynı/yeni olayla tekrar → tek stok düşümü, tek fatura işi · geçersiz imza reddi · başarısız ödemede stok tekrar deneme süresince tutulur, süre dolunca bırakılır · iptal → stok ve kupon kullanımı geri alınır · kupon limiti ödeme bekleyen siparişleri sayar · teslimatta puan, kısmi + tam iadede stok/puan/durum · geçersiz durum geçişi reddi · 301 zinciri ve döngü önleme.
+
+## Kurumsal e-postalar ve kargo etiketi (tarayıcı, 12 Aralık 2026)
+Onaylanan tasarım 19 e-postaya uygulandı (tablo tabanlı, satır içi stil; Gmail/telefon uyumlu). Önizleme: 8 şablon 200, yer tutucu kalmadı, kırık görsel yok, 390 px taşma yok, anonim önizleme 401. Kargo etiketi: listeden 2 sipariş toplu → 2 etiket, Code128 barkod + QR, PDF 2 sayfa 100×150 mm; A4 seçeneği; sipariş sayfasında bağlantı; yazdırma denetim kaydına yazılıyor. Sipariş akışı ve sipariş ekranı E2E tekrar geçti.
 
 ## Entegrasyon bilgileri (tarayıcı, 12 Aralık 2026)
 Geçersiz SMTP sunucusu reddedildi · SMTP kaydı (5 alan, şifreli) · parola sayfa HTML'inde yok, yalnızca "Kayıtlı ••••77" · boş parola ile tekrar kayıt parolayı korur · ulaşılamayan sunucuda anlaşılır hata · PayTR canlı mod onaysız reddedildi, test modunda kaydedildi · Ads bağlantı anahtarı üretildi, bağlantı 200 · genel ayarlar tablosu "Tanımlı" gösteriyor · denetim kaydında değer yok · 390 px taşma yok · konsol hatası yok. Veritabanı testleri: düz metin veritabanında yok, panel > ortam değişkeni önceliği, alan değiştirme saldırısı çözülmüyor, PayTR panel bilgileriyle "yapılandırılmış".

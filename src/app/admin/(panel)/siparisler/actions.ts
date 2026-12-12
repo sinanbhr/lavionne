@@ -1,4 +1,5 @@
 "use server";
+import { CARRIER_LABELS } from "@/lib/labels-shared";
 import type { OrderStatus, ShipmentStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { adminAction, bool, int, str, optStr } from "@/lib/admin-action";
@@ -34,7 +35,7 @@ export const addShipment = adminAction("orders", async (fd, { staff }) => {
   if (!bool(fd, "isReturn")) {
     if (order.status === "PAID") await changeOrderStatus(orderId, "PREPARING", staff.id, "Kargo hazırlığı");
     await changeOrderStatus(orderId, "SHIPPED", staff.id, `${carrier} · ${trackingNo}`);
-    const vars = { ad: order.customer.name, siparisNo: order.number, takipNo: trackingNo, kargoFirmasi: carrier, link: `${siteUrl()}/siparis-takibi` };
+    const vars = { ad: order.customer.name, siparisNo: order.number, takipNo: trackingNo, kargoFirmasi: CARRIER_LABELS[carrier] || carrier, link: `${siteUrl()}/siparis-takibi` };
     await queueMessage({ channel: "EMAIL", templateKey: "shipping", to: order.customer.email, vars, dedupeKey: `ship:${orderId}:${trackingNo}` });
     if (order.customer.phone) await queueMessage({ channel: "SMS", templateKey: "shipping", to: order.customer.phone, vars, dedupeKey: `shipsms:${orderId}:${trackingNo}` });
   }

@@ -6,7 +6,7 @@ import { ORDER_LABELS } from "@/lib/commerce/state";
 import { ORDER_TABS, queueOrder, queueWhere, SLA_HOURS, tabCounts, tabOf, waiting } from "@/lib/services/order-queue";
 import { AdminHeader } from "@/components/admin/Header";
 import { Pager, Panel, Pill, type SP } from "@/components/admin/ui";
-import { PrintSelected, SelectAll } from "@/components/admin/OrderBulk";
+import { PrintLabels, PrintSelected, SelectAll } from "@/components/admin/OrderBulk";
 import { bulkPrepare, prepare } from "./actions";
 
 const PER = 25;
@@ -55,7 +55,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
         ))}
       </nav>
 
-      <Panel title={tab.label} actions={<><PrintSelected /><a className="mini" href={`/admin/export/siparisler?${qs}`}>CSV dışa aktar</a></>}>
+      <Panel title={tab.label} actions={<><PrintLabels /><PrintSelected /><a className="mini" href={`/admin/export/siparisler?${qs}`}>CSV dışa aktar</a></>}>
         <form className="lv-ordtools" method="get">
           <input type="hidden" name="sekme" value={tab.key} />
           <input name="q" defaultValue={sp.q} placeholder="Sipariş no, müşteri, e-posta, telefon veya takip no" aria-label="Sipariş ara" />

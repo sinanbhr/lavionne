@@ -815,6 +815,7 @@ model OutboundMessage {
   to            String
   subject       String?
   body          String
+  data          Json? // şablon değişkenleri (zengin e-posta düzeni için)
   status        String    @default("QUEUED") // QUEUED | SENT | FAILED | TEST_LOGGED | SKIPPED_NO_PROVIDER
   provider      String?
   providerMsgId String?

@@ -16,6 +16,17 @@ export function PrintSelected() {
   );
 }
 
+export function PrintLabels() {
+  return (
+    <button type="button" className="mini" onClick={(e) => {
+      const b = e.currentTarget;
+      const ids = [...document.querySelectorAll<HTMLInputElement>('input[name="ids"][form="toplu"]:checked')].map((c) => c.value);
+      if (!ids.length) { const t = b.textContent; b.textContent = "Önce sipariş seçin"; setTimeout(() => { b.textContent = t; }, 1800); return; }
+      window.open(`/admin/yazdir/etiket?${new URLSearchParams(ids.map((i) => ["id", i]))}`, "_blank", "noopener");
+    }}>Seçilenlerin kargo etiketi</button>
+  );
+}
+
 export function PrintNow() {
   return <button type="button" className="mini primary lv-noprint" onClick={() => window.print()}>Yazdır</button>;
 }

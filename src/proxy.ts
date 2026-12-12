@@ -57,6 +57,8 @@ function needsAuth(path: string) {
   if (!creds || env() === "production") return null;
   // Ödeme sağlayıcısı geri çağrıları ve sağlık kontrolü dışarıdan erişilebilir kalmalı
   if (path.startsWith("/api/payments/") || path === "/api/health") return null;
+  // Yüklenen ürün görselleri (rastgele adlı) e-postalarda görünebilsin diye parolasız; sayfalar korunmaya devam eder
+  if (path.startsWith("/media/u/")) return null;
   return creds;
 }
 

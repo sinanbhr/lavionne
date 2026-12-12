@@ -5,9 +5,9 @@ export type TemplateVars = Partial<Record<(typeof TEMPLATE_VARIABLES)[number], s
 type Def = { key: string; channel: "EMAIL" | "SMS"; name: string; subject?: string; body: string; marketing?: boolean };
 
 export const DEFAULT_TEMPLATES: Def[] = [
-  { key: "verify", channel: "EMAIL", name: "E-posta doğrulama", subject: "LA VIONNE doğrulama kodunuz", body: "Merhaba {{ad}},\n\nHesabınızı doğrulamak için kodunuz: {{kod}}\nKod 15 dakika geçerlidir.\n\n{{slogan}}" },
+  { key: "verify", channel: "EMAIL", name: "E-posta doğrulama", subject: "LA VIONNE doğrulama kodunuz", body: "Merhaba {{ad}},\n\nLA VIONNE hesabınızı etkinleştirmek için aşağıdaki kodu doğrulama ekranına girin: {{kod}}\n\nBu işlemi siz başlatmadıysanız e-postayı dikkate almayın.\n\n{{slogan}}" },
   { key: "welcome", channel: "EMAIL", name: "Hoş geldiniz", subject: "LA VIONNE dünyasına hoş geldiniz", body: "Merhaba {{ad}},\n\nLavionne Circle'a hoş geldiniz. Yeni koleksiyonlar ve size özel ayrıcalıklar sizi bekliyor.\n\n{{slogan}}" },
-  { key: "reset", channel: "EMAIL", name: "Şifre yenileme", subject: "Şifre yenileme kodunuz", body: "Merhaba {{ad}},\n\nŞifrenizi yenilemek için kodunuz: {{kod}}\nBu talebi siz yapmadıysanız bu e-postayı dikkate almayın." },
+  { key: "reset", channel: "EMAIL", name: "Şifre yenileme", subject: "Şifre yenileme kodunuz", body: "Merhaba {{ad}},\n\nŞifrenizi yenilemek için aşağıdaki kodu kullanın: {{kod}}\n\nBu talebi siz yapmadıysanız bu e-postayı dikkate almayın; şifreniz değişmez." },
   { key: "order", channel: "EMAIL", name: "Sipariş alındı", subject: "{{siparisNo}} numaralı siparişiniz alındı", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz alındı. Ödenecek tutar: {{tutar}}.\n\nSiparişinizi takip edin: {{link}}" },
   { key: "payment_success", channel: "EMAIL", name: "Ödeme başarılı", subject: "Ödemeniz onaylandı · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişinizin ödemesi ({{tutar}}) onaylandı. Siparişiniz özenle hazırlanıyor." },
   { key: "payment_failed", channel: "EMAIL", name: "Ödeme başarısız", subject: "Ödemeniz tamamlanamadı · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişinizin ödemesi tamamlanamadı. Tekrar denemek için: {{link}}" },

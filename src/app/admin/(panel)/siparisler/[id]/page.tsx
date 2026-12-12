@@ -51,7 +51,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       case "PAID": return (
         <div className="btnrow">
           <form action={prepare}><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="btn">Hazırlamaya al</button></form>
-          <a className="mini" href={`/admin/yazdir/siparis?id=${o.id}`} target="_blank" rel="noopener">Paketleme fişi yazdır</a>
+          <a className="mini" href={`/admin/yazdir/etiket?id=${o.id}`} target="_blank" rel="noopener">Kargo etiketi yazdır</a><a className="mini" href={`/admin/yazdir/siparis?id=${o.id}`} target="_blank" rel="noopener">Paketleme fişi yazdır</a>
         </div>
       );
       case "PREPARING": return (
@@ -61,7 +61,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <label>Kargo firması<select name="carrier">{[...Object.keys(CARRIER_TRACKING_URLS), "diger"].map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
             <label>Takip numarası<input name="trackingNo" required autoComplete="off" /></label>
           </div>
-          <div className="btnrow"><button className="btn">Kargoya ver ve müşteriye bildir</button><a className="mini" href={`/admin/yazdir/siparis?id=${o.id}`} target="_blank" rel="noopener">Paketleme fişi yazdır</a></div>
+          <div className="btnrow"><button className="btn">Kargoya ver ve müşteriye bildir</button><a className="mini" href={`/admin/yazdir/etiket?id=${o.id}`} target="_blank" rel="noopener">Kargo etiketi yazdır</a><a className="mini" href={`/admin/yazdir/siparis?id=${o.id}`} target="_blank" rel="noopener">Paketleme fişi yazdır</a></div>
           <p className="hint">Müşteriye takip numarasıyla e-posta (ve telefonu varsa SMS) gönderilir.</p>
         </form>
       );
@@ -86,6 +86,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         {o.isTest ? <Pill>TEST — gerçek tahsilat yok</Pill> : null}{o.isDemo ? <Pill>DEMO</Pill> : null}
         <span className="small muted">{tr(o.placedAt)}</span>
         <a className="mini" href={`/admin/yazdir/siparis?id=${o.id}&fiyat=1`} target="_blank" rel="noopener">Yazdır</a>
+        <a className="mini" href={`/admin/yazdir/etiket?id=${o.id}`} target="_blank" rel="noopener">Kargo etiketi</a>
       </div>
 
       <ol className={`lv-steps${["CANCELLED", "PAYMENT_FAILED", "PENDING_PAYMENT"].includes(o.status) ? " off" : ""}`} aria-label="Sipariş adımları">

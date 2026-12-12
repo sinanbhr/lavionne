@@ -53,7 +53,7 @@ export default async function Messaging({ searchParams }: { searchParams: SP }) 
             <label className="check"><input type="checkbox" name="active" defaultChecked={sel.active} /> Aktif</label>
             <button className="mini primary">Kaydet</button>
           </form>
-          <h4 style={{ marginTop: 16 }}>Önizleme</h4>
+          <h4 style={{ marginTop: 16 }}>Önizleme {sel.channel === "EMAIL" ? <a className="mini" href={`/admin/iletisim-onizleme?anahtar=${sel.key}`} target="_blank" rel="noopener">Görsel e-postayı aç ↗</a> : null}</h4>
           <div className="snippet">{sel.subject ? <strong>{renderTemplate(sel.subject, SAMPLE)}</strong> : null}<p style={{ whiteSpace: "pre-wrap" }}>{renderTemplate(sel.body, SAMPLE)}</p></div>
           <form className="btnrow" action={testSend} style={{ marginTop: 10 }}>
             <input type="hidden" name="_back" value="/admin/iletisim" /><input type="hidden" name="key" value={sel.key} /><input type="hidden" name="channel" value={sel.channel} />
