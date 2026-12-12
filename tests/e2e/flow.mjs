@@ -60,12 +60,12 @@ await adm.goto(B+'/admin/giris'); await adm.fill('input[name=email]',process.env
 await Promise.all([adm.waitForURL(u=>!u.pathname.startsWith('/admin/giris')), adm.click('form button')]);
 const oid = sql(`SELECT id FROM "Order" WHERE number='${num}'`);
 await adm.goto(`${B}/admin/siparisler/${oid}`);
-const sel = adm.locator('form:has(button:text("Durumu güncelle")) select[name=status]');
-await sel.selectOption('PREPARING'); await Promise.all([adm.waitForURL(/ok=/), adm.click('button:text("Durumu güncelle")')]);
-await adm.fill('input[name=trackingNo]','YK123456789'); await adm.locator('select[name=carrier]').selectOption('yurtici');
-await Promise.all([adm.waitForURL(/ok=/), adm.click('button:text("Gönderi oluştur")')]);
+await Promise.all([adm.waitForURL(/ok=/), adm.locator('.lv-next button', { hasText: 'Hazırlamaya al' }).click()]);
+await adm.locator('.lv-next input[name=trackingNo]').fill('YK123456789'); await adm.locator('.lv-next select[name=carrier]').selectOption('yurtici');
+await Promise.all([adm.waitForURL(u=>decodeURIComponent(u.search).includes('Gönderi kaydedildi')), adm.click('button:text("Kargoya ver ve müşteriye bildir")')]);
 log('after shipment', sql(`SELECT status FROM "Order" WHERE id='${oid}'`), sql(`SELECT status FROM "Shipment" WHERE "orderId"='${oid}'`));
 for (const st of ['IN_TRANSIT','DELIVERED']) {
+  await adm.goto(`${B}/admin/siparisler/${oid}`);
   const s = adm.locator('form:has(button:text("Kargo hareketi ekle")) select[name=status]').first();
   const opts = await s.locator('option').allTextContents(); 
   await s.selectOption(st).catch(()=>log('opt missing', st, opts));
@@ -85,7 +85,7 @@ const pdp = await cust.goto(B+'/urun/sculpture-obje-seckisi'); const html = awai
 log('PDP AggregateRating present', html.includes('AggregateRating'), pdp.status());
 // 7) kısmi iade
 await adm.goto(`${B}/admin/siparisler/${oid}`);
-await adm.locator(`input[name=qty_${oi}]`).fill('1'); await adm.locator('form:has(button:text("İadeyi oluştur")) input[name=reason]').fill('Müşteri vazgeçti (test)');
+await adm.click('summary:text("İade oluştur")'); await adm.locator(`input[name=qty_${oi}]`).fill('1'); await adm.locator('form:has(button:text("İadeyi oluştur")) input[name=reason]').fill('Müşteri vazgeçti (test)');
 await Promise.all([adm.waitForURL(/ok=|hata=/), adm.click('button:text("İadeyi oluştur")')]);
 log('refund', decodeURIComponent(adm.url().split(/ok=|hata=/)[1]||''));
 await new Promise(r=>setTimeout(r,5000));
@@ -98,7 +98,8 @@ await Promise.all([adm.waitForURL(/ok=/), adm.click('button:text("Durumu değiş
 const me = await cust.evaluate(async()=> (await fetch('/api/account/me')).status); log('customer /me after suspend', me);
 r = await api(cust, '/api/account/login', { email, password:'GuvenliSifre2026' }); log('login while suspended', r.status, JSON.stringify(r.json));
 await adm.locator('select[name=status]').selectOption('ACTIVE'); await adm.fill('input[name=reason]','Test geri aç');
-await Promise.all([adm.waitForURL(/ok=/), adm.click('button:text("Durumu değiştir")')]);
+await adm.click('button:text("Durumu değiştir")');
+for (let i = 0; i < 50 && sql(`SELECT status FROM "Customer" WHERE id='${cid}'`) !== 'ACTIVE'; i++) await new Promise((res) => setTimeout(res, 200));
 r = await api(cust, '/api/account/login', { email, password:'GuvenliSifre2026' }); log('login after reactivate', r.status);
 // 9) yetkisiz erişim
 const anon = await b.newPage();

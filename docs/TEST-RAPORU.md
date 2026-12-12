@@ -5,7 +5,7 @@
 | TypeScript (`tsc --noEmit`, strict) | Temiz |
 | ESLint (next + typescript + react-hooks) | 0 hata |
 | Production build (`next build`) | Başarılı |
-| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı | 32 / 32 geçti |
+| Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı + sipariş kuyruğu | 35 / 35 geçti |
 | Veritabanı entegrasyon testleri (PayTR bildirimi, reklam kaynağı, GA4/Ads dönüşümü, kârlılık dahil) | 17 / 17 geçti |
 | Tarayıcı E2E: 20 yönetim modülü | 20 / 20 açılıyor, konsol hatası yok, yatay taşma yok |
 | Tarayıcı E2E: satın alma akışı | Geçti (aşağıda) |
@@ -14,6 +14,9 @@
 
 ## Entegrasyon testleri
 Sipariş stok rezervasyonu ve idempotency · eşzamanlı son ürün (aşırı satış yok) · duraklatılmış müşteri sipariş veremez · imzalı webhook onayı, aynı/yeni olayla tekrar → tek stok düşümü, tek fatura işi · geçersiz imza reddi · başarısız ödemede stok tekrar deneme süresince tutulur, süre dolunca bırakılır · iptal → stok ve kupon kullanımı geri alınır · kupon limiti ödeme bekleyen siparişleri sayar · teslimatta puan, kısmi + tam iadede stok/puan/durum · geçersiz durum geçişi reddi · 301 zinciri ve döngü önleme.
+
+## Sipariş operasyonu ve canlı bildirim (tarayıcı, 12 Aralık 2026)
+Durum sekmeleri ve sayaçlar · varsayılan "İşlem bekleyen" (en eski üstte) · panel açıkken ödemesi onaylanan sipariş 15 sn içinde ekran bildirimi + menü sayacı · listeden tek tıkla "Hazırlamaya al" · toplu hazırlamaya alma · detayda adım çubuğu, "Kargoya ver ve müşteriye bildir" (kargo e-postası kuyruğa), "Teslim edildi olarak işaretle" · fiyatsız paketleme fişi (2 sipariş) · 390 ve 768 px'te taşma yok · anonim akış isteği 401. Ayrıca yönetim panelinin mobilde menüyü yanda tuttuğu (içeriği daralttığı) hata düzeltildi; V9'daki gibi menü üstte.
 
 ## Reklam ve kârlılık (tarayıcı + entegrasyon)
 UTM + gclid ile gelişte rıza öncesi çerez yazılmıyor, "Kabul et" sonrası `lv_kaynak` yazılıyor, sonraki doğrudan ziyaret kaynağı silmiyor, "Reddet" seçende hiç yazılmıyor · siparişe kaynak, kanal, gclid ve sipariş anındaki maliyet kaydediliyor · ödeme onayında mağaza sahibine bildirim kuyruğa alınıyor · GA4 Measurement Protocol yapılandırılmadan gönderilmiyor, yapılandırılınca bir kez gönderiliyor, rızasız siparişte iş açılmıyor · Ads CSV'si test siparişlerini almıyor ve iadeyi düşüyor · reklam harcaması ekle/sil, kâr ve ROAS hesapları · hatalı Ads kimliği reddediliyor.

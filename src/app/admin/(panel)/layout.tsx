@@ -6,10 +6,12 @@ import { db } from "@/lib/db";
 import { staffLogout } from "../actions-auth";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { appEnv } from "@/lib/env";
+import { OrderAlerts } from "@/components/admin/OrderAlerts";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireStaffPage();
-  const [brand, newOrders] = await Promise.all([getSetting("brand"), db.order.count({ where: { status: "PAID" } })]);
+  const [brand, newOrders, lastPaid] = await Promise.all([getSetting("brand"), db.order.count({ where: { status: "PAID" } }), db.order.findFirst({ where: { paidAt: { not: null } }, orderBy: { paidAt: "desc" }, select: { paidAt: true } })]);
+  const canOrders = can(ctx.staff.role, ctx.staff.permissions, "orders");
   const modules = ADMIN_MODULES.filter((m) => can(ctx.staff.role, ctx.staff.permissions, m.perm)).map((m) => ({ key: m.key, label: m.label, group: m.group }));
   return (
     <div className="admin show real">
@@ -21,6 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
       <main className="adminmain">
         {appEnv() !== "production" ? <p className="demoNote" style={{ marginTop: 0 }}><strong>{appEnv().toUpperCase()}</strong> ortamı · Ödeme, fatura ve mesaj sağlayıcıları test/sandbox modunda olabilir.</p> : null}
+        {canOrders ? <OrderAlerts since={(lastPaid?.paidAt ?? new Date(0)).toISOString()} /> : null}
         {children}
       </main>
     </div>

@@ -1,9 +1,19 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export function AdminNav({ modules, newOrders }: { modules: { key: string; label: string; group: string }[]; newOrders: number }) {
   const path = usePathname();
+  const [count, setCount] = useState(newOrders);
+  useEffect(() => {
+    const on = (e: Event) => setCount(Number((e as CustomEvent<number>).detail) || 0);
+    window.addEventListener("lv:new-orders", on);
+    return () => window.removeEventListener("lv:new-orders", on);
+  }, []);
+  // Sunucudan gelen değer değişirse (sayfa yenilendiğinde) onu esas al
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setCount(newOrders), [newOrders]);
   return (
     <div id="adminNav">
       {modules.map((m, i) => {
@@ -14,7 +24,7 @@ export function AdminNav({ modules, newOrders }: { modules: { key: string; label
           <span key={m.key} style={{ display: "contents" }}>
             {group}
             <Link href={href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
-              {m.label}{m.key === "siparisler" ? <span className="newCount">{newOrders || ""}</span> : null}
+              {m.label}{m.key === "siparisler" ? <span className="newCount">{count || ""}</span> : null}
             </Link>
           </span>
         );

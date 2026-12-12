@@ -80,3 +80,26 @@ export const retryInvoice = adminAction("finance", async (fd, { staff }) => {
   await audit({ staffId: staff.id, action: "invoice.retry", entity: "Order", entityId: orderId });
   return "Fatura işlemi kuyruğa alındı";
 });
+
+/** Yeni siparişi hazırlamaya al (tek tık). */
+export const prepare = adminAction("orders", async (fd, { staff }) => {
+  const o = await db.order.findUniqueOrThrow({ where: { id: str(fd, "orderId") } });
+  if (o.status !== "PAID") throw new OrderError(`${o.number} artık "Yeni" durumunda değil`);
+  await changeOrderStatus(o.id, "PREPARING", staff.id, "Hazırlamaya alındı");
+  return `${o.number} hazırlamaya alındı`;
+});
+
+/** Seçili yeni siparişleri topluca hazırlamaya al. */
+export const bulkPrepare = adminAction("orders", async (fd, { staff }) => {
+  const ids = [...new Set(fd.getAll("ids").map(String))].slice(0, 200);
+  if (!ids.length) throw new OrderError("Sipariş seçin");
+  const orders = await db.order.findMany({ where: { id: { in: ids } } });
+  let done = 0;
+  for (const o of orders) {
+    if (o.status !== "PAID") continue;
+    await changeOrderStatus(o.id, "PREPARING", staff.id, "Toplu: hazırlamaya alındı");
+    done++;
+  }
+  const skipped = ids.length - done;
+  return `${done} sipariş hazırlamaya alındı${skipped ? ` · ${skipped} sipariş "Yeni" durumunda olmadığı için atlandı` : ""}`;
+});

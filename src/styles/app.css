@@ -49,6 +49,8 @@
 @media(max-width:900px){.lv-pdp,.lv-checkout,.lv-account{grid-template-columns:minmax(0,1fr)}.lv-pdp-info,.lv-summary{position:static}}
 /* Yönetim paneli ekleri */
 .admin.real{display:grid}
+/* V9 mobil düzeni: menü üstte, içerik tam genişlik (V9'daki .admin.show{display:block} ile aynı) */
+@media(max-width:740px){.admin.real{display:block}.lv-steps li{padding:10px 6px 8px;font-size:12px}.lv-alertbar{margin-top:0}}
 .vform .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vform .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:740px){.vform .row2,.vform .row3{grid-template-columns:minmax(0,1fr)}}
@@ -93,3 +95,54 @@
 .lv-cartpage .cart-remove:hover{color:#8b1610;text-decoration:underline}
 .lv-cartpage .cart-line-total{font-size:12px;margin-top:6px;color:#615b53}
 .lv-cartpage .cart-stepper button:focus-visible,.lv-cartpage .cart-remove:focus-visible{outline:2px solid #77674e;outline-offset:-3px}
+
+/* ── Sipariş operasyon ekranı (V9 panel/pill/mini bileşenleriyle) ── */
+.lv-statlink{display:block;color:inherit;text-decoration:none;transition:border-color .15s}
+.lv-statlink:hover{border-color:#2d302a}
+.lv-tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 14px;padding-bottom:2px;scrollbar-width:thin}
+.lv-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid #e0e1d9;border-radius:999px;background:#fff;color:#2d302a;font-size:13px;text-decoration:none;white-space:nowrap}
+.lv-tabs a span{font-size:11px;min-width:20px;padding:2px 7px;border-radius:999px;background:#f1efe9;text-align:center}
+.lv-tabs a.active{background:#2d302a;border-color:#2d302a;color:#fff}
+.lv-tabs a.active span{background:rgba(255,255,255,.18);color:#fff}
+.lv-ordtools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px) auto;gap:10px;margin-bottom:14px;align-items:center}
+.lv-ordtools input,.lv-ordtools select{width:100%;min-width:0;margin:0;padding:11px 12px;border:1px solid #d6d2c8;border-radius:8px;background:#fff;color:#2d302a;font:inherit;font-size:16px;min-height:44px}
+.lv-ordtools .mini{min-height:44px}
+@media (max-width:720px){.lv-ordtools{grid-template-columns:minmax(0,1fr)}}
+.lv-ordtable td{vertical-align:middle}
+.lv-ordtable tr.lv-new td:first-child{box-shadow:inset 3px 0 0 #b08d57}
+.lv-ordtable input[type=checkbox]{width:18px;height:18px}
+.lv-late{color:#9b3b2f;font-weight:600}
+/* Sipariş detayı */
+.lv-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:18px 0;padding:0;list-style:none}
+.lv-steps li{position:relative;padding:12px 10px 10px;border-top:3px solid #e0e1d9;font-size:13px;color:#6c7468}
+.lv-steps li small{display:block;margin-top:4px;font-size:11px}
+.lv-steps li.done{border-color:#2d302a;color:#2d302a}
+.lv-steps li.current{border-color:#b08d57;color:#2d302a;font-weight:600}
+.lv-steps.off li{border-color:#e0e1d9;color:#9a9f95}
+@media (max-width:640px){.lv-steps{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}}
+.lv-ordgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.lv-ordgrid>div{display:grid;gap:18px;min-width:0}
+.lv-ordgrid .panel{margin:0}
+@media (max-width:1024px){.lv-ordgrid{grid-template-columns:minmax(0,1fr)}}
+.lv-next{border:1px solid #2d302a;background:#fbfaf7}
+.lv-next .vform{margin-top:6px}
+.lv-sum{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin-top:14px;font-size:14px}
+.lv-sum .tot{font-weight:600;font-size:16px;padding-top:8px;border-top:1px solid #e0e1d9}
+.lv-sum .tot+.tot{padding-top:8px}
+.lv-timeline{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.lv-timeline li{padding:8px 0 8px 14px;border-left:2px solid #e0e1d9;position:relative}
+.lv-timeline li:before{content:"";position:absolute;left:-5px;top:13px;width:8px;height:8px;border-radius:50%;background:#2d302a}
+.lv-timeline li.note:before{background:#b08d57}
+.lv-copy{font-size:14px;line-height:1.6}
+details.lv-adv{margin-top:10px}
+details.lv-adv summary{cursor:pointer;font-size:13px;color:#6c7468;min-height:32px}
+/* Canlı sipariş bildirimi */
+.lv-alerts{position:fixed;right:18px;bottom:18px;z-index:1000;display:grid;gap:10px;width:min(360px,calc(100vw - 36px))}
+.lv-alert{display:block;padding:14px 16px;border:1px solid #2d302a;border-radius:10px;background:#2d302a;color:#fff;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:lvIn .25s ease-out}
+.lv-alert strong{display:block;font-size:15px}
+.lv-alert small{opacity:.8}
+.lv-alert button{float:right;margin:-6px -8px 0 8px;background:none;border:0;color:#fff;font-size:20px;line-height:1;min-width:32px;min-height:32px;cursor:pointer}
+@keyframes lvIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.lv-alertbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.lv-alertbar .mini{font-size:12px}
+@media print{.lv-noprint{display:none!important}}
