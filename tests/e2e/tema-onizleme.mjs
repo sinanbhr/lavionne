@@ -15,9 +15,9 @@ const css = (t) => `
 body{background:var(--paper)!important}
 .announce{background:var(--dark)!important;letter-spacing:.16em}
 .hero-photo{position:relative}
-.hero-photo::after{content:"";position:absolute;inset:0;background-image:${t.pattern};background-size:260px;opacity:.7;pointer-events:none;mix-blend-mode:normal}
+${process.env.SADE ? "" : `.hero-photo::after{content:"";position:absolute;inset:0;background-image:${t.pattern};background-size:260px;opacity:.7;pointer-events:none;mix-blend-mode:normal}
 .hero-copy{position:relative}
-.hero-copy::before{content:"";position:absolute;inset:0;background-image:${t.pattern};background-size:180px;opacity:.32;pointer-events:none}
+.hero-copy::before{content:"";position:absolute;inset:0;background-image:${t.pattern};background-size:180px;opacity:.32;pointer-events:none}`}
 .hero h1 em,.hero h1 i{color:var(--accent)!important}
 .btn{background:var(--dark)!important;border-color:var(--dark)!important}
 .photo-tag{border-top:2px solid var(--accent)}
