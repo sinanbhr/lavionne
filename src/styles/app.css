@@ -174,3 +174,31 @@ details.lv-adv summary{cursor:pointer;font-size:13px;color:#6c7468;min-height:32
 .lv-stars label{font-size:30px;line-height:1;color:#d8d4c9;cursor:pointer;padding:4px;min-width:40px;min-height:40px;display:inline-grid;place-items:center}
 .lv-stars span:has(input:checked) label,.lv-stars span:has(input:checked)~span label,.lv-stars span:hover label,.lv-stars span:hover~span label{color:#8a624c}
 .lv-stars input:focus-visible+label{outline:2px solid #8a624c;outline-offset:2px;border-radius:6px}
+
+/* Hesabım → Siparişlerim kartları */
+.lv-orders{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px}
+.lv-order-card{border:1px solid #e3dfd7;border-radius:14px;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s}
+.lv-order-card:hover{border-color:#8a624c;box-shadow:0 10px 28px rgba(34,34,31,.08);transform:translateY(-1px)}
+.lv-order-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:16px 20px;color:inherit;text-decoration:none;cursor:pointer}
+.lv-order-main:focus-visible{outline:2px solid #8a624c;outline-offset:2px;border-radius:14px}
+.lv-order-thumbs{display:flex}
+.lv-order-thumbs img,.lv-order-thumbs .ph,.lv-order-thumbs .more{width:56px!important;height:56px!important;border-radius:10px;object-fit:cover;border:2px solid #fff;background:#eeebe4;flex:none}
+.lv-order-thumbs>*+*{margin-left:-18px}
+.lv-order-thumbs .more{display:grid;place-items:center;font-size:12px;color:#22221f}
+.lv-order-info{display:grid;gap:3px;min-width:0}
+.lv-order-info strong{font-size:16px}
+.lv-order-info .muted{font-size:13px}
+.lv-order-items{font-size:13px;color:#22221f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-order-state{display:grid;gap:4px;justify-items:end;text-align:right}
+.lv-order-state .pill.ok{background:#e4efe3;color:#2f5a33}.lv-order-state .pill.bad{background:#f6e1dc;color:#8a2d1c}.lv-order-state .pill.info{background:#efe7dc;color:#6e4c38}
+.lv-order-go{font-size:13px;font-weight:600;color:#8a624c;white-space:nowrap}
+.lv-order-card:hover .lv-order-go span{display:inline-block;transform:translateX(3px)}
+.lv-order-review{display:block;border-top:1px solid #eeebe4;padding:11px 20px;font-size:13px;font-weight:600;color:#8a624c;text-decoration:none;background:#faf6f0;border-radius:0 0 14px 14px}
+.lv-order-review:hover{background:#f3ebe0}
+@media(max-width:700px){
+  .lv-order-main{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}
+  .lv-order-thumbs img,.lv-order-thumbs .ph,.lv-order-thumbs .more{width:48px!important;height:48px!important}
+  .lv-order-state{grid-column:1/-1;grid-auto-flow:column;justify-content:space-between;justify-items:start;align-items:center}
+  .lv-order-go{grid-column:1/-1;padding-top:8px;border-top:1px solid #eeebe4}
+  .lv-order-review{padding:11px 14px}
+}
