@@ -42,7 +42,7 @@ export default async function ShippingLabels({ searchParams }: { searchParams: P
         .lv-sheet{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
         .lv-label{width:100mm;height:150mm;box-sizing:border-box;background:#fff;border:1px solid #000;padding:4mm;display:flex;flex-direction:column;gap:2.5mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
         .lv-label .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #000;padding-bottom:2mm}
-        .lv-label .top img{height:7mm;width:auto}
+        .lv-label img{object-fit:contain}.lv-label .top img{height:7mm!important;width:auto!important;max-width:45mm;display:block}
         .lv-label .carrier{font-weight:800;font-size:13pt;letter-spacing:.02em;text-align:right}
         .lv-label .carrier input{width:34mm;border:0;border-bottom:1px solid #000;font:inherit;font-size:10pt;text-align:right}
         .lv-label h3{margin:0 0 1mm;font-size:7pt;letter-spacing:.14em;font-weight:700}
