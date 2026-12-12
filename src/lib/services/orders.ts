@@ -233,7 +233,7 @@ export async function changeOrderStatus(orderId: string, to: OrderStatus, staffI
     await audit({ staffId, action: "order.status", entity: "Order", entityId: orderId, before: { status: order.status }, after: { status: to }, reason: note }, tx);
     const link = `${siteUrl()}/hesabim/siparisler/${order.number}`;
     if (to === "DELIVERED") {
-      await queueMessage({ channel: "EMAIL", templateKey: "delivered", to: order.customer.email, vars: { ad: order.customer.name, siparisNo: order.number, link }, dedupeKey: `delivered:${order.id}` }, tx);
+      await queueMessage({ channel: "EMAIL", templateKey: "delivered", to: order.customer.email, vars: { ad: order.customer.name, siparisNo: order.number, link: `${link}?degerlendir=1#urunler` }, dedupeKey: `delivered:${order.id}` }, tx);
       await earnLoyalty(tx, order.id);
     }
     if (to === "SHIPPED") {

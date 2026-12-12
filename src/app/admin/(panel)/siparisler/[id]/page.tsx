@@ -1,3 +1,4 @@
+import { carrierName } from "@/lib/labels-shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -126,7 +127,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <div id="kargo" />
             {o.shipments.length ? o.shipments.map((s) => (
               <div key={s.id} className="review">
-                <strong>{s.carrier}</strong> · {s.trackingNo} · <Pill>{SHIPMENT_LABELS[s.status]}</Pill> {s.isReturn ? <Pill>İade gönderisi</Pill> : null} {s.mode === "manual" ? <small className="muted">manuel takip</small> : null}
+                <strong>{carrierName(s.carrier)}</strong> · {s.trackingNo} · <Pill>{SHIPMENT_LABELS[s.status]}</Pill> {s.isReturn ? <Pill>İade gönderisi</Pill> : null} {s.mode === "manual" ? <small className="muted">manuel takip</small> : null}
                 {s.trackingUrl ? <> · <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗</a></> : null}
                 <ul className="small">{s.events.map((e) => <li key={e.id}>{tr(e.occurredAt)} · {SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] ?? e.status} {e.message ?? ""} {e.location ?? ""}</li>)}</ul>
                 {SHIPMENT_TRANSITIONS[s.status].length ? (

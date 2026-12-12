@@ -5,12 +5,14 @@ import { requireCustomer } from "@/lib/session";
 import { formatTRY } from "@/lib/money";
 import { ORDER_LABELS, PAYMENT_LABELS, SHIPMENT_LABELS } from "@/lib/commerce/state";
 import { ApiButton, ApiForm } from "@/components/store/ApiForm";
+import { carrierName } from "@/lib/labels-shared";
 
 export const metadata = { title: "Sipariş detayı" };
 
-export default async function OrderDetail({ params }: { params: Promise<{ no: string }> }) {
+export default async function OrderDetail({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ degerlendir?: string }> }) {
   const c = await requireCustomer();
   const { no } = await params;
+  const openReview = (await searchParams).degerlendir === "1";
   // Müşteri yalnızca kendi siparişini görebilir (IDOR koruması)
   const o = await db.order.findFirst({
     where: { number: no, customerId: c.id },
@@ -20,12 +22,19 @@ export default async function OrderDetail({ params }: { params: Promise<{ no: st
   const addr = o.shippingAddress as { fullName: string; phone: string; city: string; district: string; line: string };
   const billing = o.billing as { type: string; fullName?: string; companyName?: string; taxOffice?: string; vkn?: string };
   const canReview = o.status === "DELIVERED" || o.status === "PARTIALLY_REFUNDED";
+  const toReview = canReview ? o.items.filter((i) => !i.review).length : 0;
   return (
     <>
       <h1 style={{ marginTop: 0 }}>{o.number}</h1>
       <p><span className="pill">{ORDER_LABELS[o.status]}</span> {o.isTest ? <span className="lv-badge-test">TEST SİPARİŞİ — gerçek tahsilat yapılmadı</span> : null}</p>
       {o.status === "PAYMENT_FAILED" || o.status === "PENDING_PAYMENT" ? <p style={{ marginTop: 12 }}><ApiButton action={`/api/checkout/retry`} body={{ number: o.number }} label="Ödemeyi tekrar dene" className="btn" /></p> : null}
-      <section className="lv-card" style={{ marginTop: 18 }}>
+      {toReview ? (
+        <div className="lv-card lv-review-cta" style={{ marginTop: 18 }}>
+          <div><strong>Siparişiniz teslim edildi.</strong><p className="small muted" style={{ margin: "4px 0 0" }}>Ürünleri nasıl buldunuz? Puanınız ve yorumunuz, onaylandıktan sonra ürün sayfasında yayınlanır.</p></div>
+          <a className="btn" href="?degerlendir=1#urunler">Değerlendir ({toReview} ürün)</a>
+        </div>
+      ) : null}
+      <section className="lv-card" id="urunler" style={{ marginTop: 18 }}>
         <h2>Ürünler</h2>
         {o.items.map((it) => (
           <div className="lineitem" key={it.id}>
@@ -35,9 +44,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ no: st
               <p className="small muted">{it.variantName !== "Standart" ? `${it.variantName} · ` : ""}{it.sku} · {it.quantity} adet{it.refundedQty ? ` · ${it.refundedQty} iade` : ""}</p>
               <p>{formatTRY(it.lineTotalKurus)}</p>
               {canReview && !it.review ? (
-                <details style={{ marginTop: 8 }}><summary className="small">Değerlendirme yaz</summary>
+                <details className="lv-review-form" open={openReview}><summary>★ Değerlendir</summary>
                   <ApiForm action="/api/reviews" extra={{ orderItemId: it.id }} success="Değerlendirmeniz alındı; onay sonrası yayınlanacak.">
-                    <label>Puan<select name="rating" required defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} yıldız</option>)}</select></label>
+                    <span className="small muted">Puanınız</span>
+                    <fieldset className="lv-stars" aria-label="Puanınız">
+                      {[5, 4, 3, 2, 1].map((n) => <span key={n}><input type="radio" id={`r-${it.id}-${n}`} name="rating" value={n} defaultChecked={n === 5} required /><label htmlFor={`r-${it.id}-${n}`} title={`${n} yıldız`} aria-label={`${n} yıldız`}>★</label></span>)}
+                    </fieldset>
                     <label>Başlık (isteğe bağlı)<input name="title" maxLength={80} /></label>
                     <label>Yorumunuz<textarea name="body" required minLength={10} maxLength={2000} /></label>
                     <button className="btn">Gönder</button>
@@ -61,9 +73,9 @@ export default async function OrderDetail({ params }: { params: Promise<{ no: st
         <p className="small">{addr.fullName} · {addr.phone}<br />{addr.line}, {addr.district}/{addr.city}</p>
         {o.shipments.length ? o.shipments.map((s) => (
           <div key={s.id} style={{ marginTop: 12 }}>
-            <p><strong>{s.carrier}</strong> {s.trackingNo ? `· ${s.trackingNo}` : ""} · {SHIPMENT_LABELS[s.status]} {s.trackingUrl ? <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗</a> : null}</p>
+            <p><strong>{carrierName(s.carrier)}</strong> {s.trackingNo ? `· ${s.trackingNo}` : ""} · {SHIPMENT_LABELS[s.status]} {s.trackingUrl ? <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗</a> : null}</p>
             {s.mode === "manual" ? <p className="small muted">Kargo durumu ekibimiz tarafından manuel güncellenmektedir.</p> : null}
-            <ul className="small">{s.events.map((e) => <li key={e.id}>{e.occurredAt.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })} — {e.message ?? e.status}{e.location ? ` (${e.location})` : ""}</li>)}</ul>
+            <ul className="small">{s.events.map((e) => <li key={e.id}>{e.occurredAt.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })} — {SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] ?? e.message ?? e.status}{e.message && SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] && e.message !== "Kargoya verildi" && e.message !== SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] ? ` · ${e.message}` : ""}{e.location ? ` (${e.location})` : ""}</li>)}</ul>
           </div>
         )) : <p className="small muted">Kargo bilgisi siparişiniz hazırlandığında burada görünecek.</p>}
       </section>

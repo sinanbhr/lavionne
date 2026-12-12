@@ -160,3 +160,17 @@ details.lv-adv summary{cursor:pointer;font-size:13px;color:#6c7468;min-height:32
 .lv-check li:before{content:"✓";color:#2f5130;font-weight:700}
 .lv-check li.no:before{content:"!";color:#9b3b2f}
 .lv-vartable input{width:100%;min-width:70px;min-height:38px;padding:0 8px;border:1px solid #d6d2c8;border-radius:8px;font:inherit;font-size:14px;background:#fff}
+
+/* Müşteri: teslim sonrası değerlendirme */
+.lv-review-cta{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eeebe4;border-color:#e3dfd7}
+.lv-review-cta .btn{white-space:nowrap}
+.lv-review-form{margin-top:10px}
+.lv-review-form>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;border:1px solid #262822;border-radius:100px;padding:9px 16px;min-height:40px;font-size:13px;font-weight:600}
+.lv-review-form>summary::-webkit-details-marker{display:none}
+.lv-review-form[open]>summary{background:#262822;color:#fff}
+.lv-review-form form{margin-top:12px;display:grid;gap:10px;max-width:520px}
+.lv-stars{border:0;padding:0;margin:0;display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.lv-stars span{position:relative}.lv-stars input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;pointer-events:none;margin:0}
+.lv-stars label{font-size:30px;line-height:1;color:#d8d4c9;cursor:pointer;padding:4px;min-width:40px;min-height:40px;display:inline-grid;place-items:center}
+.lv-stars span:has(input:checked) label,.lv-stars span:has(input:checked)~span label,.lv-stars span:hover label,.lv-stars span:hover~span label{color:#8a624c}
+.lv-stars input:focus-visible+label{outline:2px solid #8a624c;outline-offset:2px;border-radius:6px}

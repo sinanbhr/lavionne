@@ -1,3 +1,4 @@
+import { carrierName } from "@/lib/labels-shared";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
@@ -90,7 +91,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
                       <td>
                         <Pill tone={tone(o.status)}>{ORDER_LABELS[o.status]}</Pill>
                         {w.text ? <><br /><small className={w.late ? "lv-late" : "muted"}>{w.text} bekliyor</small></> : null}
-                        {ship ? <><br /><small>{ship.carrier} · {ship.trackingNo}</small></> : null}
+                        {ship ? <><br /><small>{carrierName(ship.carrier)} · {ship.trackingNo}</small></> : null}
                       </td>
                       <td>
                         {o.status === "PAID" ? (
