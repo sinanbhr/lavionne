@@ -30,7 +30,11 @@ export const DEFAULTS = {
     titleTemplate: "%s | LAVIONNE",
     defaultTitle: "Dekoratif Mumlar ve Tasarım Objeleri | LAVIONNE",
     defaultDesc: "Lavionne ile dekoratif mumlar, vazolar ve heykelsi objeleri keşfedin. Işık, form ve dokuyla yaşam alanınıza sanat katın. Her detay bir sanat.",
-    gscVerification: "", ga4Id: "", gtmId: "", metaPixelId: "", merchantId: "",
+    gscVerification: "", ga4Id: "",
+    // Search Console: doğrulama yöntemi (dns = alan adı mülkü DNS/CNAME, meta = HTML etiketi), mülk, elle bildirim ve son API kontrolü
+    gscMethod: "" as "" | "dns" | "meta", gscProperty: "sc-domain:lavionne.com",
+    gscManual: null as null | { at: string; by: string; method: string },
+    gscApi: null as null | { at: string; ok: boolean; found: boolean; permission: string | null; owner: boolean; error: string | null; sites: string[] }, gtmId: "", metaPixelId: "", merchantId: "",
     // Google Ads: dönüşüm kimliği (AW-…), satın alma dönüşüm etiketi, çevrimdışı dönüşüm adı (Ads → Dönüşümler → İçe aktar)
     adsId: "", adsLabel: "", adsOfflineName: "",
   },

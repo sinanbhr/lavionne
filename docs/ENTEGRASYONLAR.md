@@ -31,3 +31,11 @@ Yönetim → Yetkiler ve ayarlar → **Bilgileri gir / düzenle** (`/admin/yetki
 | **Medya depolama** | Yerel disk (staging için yeterli) | Production için S3/R2 bucket önerilir |
 | **Hosting + alan adı** | Docker imajı ve compose hazır | Hosting seçimi, staging alt alan adı, PostgreSQL |
 | **Yasal metinler** | KVKK, çerez, gizlilik, mesafeli satış, ön bilgilendirme, teslimat-iade, ticari ileti metinleri **taslak** ve noindex | Avukat/KVKK danışmanı onayı, şirket bilgileri (unvan, MERSİS, VKN, adres, KEP) |
+
+
+## Google Search Console doğrulaması ve OAuth
+
+- **Alan adı mülkü** (`sc-domain:lavionne.com`) DNS kaydı (TXT/CNAME) ile doğrulanır; HTML meta kodu **gerekmez**. SEO yönetimi → Google Search Console bölümünde yöntem "DNS / CNAME" seçilir, meta content boş bırakılabilir.
+- **Elle bildirim**: Search Console'da "Sahiplik doğrulandı" görüldüyse "Doğrulandı olarak elle bildir". Panelde "Elle bildirildi · API ile teyit edilmedi" olarak ayrı gösterilir.
+- **API teyidi** (kesin): Google Cloud → API'ler ve Hizmetler → "Google Search Console API" etkinleştirilir → OAuth istemci kimliği (Web uygulaması) oluşturulur, yetkili yönlendirme adresi `https://staging.lavionne.com/admin/seo/google/donus` (canlıda `https://lavionne.com/admin/seo/google/donus`). İstemci kimliği ve gizli anahtar Yetkiler ve ayarlar → Entegrasyon bilgileri → Google Search Console alanlarına girilir. SEO yönetimi → "Google ile bağlan" (yalnızca işletme sahibi). Kapsam salt okunur: `webmasters.readonly`.
+- Sonuç Search Console API `sites.list` yanıtındaki izin düzeyinden okunur: `siteOwner` = doğrulanmış sahip (yeşil), `siteFullUser`/`siteRestrictedUser` = erişim var ama sahip değil (uyarı), mülk listede yoksa kırmızı.

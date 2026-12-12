@@ -63,6 +63,14 @@ export const INTEGRATION_GROUPS: IntegrationGroup[] = [
     fields: [{ name: "GA4_API_SECRET", label: "Measurement Protocol gizli anahtarı", kind: "secret", required: true }],
   },
   {
+    id: "gsc", title: "Google Search Console (OAuth)",
+    desc: "Google Cloud → API'ler ve Hizmetler → Kimlik bilgileri → OAuth istemci kimliği (Web uygulaması). Yetkili yönlendirme adresi: <site>/admin/seo/google/donus. Kaydettikten sonra SEO yönetimi → \"Google ile bağlan\" düğmesine basın.",
+    fields: [
+      { name: "GSC_CLIENT_ID", label: "OAuth istemci kimliği", kind: "text", required: true, placeholder: "…apps.googleusercontent.com" },
+      { name: "GSC_CLIENT_SECRET", label: "OAuth istemci gizli anahtarı", kind: "secret", required: true },
+    ],
+  },
+  {
     id: "ads", title: "Google Ads çevrimdışı dönüşüm bağlantısı",
     desc: "Zamanlanmış yükleme için gizli bağlantı anahtarı. \"Yeni anahtar üret\" ile oluşturun; bağlantıyı Google Ads'e yapıştırın.",
     fields: [{ name: "ADS_EXPORT_TOKEN", label: "Bağlantı anahtarı (en az 24 karakter)", kind: "secret", required: true }],
@@ -81,7 +89,9 @@ export const INTEGRATION_GROUPS: IntegrationGroup[] = [
   },
 ];
 
-export const ALL_FIELDS = new Map(INTEGRATION_GROUPS.flatMap((g) => g.fields.map((f) => [f.name, f] as const)));
+/** Panelde gösterilmeyen, yalnızca sistemin yazdığı gizli değerler (ör. OAuth yenileme anahtarı). */
+const INTERNAL_FIELDS: IntegrationField[] = [{ name: "GSC_REFRESH_TOKEN", label: "Search Console yenileme anahtarı", kind: "secret" }];
+export const ALL_FIELDS = new Map([...INTEGRATION_GROUPS.flatMap((g) => g.fields), ...INTERNAL_FIELDS].map((f) => [f.name, f] as const));
 const ROW_KEY = "integrations_enc";
 
 type Stored = Record<string, { c: string; at: string; by?: string | null }>;
