@@ -6,6 +6,7 @@ import { formatTRY } from "@/lib/money";
 import { CHANNELS } from "@/lib/attribution";
 import { ga4ServerReady } from "@/lib/services/conversions";
 import { marketingReport, profitOf, roasOf, spendDayRange, type ReportRow } from "@/lib/services/marketing-report";
+import { cfg, loadSecrets } from "@/lib/secrets";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Stat, Table, type SP } from "@/components/admin/ui";
 import { addAdSpend, deleteAdSpend } from "./actions";
@@ -24,6 +25,7 @@ const roas = (r: ReportRow) => { const v = roasOf(r); return v == null ? "—" :
 
 export default async function AdsReport({ searchParams }: { searchParams: SP }) {
   await requireStaffPage("marketing");
+  await loadSecrets();
   const sp = await searchParams;
   const { custom, days, to, from, today } = range(sp);
   const includeTest = sp.test === "1";
@@ -37,8 +39,8 @@ export default async function AdsReport({ searchParams }: { searchParams: SP }) 
   const status: [string, boolean, string][] = [
     ["Sipariş kaynağı (UTM / gclid)", true, "Çerez onayı veren ziyaretçilerde otomatik kaydedilir; gclid yalnızca pazarlama onayıyla"],
     ["Google Ads dönüşüm etiketi", !!(seo.adsId && seo.adsLabel), seo.adsId && seo.adsLabel ? `${seo.adsId}/${seo.adsLabel}` : "SEO yönetimi → Google Ads dönüşüm kimliği ve etiketi bekleniyor"],
-    ["Google Ads çevrimdışı dönüşüm dosyası", !!seo.adsOfflineName, seo.adsOfflineName ? `Dönüşüm adı: ${seo.adsOfflineName}${process.env.ADS_EXPORT_TOKEN ? " · zamanlanmış yükleme bağlantısı açık" : " · zamanlanmış yükleme için ADS_EXPORT_TOKEN bekleniyor"}` : "SEO yönetimi → çevrimdışı dönüşüm adı bekleniyor"],
-    ["GA4 sunucu taraflı satış", ga4ServerReady(seo.ga4Id), ga4ServerReady(seo.ga4Id) ? "PayTR onayından sonra Measurement Protocol ile gönderilir" : "GA4 kimliği (SEO yönetimi) ve sunucuda GA4_API_SECRET bekleniyor"],
+    ["Google Ads çevrimdışı dönüşüm dosyası", !!seo.adsOfflineName, seo.adsOfflineName ? `Dönüşüm adı: ${seo.adsOfflineName}${cfg("ADS_EXPORT_TOKEN") ? " · zamanlanmış yükleme bağlantısı açık" : " · zamanlanmış yükleme için Entegrasyon bilgileri ekranında bağlantı anahtarı üretin"}` : "SEO yönetimi → çevrimdışı dönüşüm adı bekleniyor"],
+    ["GA4 sunucu taraflı satış", ga4ServerReady(seo.ga4Id), ga4ServerReady(seo.ga4Id) ? "PayTR onayından sonra Measurement Protocol ile gönderilir" : "GA4 kimliği (SEO yönetimi) ve Entegrasyon bilgileri ekranında Measurement Protocol gizli anahtarı bekleniyor"],
     ["Yeni sipariş bildirimi", !!(company.orderNotifyEmail || company.email), company.orderNotifyEmail || company.email || "Yetkiler ve ayarlar → şirket bilgileri → bildirim e-postası bekleniyor"],
   ];
   return (

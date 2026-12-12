@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
 import { DEFAULT_TEMPLATES, TEMPLATE_VARIABLES, renderTemplate } from "@/lib/services/templates";
 import { emailConfigured, smsConfigured } from "@/lib/integrations/messaging";
+import { loadSecrets } from "@/lib/secrets";
 import { AdminHeader } from "@/components/admin/Header";
 import { Pager, Panel, Pill, Stat, Table, type SP } from "@/components/admin/ui";
 import { retryMessage, saveTemplate, testSend } from "./actions";
@@ -12,6 +13,7 @@ const ST: Record<string, string> = { QUEUED: "Kuyrukta", SENT: "Gönderildi", FA
 
 export default async function Messaging({ searchParams }: { searchParams: SP }) {
   await requireStaffPage("communication");
+  await loadSecrets();
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.sayfa ?? 1) || 1);
   const [rows, total, log, stats] = await Promise.all([

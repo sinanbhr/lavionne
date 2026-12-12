@@ -1,12 +1,13 @@
 import { db } from "../db";
 import { getSetting } from "../settings";
+import { cfg, loadSecrets } from "../secrets";
 
 /**
  * Doğrulanmış satış bildirimleri. Yalnızca PayTR imzalı bildirimiyle onaylanmış (PAID) siparişler için çalışır.
  * - GA4 Measurement Protocol: sunucudan "purchase" (GA4_API_SECRET + panelde GA4 kimliği + müşterinin analitik rızası/_ga çerezi gerekir)
  * - Google Ads: çevrimdışı dönüşüm dosyası (gclid'li siparişler; Ads → Dönüşümler → İçe aktar → zamanlanmış yükleme)
  */
-export const ga4ServerReady = (ga4Id: string) => !!process.env.GA4_API_SECRET && /^G-[A-Z0-9]+$/i.test(ga4Id);
+export const ga4ServerReady = (ga4Id: string) => !!cfg("GA4_API_SECRET") && /^G-[A-Z0-9]+$/i.test(ga4Id);
 
 const PAID = ["PAID", "PREPARING", "SHIPPED", "DELIVERED", "PARTIALLY_REFUNDED"] as const;
 
@@ -15,8 +16,9 @@ export async function sendGa4Purchase(orderId: string, fetcher: typeof fetch = f
   if (!order || order.ga4SentAt || order.isDemo || !order.paidAt || !order.gaClientId) return "skipped";
   if (order.isTest && process.env.GA4_SEND_TEST !== "1") return "skipped";
   const seo = await getSetting("seo");
+  await loadSecrets();
   if (!ga4ServerReady(seo.ga4Id)) return "skipped";
-  const url = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(seo.ga4Id)}&api_secret=${encodeURIComponent(process.env.GA4_API_SECRET!)}`;
+  const url = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(seo.ga4Id)}&api_secret=${encodeURIComponent(cfg("GA4_API_SECRET")!)}`;
   const body = {
     client_id: order.gaClientId,
     timestamp_micros: order.paidAt.getTime() * 1000,

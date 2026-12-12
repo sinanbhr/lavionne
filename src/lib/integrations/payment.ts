@@ -9,6 +9,7 @@
 import { hmacSha256, randomToken, safeEqual } from "../crypto";
 import { appEnv } from "../env";
 import { toDecimalString } from "../money";
+import { cfg } from "../secrets";
 
 export type InitInput = {
   orderNumber: string; conversationId: string; amountKurus: number;
@@ -59,11 +60,11 @@ export const mockProvider: PaymentProvider = {
 
 // ── iyzico ──
 function iyzicoBase() {
-  return process.env.IYZICO_BASE_URL ?? "https://sandbox-api.iyzipay.com";
+  return cfg("IYZICO_BASE_URL") ?? "https://sandbox-api.iyzipay.com";
 }
 function iyzicoAuth(path: string, body: string) {
-  const apiKey = process.env.IYZICO_API_KEY ?? "";
-  const secret = process.env.IYZICO_SECRET_KEY ?? "";
+  const apiKey = cfg("IYZICO_API_KEY") ?? "";
+  const secret = cfg("IYZICO_SECRET_KEY") ?? "";
   const rnd = `${Date.now()}${randomToken(6)}`;
   const signature = hmacSha256(secret, rnd + path + body, "hex");
   const auth = Buffer.from(`apiKey:${apiKey}&randomKey:${rnd}&signature:${signature}`, "utf8").toString("base64");
@@ -83,7 +84,7 @@ async function iyzicoPost<T>(path: string, payload: object): Promise<T> {
 export const iyzicoProvider: PaymentProvider = {
   name: "iyzico",
   mode: () => (iyzicoBase().includes("sandbox") ? "sandbox" : "live"),
-  configured: () => !!process.env.IYZICO_API_KEY && !!process.env.IYZICO_SECRET_KEY,
+  configured: () => !!cfg("IYZICO_API_KEY") && !!cfg("IYZICO_SECRET_KEY"),
   async init(input) {
     if (!this.configured()) return { ok: false, error: "iyzico API bilgileri tanımlı değil" };
     const price = toDecimalString(input.items.reduce((a, i) => a + i.amountKurus, 0));
@@ -103,7 +104,7 @@ export const iyzicoProvider: PaymentProvider = {
     });
     if (r.status !== "success" || !r.token) return { ok: false, error: r.errorMessage ?? "iyzico ödeme başlatılamadı" };
     if (r.signature) {
-      const expected = hmacSha256(process.env.IYZICO_SECRET_KEY!, [r.conversationId, r.token].join(":"));
+      const expected = hmacSha256(cfg("IYZICO_SECRET_KEY")!, [r.conversationId, r.token].join(":"));
       if (!safeEqual(expected, r.signature)) return { ok: false, error: "iyzico yanıt imzası doğrulanamadı" };
     }
     return { ok: true, mode: this.mode(), token: r.token, redirectUrl: r.paymentPageUrl, formHtml: r.checkoutFormContent };
@@ -113,13 +114,13 @@ export const iyzicoProvider: PaymentProvider = {
       "/payment/iyzipos/checkoutform/auth/ecom/detail", { locale: "tr", token },
     );
     if (r.status !== "success") return { ok: false, status: "FAILED", error: r.errorMessage, raw: r };
-    const expected = hmacSha256(process.env.IYZICO_SECRET_KEY!, [r.paymentStatus, r.paymentId, r.currency, r.basketId, r.conversationId, iyzicoPrice(String(r.paidPrice)), iyzicoPrice(String(r.price)), r.token].join(":"));
+    const expected = hmacSha256(cfg("IYZICO_SECRET_KEY")!, [r.paymentStatus, r.paymentId, r.currency, r.basketId, r.conversationId, iyzicoPrice(String(r.paidPrice)), iyzicoPrice(String(r.price)), r.token].join(":"));
     if (!r.signature || !safeEqual(expected, r.signature)) return { ok: false, status: "FAILED", error: "Yanıt imzası doğrulanamadı", raw: r };
     const paid = Math.round(Number(r.paidPrice) * 100);
     return { ok: true, status: r.paymentStatus === "SUCCESS" ? "SUCCEEDED" : "FAILED", providerPayId: r.paymentId, paidKurus: paid, conversationId: r.conversationId, raw: r };
   },
   verifyWebhook(headers, body) {
-    const secret = process.env.IYZICO_SECRET_KEY ?? "";
+    const secret = cfg("IYZICO_SECRET_KEY") ?? "";
     let p: { iyziEventType?: string; iyziPaymentId?: string | number; token?: string; paymentConversationId?: string; status?: string; paymentId?: string | number; iyziEventTime?: number } = {};
     try { p = JSON.parse(body); } catch { return { valid: false, eventKey: "invalid" }; }
     const sig = headers.get("x-iyz-signature-v3") ?? "";
@@ -134,11 +135,11 @@ export const iyzicoProvider: PaymentProvider = {
 // ── PayTR (iFrame API) ──
 export const paytrProvider: PaymentProvider = {
   name: "paytr",
-  mode: () => (process.env.PAYTR_TEST_MODE === "0" ? "live" : "sandbox"),
-  configured: () => !!process.env.PAYTR_MERCHANT_ID && !!process.env.PAYTR_MERCHANT_KEY && !!process.env.PAYTR_MERCHANT_SALT,
+  mode: () => (cfg("PAYTR_TEST_MODE") === "0" ? "live" : "sandbox"),
+  configured: () => !!cfg("PAYTR_MERCHANT_ID") && !!cfg("PAYTR_MERCHANT_KEY") && !!cfg("PAYTR_MERCHANT_SALT"),
   async init(input) {
     if (!this.configured()) return { ok: false, error: "PayTR API bilgileri tanımlı değil" };
-    const id = process.env.PAYTR_MERCHANT_ID!, key = process.env.PAYTR_MERCHANT_KEY!, salt = process.env.PAYTR_MERCHANT_SALT!;
+    const id = cfg("PAYTR_MERCHANT_ID")!, key = cfg("PAYTR_MERCHANT_KEY")!, salt = cfg("PAYTR_MERCHANT_SALT")!;
     const testMode = this.mode() === "live" ? "0" : "1";
     const basket = Buffer.from(JSON.stringify(input.items.map((i) => [i.name, toDecimalString(i.amountKurus), 1]))).toString("base64");
     // PayTR merchant_oid yalnızca harf/rakam kabul eder; conversationId bu biçimde üretilir (payments.ts)
@@ -160,7 +161,7 @@ export const paytrProvider: PaymentProvider = {
   async retrieve() { return { ok: false, status: "PENDING", error: "PayTR sonucu yalnızca bildirim (callback) ile kesinleşir" }; },
   verifyWebhook(_headers, body) {
     const p = Object.fromEntries(new URLSearchParams(body));
-    const key = process.env.PAYTR_MERCHANT_KEY ?? "", salt = process.env.PAYTR_MERCHANT_SALT ?? "";
+    const key = cfg("PAYTR_MERCHANT_KEY") ?? "", salt = cfg("PAYTR_MERCHANT_SALT") ?? "";
     const expected = hmacSha256(key, `${p.merchant_oid}${salt}${p.status}${p.total_amount}`, "base64");
     const valid = !!key && !!p.hash && safeEqual(expected, p.hash);
     // Belge: dev.paytr.com/iframe-api/iframe-api-2-adim — tekrar bildirimler beklenir; aynı merchant_oid+status bir kez işlenir.

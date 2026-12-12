@@ -6,6 +6,7 @@ import { hashPassword } from "@/lib/crypto";
 import { setSetting } from "@/lib/settings";
 import { ROLE_LABELS } from "@/lib/rbac";
 import { UserError } from "@/lib/errors";
+import { cfgSet, loadSecrets } from "@/lib/secrets";
 import type { StaffRole } from "@prisma/client";
 
 const ROLES = Object.keys(ROLE_LABELS) as StaffRole[];
@@ -94,8 +95,9 @@ export const saveShipping = adminAction("settings", async (fd, { staff }) => {
 export const savePaymentProvider = adminAction("settings", async (fd, { staff }) => {
   const provider = str(fd, "provider") as "mock" | "iyzico" | "paytr";
   if (!["mock", "iyzico", "paytr"].includes(provider)) throw new UserError("Geçersiz sağlayıcı");
-  if (provider === "iyzico" && !(process.env.IYZICO_API_KEY && process.env.IYZICO_SECRET_KEY)) throw new UserError("iyzico anahtarları sunucu ortamında tanımlı değil");
-  if (provider === "paytr" && !(process.env.PAYTR_MERCHANT_ID && process.env.PAYTR_MERCHANT_KEY && process.env.PAYTR_MERCHANT_SALT)) throw new UserError("PayTR anahtarları sunucu ortamında tanımlı değil");
+  await loadSecrets(0);
+  if (provider === "iyzico" && !cfgSet("IYZICO_API_KEY", "IYZICO_SECRET_KEY")) throw new UserError("iyzico bilgileri girilmemiş (Entegrasyon bilgileri ekranı)");
+  if (provider === "paytr" && !cfgSet("PAYTR_MERCHANT_ID", "PAYTR_MERCHANT_KEY", "PAYTR_MERCHANT_SALT")) throw new UserError("PayTR bilgileri girilmemiş (Entegrasyon bilgileri ekranı)");
   await setSetting("payment", { provider });
   await audit({ staffId: staff.id, action: "settings.payment_provider", entity: "Setting", entityId: "payment", after: { provider }, reason: optStr(fd, "reason") });
   return "Ödeme sağlayıcısı güncellendi";

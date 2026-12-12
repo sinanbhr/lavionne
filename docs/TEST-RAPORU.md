@@ -6,7 +6,7 @@
 | ESLint (next + typescript + react-hooks) | 0 hata |
 | Production build (`next build`) | Başarılı |
 | Birim testleri (fiyat, para, slug, şifre/TOTP/AES, SVG temizleme, CSV, şablon, durum makineleri, iyzico fiyat biçimi, PayTR token/bildirim hash'i) + trafik kaynağı + sipariş kuyruğu + ürün/stok | 38 / 38 geçti |
-| Veritabanı entegrasyon testleri (PayTR bildirimi, reklam kaynağı, GA4/Ads dönüşümü, kârlılık dahil) | 17 / 17 geçti |
+| Veritabanı entegrasyon testleri (PayTR bildirimi, reklam kaynağı, GA4/Ads dönüşümü, kârlılık dahil) (+ şifreli entegrasyon bilgileri) | 21 / 21 geçti |
 | Tarayıcı E2E: 20 yönetim modülü | 20 / 20 açılıyor, konsol hatası yok, yatay taşma yok |
 | Tarayıcı E2E: satın alma akışı | Geçti (aşağıda) |
 | Duyarlı tasarım: 320, 375, 390, 430, 768, 1024, 1440 px × 13 mağaza sayfası | Taşma yok, konsol hatası yok |
@@ -14,6 +14,9 @@
 
 ## Entegrasyon testleri
 Sipariş stok rezervasyonu ve idempotency · eşzamanlı son ürün (aşırı satış yok) · duraklatılmış müşteri sipariş veremez · imzalı webhook onayı, aynı/yeni olayla tekrar → tek stok düşümü, tek fatura işi · geçersiz imza reddi · başarısız ödemede stok tekrar deneme süresince tutulur, süre dolunca bırakılır · iptal → stok ve kupon kullanımı geri alınır · kupon limiti ödeme bekleyen siparişleri sayar · teslimatta puan, kısmi + tam iadede stok/puan/durum · geçersiz durum geçişi reddi · 301 zinciri ve döngü önleme.
+
+## Entegrasyon bilgileri (tarayıcı, 12 Aralık 2026)
+Geçersiz SMTP sunucusu reddedildi · SMTP kaydı (5 alan, şifreli) · parola sayfa HTML'inde yok, yalnızca "Kayıtlı ••••77" · boş parola ile tekrar kayıt parolayı korur · ulaşılamayan sunucuda anlaşılır hata · PayTR canlı mod onaysız reddedildi, test modunda kaydedildi · Ads bağlantı anahtarı üretildi, bağlantı 200 · genel ayarlar tablosu "Tanımlı" gösteriyor · denetim kaydında değer yok · 390 px taşma yok · konsol hatası yok. Veritabanı testleri: düz metin veritabanında yok, panel > ortam değişkeni önceliği, alan değiştirme saldırısı çözülmüyor, PayTR panel bilgileriyle "yapılandırılmış".
 
 ## Ürünler ve stok (tarayıcı, 12 Aralık 2026)
 Durum ve stok sekmeleri (Yayında, Taslak, Kritik, Tükendi, Arşiv) · listeden hızlı stok girişi (+5, hareket kaydı) · toplu öne çıkarma · görselsiz ürünün toplu yayını reddediliyor · tarihsiz zamanlanmış yayın reddediliyor · sağ sütundaki yayın/SEO alanları kaydediliyor · ürün kopyalama (taslak, stok 0, yeni SKU) · toplu sayım (2 SKU) · bilinmeyen SKU'da hiçbir stok değişmiyor · stok ve satış sıralaması · 390/768 px'te taşma yok.

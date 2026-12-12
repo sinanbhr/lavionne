@@ -5,16 +5,19 @@ import { getSetting } from "@/lib/settings";
 import { kurusToInput } from "@/lib/admin-action";
 import { appEnv } from "@/lib/env";
 import { ROLE_LABELS, ROLE_PERMISSIONS, ADMIN_MODULES } from "@/lib/rbac";
+import Link from "next/link";
+import { cfgSet, loadSecrets } from "@/lib/secrets";
 import { AdminHeader } from "@/components/admin/Header";
 import { Pager, Panel, Pill, Table, type SP } from "@/components/admin/ui";
 import { createStaff, saveCompany, savePaymentProvider, saveShipping, updateStaff } from "./actions";
 
 const H = () => <input type="hidden" name="_back" value="/admin/yetkiler" />;
-const set = (...k: string[]) => k.every((x) => !!process.env[x]);
+const set = cfgSet;
 const PER = 40;
 
 export default async function Settings({ searchParams }: { searchParams: SP }) {
   const { staff: me } = await requireStaffPage("settings");
+  await loadSecrets(0);
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.sayfa ?? 1) || 1);
   const aw: Prisma.AuditLogWhereInput = sp.q ? { OR: [{ action: { contains: sp.q } }, { entity: { contains: sp.q } }, { entityId: sp.q }] } : {};
@@ -24,25 +27,25 @@ export default async function Settings({ searchParams }: { searchParams: SP }) {
     db.auditLog.count({ where: aw }),
     db.auditLog.findMany({ where: aw, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER, take: PER, include: { staff: true } }),
   ]);
-  const integrations: [string, boolean, string][] = [
+  const integrations: [string, boolean, string, string?][] = [
     ["Veritabanı (PostgreSQL)", true, "Bağlı"],
     ["Oturum anahtarı (SESSION_SECRET)", set("SESSION_SECRET"), "Zorunlu"],
-    ["iyzico", set("IYZICO_API_KEY", "IYZICO_SECRET_KEY"), "IYZICO_API_KEY, IYZICO_SECRET_KEY, IYZICO_BASE_URL (sandbox/canlı)"],
-    ["PayTR", set("PAYTR_MERCHANT_ID", "PAYTR_MERCHANT_KEY", "PAYTR_MERCHANT_SALT"), "PAYTR_MERCHANT_ID/KEY/SALT, PAYTR_TEST_MODE"],
-    ["SMTP e-posta", set("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"), "SMTP_HOST/PORT/USER/PASSWORD, MAIL_FROM + SPF/DKIM/DMARC"],
-    ["Netgsm SMS", set("NETGSM_USERCODE", "NETGSM_PASSWORD", "NETGSM_HEADER"), "NETGSM_USERCODE/PASSWORD/HEADER (onaylı başlık)"],
-    ["Medya depolama (S3/R2)", set("S3_BUCKET"), set("S3_BUCKET") ? "Nesne depolama" : "Yerel disk (staging için yeterli, üretimde S3/R2 önerilir)"],
+    ["iyzico", set("IYZICO_API_KEY", "IYZICO_SECRET_KEY"), "API anahtarı, gizli anahtar, ortam (sandbox/canlı)", "iyzico"],
+    ["PayTR", set("PAYTR_MERCHANT_ID", "PAYTR_MERCHANT_KEY", "PAYTR_MERCHANT_SALT"), "Mağaza no, mağaza parolası, gizli anahtar, test/canlı modu", "paytr"],
+    ["SMTP e-posta", set("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM"), "Sunucu, port, kullanıcı, parola, gönderen + alan adında SPF/DKIM/DMARC", "smtp"],
+    ["Netgsm SMS", set("NETGSM_USERCODE", "NETGSM_PASSWORD", "NETGSM_HEADER"), "Kullanıcı kodu, API parolası, onaylı başlık", "netgsm"],
+    ["Medya depolama (S3/R2)", set("S3_BUCKET"), set("S3_BUCKET") ? "Nesne depolama" : "Yerel disk (staging için yeterli, üretimde S3/R2 önerilir)", "s3"],
     ["e-Arşiv/e-Fatura entegratörü", false, "Entegratör seçimi ve API bilgileri bekleniyor — şu an TEST faturası"],
     ["Kargo firması API", false, "Firma ve API bilgisi bekleniyor — şu an manuel takip numarası"],
     ["Google Search Console OAuth", false, "Google hesabı bekleniyor"],
-    ["GA4 sunucu taraflı satış (Measurement Protocol)", set("GA4_API_SECRET"), "GA4_API_SECRET (GA4 → Veri akışı → Measurement Protocol API gizli anahtarı) + SEO ekranında GA4 kimliği"],
-    ["Google Ads çevrimdışı dönüşüm dosyası", set("ADS_EXPORT_TOKEN"), "ADS_EXPORT_TOKEN (zamanlanmış yükleme bağlantısı için) + SEO ekranında çevrimdışı dönüşüm adı"],
+    ["GA4 sunucu taraflı satış (Measurement Protocol)", set("GA4_API_SECRET"), "Measurement Protocol gizli anahtarı + SEO ekranında GA4 kimliği", "ga4"],
+    ["Google Ads çevrimdışı dönüşüm dosyası", set("ADS_EXPORT_TOKEN"), "Bağlantı anahtarı (panelden üretilir) + SEO ekranında çevrimdışı dönüşüm adı", "ads"],
   ];
   return (
     <>
-      <AdminHeader title="Yetkiler ve ayarlar" sp={sp} desc={`Ortam: ${appEnv()}. Gizli anahtarlar panelde saklanmaz; yalnızca tanımlı olup olmadıkları gösterilir.`} />
-      <Panel title="Entegrasyon durumu">
-        <Table head={["Entegrasyon", "Durum", "Gerekenler"]} rows={integrations.map(([k, ok, n]) => [k, <Pill key="s" tone={ok ? "ok" : "bad"}>{ok ? "Tanımlı" : "Eksik"}</Pill>, n])} />
+      <AdminHeader title="Yetkiler ve ayarlar" sp={sp} desc={`Ortam: ${appEnv()}. Entegrasyon bilgileri "Entegrasyon bilgileri" ekranından girilir ve şifreli saklanır.`} />
+      <Panel title="Entegrasyon durumu" actions={<Link className="mini primary" href="/admin/yetkiler/entegrasyonlar">Bilgileri gir / düzenle</Link>}>
+        <Table head={["Entegrasyon", "Durum", "Gerekenler", ""]} rows={integrations.map(([k, ok, n, id]) => [k, <Pill key="s" tone={ok ? "ok" : "bad"}>{ok ? "Tanımlı" : "Eksik"}</Pill>, n, id ? <Link key="l" className="mini" href={`/admin/yetkiler/entegrasyonlar#${id}`}>{ok ? "Düzenle" : "Gir"}</Link> : ""])} />
       </Panel>
       <Panel title="Ödeme sağlayıcısı">
         <form className="btnrow" action={savePaymentProvider}>

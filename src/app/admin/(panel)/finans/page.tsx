@@ -51,7 +51,7 @@ export default async function Finance({ searchParams }: { searchParams: SP }) {
           <input type="hidden" name="_back" value="/admin/finans" />
           <label>Fatura ne zaman kesilsin<select name="issueOn" defaultValue={inv.issueOn}><option value="PAID">Ödeme onaylanınca</option><option value="SHIPPED">Kargoya verilince</option></select></label>
           <label className="check"><input type="checkbox" name="approvedByAccountant" defaultChecked={tax.approvedByAccountant} /> KDV oranları ve fatura kurgusu mali müşavir tarafından onaylandı</label>
-          <p className="hint">Entegratör seçimi ve API bilgileri sunucu ortam değişkenleriyle yapılır (README → Entegrasyonlar).</p>
+          <p className="hint">Entegratör seçildiğinde API bilgileri Yetkiler ve ayarlar → Entegrasyon bilgileri ekranından girilecek.</p>
           <button className="mini primary">Kaydet</button>
         </form>
       </Panel>

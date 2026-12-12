@@ -6,6 +6,7 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { db } from "./db";
 import { randomToken } from "./crypto";
 import { UserError } from "./errors";
+import { cfg, loadSecrets } from "./secrets";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const RASTER = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -43,13 +44,14 @@ export async function saveUpload(file: File, opts: { alt?: string; kind?: "image
 }
 
 async function put(key: string, body: Buffer, mime: string): Promise<string> {
-  if (process.env.S3_BUCKET) {
+  await loadSecrets();
+  if (cfg("S3_BUCKET")) {
     const s3 = new S3Client({
-      region: process.env.S3_REGION ?? "auto", endpoint: process.env.S3_ENDPOINT || undefined,
-      credentials: process.env.S3_ACCESS_KEY_ID ? { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "" } : undefined,
+      region: cfg("S3_REGION") || "auto", endpoint: cfg("S3_ENDPOINT") || undefined,
+      credentials: cfg("S3_ACCESS_KEY_ID") ? { accessKeyId: cfg("S3_ACCESS_KEY_ID")!, secretAccessKey: cfg("S3_SECRET_ACCESS_KEY") ?? "" } : undefined,
     });
-    await s3.send(new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key, Body: body, ContentType: mime, CacheControl: "public, max-age=31536000, immutable" }));
-    return `${(process.env.MEDIA_PUBLIC_URL ?? "").replace(/\/$/, "")}/${key}`;
+    await s3.send(new PutObjectCommand({ Bucket: cfg("S3_BUCKET"), Key: key, Body: body, ContentType: mime, CacheControl: "public, max-age=31536000, immutable" }));
+    return `${(cfg("MEDIA_PUBLIC_URL") || "").replace(/\/$/, "")}/${key}`;
   }
   const dir = path.join(process.cwd(), "storage", "uploads", path.dirname(key));
   await mkdir(dir, { recursive: true });

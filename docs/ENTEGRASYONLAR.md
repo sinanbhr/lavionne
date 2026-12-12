@@ -1,6 +1,16 @@
 # Entegrasyon gereksinimleri
 
-Kod adaptörleri hazır; aşağıdakiler **hesap bilgisi gelene kadar test/manuel modda** çalışır. Tüm anahtarlar yalnızca sunucu ortam değişkenlerine girilir; panel yalnızca "tanımlı / eksik" gösterir (Yönetim → Yetkiler ve ayarlar → Entegrasyon durumu).
+Kod adaptörleri hazır; aşağıdakiler **hesap bilgisi gelene kadar test/manuel modda** çalışır.
+
+## Bilgiler nereye girilir
+Yönetim → Yetkiler ve ayarlar → **Bilgileri gir / düzenle** (`/admin/yetkiler/entegrasyonlar`): SMTP, PayTR, iyzico, Netgsm, GA4 gizli anahtarı, Google Ads bağlantı anahtarı, S3/R2.
+- Veritabanında AES-256-GCM ile şifreli saklanır (anahtar sunucudaki `SESSION_SECRET`'ten türetilir; bu değer değişirse bilgiler yeniden girilmelidir). Her değer alan adına bağlıdır; başka alana taşınırsa çözülmez.
+- Yalnızca **işletme sahibi** değiştirebilir; her kayıtta Authenticator'daki 6 haneli kod istenir (10 dakikada en fazla 6 deneme).
+- Parolalar/gizli anahtarlar sayfaya bir daha yazdırılmaz (yalnızca "Kayıtlı ••••ab"); boş bırakılan gizli alan değişmez, "Paneldeki değeri sil" ile silinir.
+- Denetim kaydına yalnızca değişen alan adları yazılır, değerler yazılmaz.
+- Panel değeri, sunucu ortam değişkeninden önce gelir; panelde boşsa `.env` değeri kullanılır. Web ve iş kuyruğu 15 sn içinde yeni değeri görür.
+- Test: SMTP için "Test e-postası gönder" (sertifika her zaman doğrulanır, 587'de STARTTLS zorunlu), Netgsm için bakiye sorgusu (SMS göndermez). PayTR canlı moda geçiş ayrıca onay kutusu ister.
+
 
 | Entegrasyon | Şu anki durum | Gerekenler (sizden) |
 |---|---|---|

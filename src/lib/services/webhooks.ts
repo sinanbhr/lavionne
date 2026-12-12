@@ -2,12 +2,14 @@ import { Prisma } from "@prisma/client";
 import { db } from "../db";
 import { paymentProvider } from "../integrations/payment";
 import { confirmPayment, failPayment } from "./orders";
+import { loadSecrets } from "../secrets";
 
 /**
  * İmzalı webhook işleme. Aynı olay (provider+eventKey) yalnızca bir kez işlenir.
  * Başarı → confirmPayment (idempotent), başarısızlık → failPayment.
  */
 export async function processWebhook(providerName: string, headers: Headers, body: string) {
+  await loadSecrets();
   const provider = paymentProvider(providerName);
   const v = provider.verifyWebhook(headers, body);
   let payload: Prisma.InputJsonValue;

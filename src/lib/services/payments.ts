@@ -4,10 +4,12 @@ import { appEnv, siteUrl } from "../env";
 import { getSetting } from "../settings";
 import { paymentProvider } from "../integrations/payment";
 import { confirmPayment, failPayment } from "./orders";
+import { loadSecrets } from "../secrets";
 
 /** Aktif sağlayıcı: production'da mock asla seçilemez. */
 export async function activeProvider() {
   const { provider } = await getSetting("payment");
+  await loadSecrets();
   const p = paymentProvider(provider);
   if (appEnv() === "production" && (p.name === "mock" || !p.configured())) throw new Error("Production için doğrulanmış ödeme sağlayıcısı yapılandırılmamış");
   if (!p.configured()) return paymentProvider("mock");
@@ -53,6 +55,7 @@ export async function resumePayment(orderId: string) {
 export async function handleProviderReturn(providerName: string, token: string) {
   const payment = await db.payment.findUnique({ where: { providerToken: token }, include: { order: true } });
   if (!payment || payment.provider !== providerName) return { ok: false, orderNumber: null as string | null };
+  await loadSecrets();
   const r = await paymentProvider(providerName).retrieve(token);
   if (r.status === "SUCCEEDED" && r.ok) {
     await confirmPayment(payment.id, { providerPayId: r.providerPayId, paidKurus: r.paidKurus, raw: r.raw, actor: "callback" });

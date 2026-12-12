@@ -85,7 +85,7 @@ export default async function Seo({ searchParams }: { searchParams: SP }) {
             <label>Google Ads satın alma dönüşüm etiketi<input name="adsLabel" defaultValue={seo.adsLabel} placeholder="AbC-D_efG1hIjk" /></label>
             <label>Google Ads çevrimdışı dönüşüm adı<input name="adsOfflineName" defaultValue={seo.adsOfflineName} placeholder="Doğrulanmış satış" /></label>
           </div>
-          <p className="hint">Bu kimlikler gizli değildir; API anahtarları ve OAuth sırları panele değil, sunucu ortam değişkenlerine girilir.</p>
+          <p className="hint">Bu kimlikler gizli değildir; API anahtarları Yetkiler ve ayarlar → Entegrasyon bilgileri ekranından şifreli olarak girilir.</p>
           <button className="mini primary">Kaydet</button>
         </form>
       </Panel>
