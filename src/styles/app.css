@@ -503,3 +503,7 @@ a.x-kpi:hover{border-color:#8a624c}
 @media(max-width:740px){.lv-ret-type{grid-template-columns:1fr}.lv-ret-item{grid-template-columns:52px minmax(0,1fr)}.lv-ret-item img,.lv-ret-noimg{width:52px;height:52px}.lv-ret-qty{grid-column:2;justify-self:start}.lv-ret-row{flex-direction:column;align-items:flex-start}.lv-ret-steps{grid-template-columns:repeat(2,1fr)}}
 .lv-ret-form label.check{display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer}
 .lv-ret-form label.check input,.lv-ret-type input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;padding:0;accent-color:var(--dark)}
+/* Radyo düğmeleri metin alanı stilini almasın */
+.vform input[type=radio]{width:19px;height:19px;min-height:0;padding:0;margin:0;border:0;flex:0 0 19px;accent-color:#333a30;background:none}
+.vform fieldset{min-width:0}
+.vform fieldset .check{align-items:center}
