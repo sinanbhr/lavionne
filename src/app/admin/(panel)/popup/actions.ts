@@ -1,4 +1,5 @@
 "use server";
+import { fromTrInput } from "@/lib/tr-time";
 import { adminAction, bool, int, optStr, str } from "@/lib/admin-action";
 import { audit } from "@/lib/audit";
 import { getSetting, setSetting } from "@/lib/settings";
@@ -14,7 +15,7 @@ export const saveWelcome = adminAction("content", async (fd, { staff }) => {
   const data = {
     active: bool(fd, "active"), eyebrow: str(fd, "eyebrow"), title: str(fd, "title"), text: str(fd, "text"), cta: str(fd, "cta"), href,
     delaySec: Math.min(60, Math.max(0, int(fd, "delaySec", 2))), frequencyDays: Math.max(0, int(fd, "frequencyDays", 7)),
-    startsAt: startsAt ? new Date(startsAt).toISOString() : null, endsAt: endsAt ? new Date(endsAt).toISOString() : null, ...(image ? { image } : {}),
+    startsAt: fromTrInput(startsAt), endsAt: fromTrInput(endsAt), ...(image ? { image } : {}),
   };
   if (!data.title) throw new UserError("Başlık zorunlu");
   await setSetting("welcome", data);

@@ -1,4 +1,5 @@
 "use server";
+import { fromTrInput } from "@/lib/tr-time";
 import { db } from "@/lib/db";
 import { adminAction, bool, int, kurus, optStr, str } from "@/lib/admin-action";
 import { audit } from "@/lib/audit";
@@ -14,13 +15,13 @@ export const saveCoupon = adminAction("marketing", async (fd, { staff }) => {
   if (kind === "PERCENT") { const p = Number(str(fd, "value").replace(",", ".")); if (!(p > 0 && p <= 90)) throw new UserError("Yüzde 1–90 arasında olmalı"); value = Math.round(p * 100); }
   if (kind === "AMOUNT") { value = kurus(fd, "value") ?? 0; if (value <= 0) throw new UserError("İndirim tutarı girin"); }
   const startsAt = optStr(fd, "startsAt"); const endsAt = optStr(fd, "endsAt");
-  if (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt)) throw new UserError("Bitiş tarihi başlangıçtan sonra olmalı");
+  if (startsAt && endsAt && new Date(fromTrInput(endsAt)!) <= new Date(fromTrInput(startsAt)!)) throw new UserError("Bitiş tarihi başlangıçtan sonra olmalı");
   const clash = await db.coupon.findUnique({ where: { code } });
   if (clash && clash.id !== id) throw new UserError("Bu kod zaten var");
   const list = (k: string) => str(fd, k).split(/[\s,]+/).filter(Boolean);
   const data = {
     code, kind, value, minCartKurus: kurus(fd, "minCart") ?? 0, maxDiscountKurus: kurus(fd, "maxDiscount"),
-    startsAt: startsAt ? new Date(startsAt) : null, endsAt: endsAt ? new Date(endsAt) : null,
+    startsAt: startsAt ? new Date(fromTrInput(startsAt)!) : null, endsAt: endsAt ? new Date(fromTrInput(endsAt)!) : null,
     usageLimit: str(fd, "usageLimit") ? int(fd, "usageLimit") : null, perCustomer: str(fd, "perCustomer") ? int(fd, "perCustomer") : null,
     productIds: list("productIds"), categoryIds: list("categoryIds"), segments: list("segments"),
     stackable: bool(fd, "stackable"), active: bool(fd, "active"),

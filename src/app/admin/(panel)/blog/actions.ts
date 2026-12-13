@@ -1,4 +1,5 @@
 "use server";
+import { fromTrInput } from "@/lib/tr-time";
 import { db } from "@/lib/db";
 import { adminAction, bool, optStr, str } from "@/lib/admin-action";
 import { slugify, uniqueSlug } from "@/lib/slug";
@@ -36,7 +37,7 @@ export const savePost = adminAction("content", async (fd, { staff }) => {
   const words = body.split(/\s+/).filter(Boolean).length;
   const data = {
     title, slug, status, body, excerpt: optStr(fd, "excerpt"), category: optStr(fd, "category"), author: optStr(fd, "author"), coverAlt,
-    publishAt: publishAt ? new Date(publishAt) : status === "PUBLISHED" ? before.publishAt ?? new Date() : null,
+    publishAt: publishAt ? new Date(fromTrInput(publishAt)!) : status === "PUBLISHED" ? before.publishAt ?? new Date() : null,
     readMinutes: Math.max(1, Math.round(words / 200)), seoTitle: optStr(fd, "seoTitle"), seoDesc: optStr(fd, "seoDesc"), focusKeyword: optStr(fd, "focusKeyword"),
     noindex: bool(fd, "noindex"), relatedProductIds: fd.getAll("relatedProductIds").map(String), ...(coverId ? { coverId } : {}),
   };

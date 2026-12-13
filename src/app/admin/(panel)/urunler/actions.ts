@@ -1,4 +1,5 @@
 "use server";
+import { fromTrInput } from "@/lib/tr-time";
 import { db } from "@/lib/db";
 import { adminAction, bool, int, kurus, optStr, str } from "@/lib/admin-action";
 import { slugify, uniqueSlug } from "@/lib/slug";
@@ -44,7 +45,7 @@ export const saveProduct = adminAction("catalog", async (fd, { staff }) => {
   if (status === "PUBLISHED" && !before.images.length) throw new UserError("Yayınlamadan önce en az bir görsel ekleyin");
   if (status === "PUBLISHED" && !before.variants.some((v) => v.active)) throw new UserError("Yayınlamak için aktif bir varyant gerekli");
   const data = {
-    name, slug: wantedSlug, status, publishAt: publishAt ? new Date(publishAt) : null,
+    name, slug: wantedSlug, status, publishAt: publishAt ? new Date(fromTrInput(publishAt)!) : null,
     categoryId: optStr(fd, "categoryId"), shortDesc: optStr(fd, "shortDesc"), description: optStr(fd, "description"),
     careInfo: optStr(fd, "careInfo"), deliveryInfo: optStr(fd, "deliveryInfo"), taxRateBps: int(fd, "taxRateBps", 2000),
     seoTitle: optStr(fd, "seoTitle"), seoDesc: optStr(fd, "seoDesc"), noindex: bool(fd, "noindex"), featured: bool(fd, "featured"), returnable: !bool(fd, "personalized"),

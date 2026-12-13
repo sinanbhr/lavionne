@@ -10,6 +10,8 @@ import { cfg, loadSecrets } from "@/lib/secrets";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Stat, Table, type SP } from "@/components/admin/ui";
 import { addAdSpend, deleteAdSpend } from "./actions";
+import { promoStats } from "@/lib/services/promos";
+import { PROMO_KEYS, PROMO_LABEL } from "@/lib/promos";
 
 const RANGES = [7, 30, 90, 365] as const;
 const isoDay = (d: Date) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -78,6 +80,7 @@ export default async function AdsReport({ searchParams }: { searchParams: SP }) 
         <Table head={["Kaynak / araç / kampanya", "Sipariş", "Ciro", "Net gelir", "Maliyet"]} rows={rep.campaigns.map((r) => [r.key, r.orders, formatTRY(r.revenue), formatTRY(r.netRevenue), formatTRY(r.cost)])} empty="Bu aralıkta ödenmiş sipariş yok." />
       </Panel>
 
+      <PromoPanel />
       <Panel title="Reklam harcaması">
         <form className="vform" action={addAdSpend}>
           <input type="hidden" name="_back" value="/admin/reklam" />
@@ -104,5 +107,15 @@ export default async function AdsReport({ searchParams }: { searchParams: SP }) 
         <p className="small muted">Çevrimdışı dönüşüm dosyası, PayTR tarafından doğrulanmış ve gclid ile gelen gerçek (test olmayan) siparişleri içerir; değerler iadeler düşülerek gönderilir. Google Ads → Hedefler → Dönüşümler → Yükleme ekranından elle veya zamanlanmış olarak içe aktarılır.</p>
       </Panel>
     </>
+  );
+}
+
+async function PromoPanel() {
+  const [st, promos] = await Promise.all([promoStats(30), getSetting("shopPromos")]);
+  return (
+    <Panel title="Mağaza kampanya alanları (son 30 gün)" actions={<Link className="mini" href="/admin/vitrin#kampanya-hero">Alanları düzenle</Link>}>
+      <Table head={["Alan", "Başlık", "Görüntülenme", "Tıklama", "Tıklama oranı"]} rows={PROMO_KEYS.map((k) => { const s = st[k] ?? { views: 0, clicks: 0 }; return [PROMO_LABEL[k], promos[k].title || "—", String(s.views), String(s.clicks), s.views ? `%${((s.clicks / s.views) * 100).toFixed(1)}` : "—"]; })} />
+      <p className="small muted">Görüntülenme, alan ekranda en az yarısı göründüğünde oturum başına bir kez sayılır. Kampanyadan gelen satışlar için bağlantıya UTM ekleyebilirsiniz (ör. /urunler?utm_source=site&amp;utm_campaign=yilbasi).</p>
+    </Panel>
   );
 }

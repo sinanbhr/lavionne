@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { THEME_PRESETS, type SeasonalTheme } from "./theme-presets";
 import { STORY_DEFAULTS } from "./story";
+import { PROMO_DEFAULTS, type ShopPromos } from "./promos";
 
 /** Panelden yönetilen ayarlar ve varsayılanları. */
 export const DEFAULTS = {
@@ -49,6 +50,7 @@ export const DEFAULTS = {
     usedNotice: "Yakılmış mumlar ve kullanılmış ürünler hijyen ve ürün niteliği gereği iade alınamaz; incelemede kullanıldığı anlaşılan ürünlerin iadesi reddedilebilir veya değer kaybı düşülerek kısmi iade yapılabilir.",
   },
   themes: { list: THEME_PRESETS as SeasonalTheme[] },
+  shopPromos: PROMO_DEFAULTS as ShopPromos,
   company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "", orderNotifyEmail: "" },
 };
 

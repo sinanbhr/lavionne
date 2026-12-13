@@ -6,7 +6,7 @@ export const ADMIN_MODULES = [
   { key: "siparisler", label: "Siparişler", group: "OPERASYON", perm: "orders" },
   { key: "urunler", label: "Ürünler ve stok", group: "OPERASYON", perm: "catalog" },
   { key: "kategoriler", label: "Kategoriler", group: "OPERASYON", perm: "catalog" },
-  { key: "vitrin", label: "Ana sayfa vitrini", group: "OPERASYON", perm: "catalog" },
+  { key: "vitrin", label: "Vitrin ve kampanyalar", group: "OPERASYON", perm: "catalog" },
   { key: "yorumlar", label: "Yorumlar ve puanlar", group: "OPERASYON", perm: "reviews" },
   { key: "kargo", label: "Kargo ve iade", group: "OPERASYON", perm: "orders" },
   { key: "musteriler", label: "Müşteriler", group: "MÜŞTERİ & PAZARLAMA", perm: "customers" },

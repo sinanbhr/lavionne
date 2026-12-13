@@ -4,6 +4,7 @@ import { listProducts } from "@/lib/services/catalog";
 import { Breadcrumb, Listing } from "@/components/store/Listing";
 import { JsonLd } from "@/components/store/JsonLd";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { livePromos } from "@/lib/services/promos";
 
 type P = Promise<{ slug: string }>;
 type SP = Promise<{ sirala?: string; sayfa?: string }>;
@@ -24,9 +25,10 @@ export default async function CollectionPage({ params, searchParams }: { params:
   const c = await load(slug);
   if (!c) notFound();
   const page = Number(sp.sayfa ?? 1) || 1;
-  const [res, categories] = await Promise.all([
+  const [res, categories, promos] = await Promise.all([
     listProducts({ categorySlug: slug, sort: sp.sirala, page }),
     db.category.findMany({ where: { active: true, archivedAt: null }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true } }),
+    livePromos({ kind: "kategori", slug }),
   ]);
   const path = `/koleksiyonlar/${c.slug}`;
   return (
@@ -35,7 +37,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
       <Breadcrumb items={[{ name: "Ana sayfa", href: "/" }, { name: "Ürünler", href: "/urunler" }, { name: c.name }]} />
       <section className="section shop" style={{ paddingTop: 12 }}>
         <div className="section-head"><div><div className="eyebrow">KOLEKSİYON</div><h1>{c.name}</h1>{c.description ? <p className="muted" style={{ maxWidth: 620 }}>{c.description}</p> : null}</div></div>
-        <Listing basePath={path} items={res.items} page={res.page} pages={res.pages} total={res.total} sort={sp.sirala ?? ""} categories={categories} activeCategory={c.slug} />
+        <Listing basePath={path} items={res.items} page={res.page} pages={res.pages} total={res.total} sort={sp.sirala ?? ""} categories={categories} activeCategory={c.slug} promos={promos} />
       </section>
     </div>
   );

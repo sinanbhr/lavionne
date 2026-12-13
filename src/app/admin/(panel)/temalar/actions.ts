@@ -5,10 +5,11 @@ import { getSetting, setSetting } from "@/lib/settings";
 import { UserError } from "@/lib/errors";
 import { HEX, THEME_PRESETS, type SeasonalTheme, type ThemeDensity, type ThemeMotif } from "@/lib/theme-presets";
 import { slugify } from "@/lib/slug";
+import { fromTrInput } from "@/lib/tr-time";
 
 const MOTIFS: ThemeMotif[] = ["kar", "kalp", "yaprak"];
 const DENSITIES: ThemeDensity[] = ["sade", "normal", "bol"];
-const iso = (v: string | null) => { if (!v) return null; const d = new Date(v); if (Number.isNaN(d.getTime())) throw new UserError("Tarih geçersiz"); return d.toISOString(); };
+const iso = (v: string | null) => { const r = fromTrInput(v); if (r === "invalid") throw new UserError("Tarih geçersiz"); return r; };
 const color = (fd: FormData, k: string, label: string) => { const v = str(fd, k); if (!HEX.test(v)) throw new UserError(`${label} rengi geçersiz`); return v.toLowerCase(); };
 const text = (fd: FormData, k: string, max: number) => str(fd, k).slice(0, max);
 

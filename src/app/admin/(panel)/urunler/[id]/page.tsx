@@ -11,7 +11,7 @@ import { formatTRY } from "@/lib/money";
 import { MOVEMENT_LABELS, marginOf, soldByProduct } from "@/lib/services/product-admin";
 
 function Back({ to }: { to: string }) { return <input type="hidden" name="_back" value={to} />; }
-const dt = (d: Date | null) => (d ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
+const dt = (d: Date | null) => (d ? new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 16) : "");
 
 export default async function EditProduct({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
   await requireStaffPage("catalog");

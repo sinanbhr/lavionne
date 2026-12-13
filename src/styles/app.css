@@ -507,3 +507,37 @@ a.x-kpi:hover{border-color:#8a624c}
 .vform input[type=radio]{width:19px;height:19px;min-height:0;padding:0;margin:0;border:0;flex:0 0 19px;accent-color:#333a30;background:none}
 .vform fieldset{min-width:0}
 .vform fieldset .check{align-items:center}
+/* Mağaza kampanya alanları */
+.lv-promo-tag{display:inline-block;align-self:flex-start;justify-self:start;background:#faf9f6;color:#222;font-size:9px;letter-spacing:.16em;padding:6px 9px;font-weight:600}
+.lv-promo-hero-wrap{margin:0 0 26px}
+.lv-promo-hero{display:grid;grid-template-columns:1.05fr .95fr;border-radius:18px;overflow:hidden;background:var(--dark);color:#f3efe6;min-height:300px}
+.lv-promo-hero .copy{padding:clamp(24px,4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+.lv-promo-hero h2{font:600 clamp(30px,3.6vw,52px)/1.02 var(--sans);letter-spacing:-.06em}
+.lv-promo-hero h2 em,.lv-promo-card em,.lv-promo-duo em{font-family:var(--serif);font-weight:400;font-style:italic}
+.lv-promo-hero h2 em{color:#d9b48f}
+.lv-promo-hero p{color:#cfd3c6;line-height:1.6;max-width:380px;font-size:14px}
+.lv-promo-hero .cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.lv-promo-btn{display:inline-flex;align-items:center;padding:14px 20px;border-radius:100px;background:#faf9f6;color:var(--ink);font-weight:600;font-size:13px;transition:background .2s}
+.lv-promo-hero:hover .lv-promo-btn{background:#fff}
+.lv-promo-hero .timer{font-size:12px;color:#d9b48f;letter-spacing:.06em}
+.lv-promo-hero .ph{min-height:240px;overflow:hidden}.lv-promo-hero .ph picture,.lv-promo-hero .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.lv-promo-hero:hover .ph img,.lv-promo-card:hover img,.lv-promo-duo-item:hover img{transform:scale(1.03)}
+.lv-promo-hero img,.lv-promo-card img,.lv-promo-duo img{transition:transform .5s}
+.lv-promo-card-wrap{min-width:0;display:flex}
+.lv-promo-card{position:relative;border-radius:14px;overflow:hidden;display:block;flex:1;min-height:360px;background:#3a3329;color:#fff}
+.lv-promo-card picture,.lv-promo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lv-promo-card .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 25%,#1d1a15e6)}
+.lv-promo-card .copy{position:absolute;left:0;right:0;bottom:0;padding:22px;display:grid;gap:8px}
+.lv-promo-card strong{font:600 clamp(24px,2.4vw,32px)/1.04 var(--sans);letter-spacing:-.05em}.lv-promo-card em{color:#f0cfa9}
+.lv-promo-card .sub{font-size:13px;color:#e7e1d6;line-height:1.5}.lv-promo-card .go{font-weight:600;font-size:13px;margin-top:4px}
+.lv-promo-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px}.lv-promo-duo.one{grid-template-columns:1fr}
+.lv-promo-duo-item{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center;background:#eeebe4;border-radius:16px;padding:14px;height:100%}
+.lv-promo-duo-item .ph{aspect-ratio:1;border-radius:12px;overflow:hidden;display:block}.lv-promo-duo-item .ph img{width:100%;height:100%;object-fit:cover}
+.lv-promo-duo-item .txt{display:grid;gap:6px;min-width:0}.lv-promo-duo-item strong{font-size:21px;font-weight:600;letter-spacing:-.04em;line-height:1.15}
+.lv-promo-duo-item .sub{font-size:13px;color:#5f5d55;line-height:1.5}.lv-promo-duo-item .more{font-weight:600;font-size:13px;border-bottom:1px solid;justify-self:start}
+@media(max-width:740px){.lv-promo-hero{grid-template-columns:1fr;min-height:0}.lv-promo-hero .ph{order:-1;aspect-ratio:1.5;min-height:0}.lv-promo-hero .copy{padding:22px}.lv-promo-hero h2{font-size:32px}
+.lv-promo-card-wrap{grid-column:1/-1}.lv-promo-card{min-height:0;aspect-ratio:1.1}.lv-promo-duo{grid-template-columns:1fr}.lv-promo-duo-item{grid-template-columns:96px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.lv-promo-hero img,.lv-promo-card img,.lv-promo-duo img{transition:none}}
+.lv-promo-admin{border:1px solid #e0e1d9;border-radius:12px;padding:10px 14px;background:#fcfcfa}
+.lv-promo-admin summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--ink)!important}
+.lv-promo-admin fieldset{border:1px solid #e0e1d9;border-radius:10px;padding:12px;display:grid;gap:8px}

@@ -959,3 +959,13 @@ model ReturnEvent {
   actor     String?
   createdAt DateTime      @default(now())
 }
+
+/// Mağaza kampanya alanı günlük görüntülenme / tıklanma sayısı
+model PromoStat {
+  key    String
+  day    DateTime @db.Date
+  views  Int      @default(0)
+  clicks Int      @default(0)
+
+  @@id([key, day])
+}
