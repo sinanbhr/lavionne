@@ -256,6 +256,7 @@ model Product {
   featured      Boolean          @default(false)
   featuredOrder Int              @default(0)
   isDemo        Boolean          @default(false)
+  returnable    Boolean          @default(true) // false: kişiye özel / iade edilemez (cayma hakkı istisnası)
   archivedAt    DateTime?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
@@ -464,6 +465,9 @@ model Order {
   shipments       Shipment[]
   invoices        Invoice[]
   refunds         Refund[]
+  returns         ReturnRequest[]    @relation("ReturnOrder")
+  exchangeFor     ReturnRequest?     @relation("ExchangeOrder")
+  isExchange      Boolean            @default(false) // iade/değişim talebinden oluşturulan ücretsiz değişim siparişi
   events          OrderEvent[]
   reservations    StockReservation[]
 
@@ -536,18 +540,20 @@ model WebhookEvent {
 }
 
 model Refund {
-  id          String   @id @default(cuid())
-  orderId     String
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  amountKurus Int
-  items       Json // [{orderItemId, qty}]
-  reason      String
-  status      String   @default("REQUESTED") // REQUESTED | APPROVED | PROVIDER_PENDING | COMPLETED | REJECTED
-  providerRef String?
-  restock     Boolean  @default(true)
-  staffId     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amountKurus     Int
+  items           Json // [{orderItemId, qty}]
+  reason          String
+  status          String   @default("REQUESTED") // REQUESTED | APPROVED | PROVIDER_PENDING | PROCESSING | COMPLETED | FAILED | UNKNOWN | REJECTED
+  providerRef     String?
+  providerError   String?
+  returnRequestId String?
+  restock         Boolean  @default(true)
+  staffId         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Shipment {
@@ -703,15 +709,15 @@ model StaffBenefit {
 }
 
 model NewsletterSubscriber {
-  id             String    @id @default(cuid())
-  email          String    @unique
-  status         String    @default("PENDING") // PENDING | SUBSCRIBED | UNSUBSCRIBED
+  id             String               @id @default(cuid())
+  email          String               @unique
+  status         String               @default("PENDING") // PENDING | SUBSCRIBED | UNSUBSCRIBED
   confirmHash    String?
-  unsubToken     String    @unique
+  unsubToken     String               @unique
   source         String
   consentText    String
-  iysSynced      Boolean   @default(false)
-  createdAt      DateTime  @default(now())
+  iysSynced      Boolean              @default(false)
+  createdAt      DateTime             @default(now())
   confirmedAt    DateTime?
   unsubscribedAt DateTime?
   deliveries     NewsletterDelivery[]
@@ -900,4 +906,56 @@ model RateLimit {
 model OrderCounter {
   id    Int @id @default(1)
   value Int @default(100000)
+}
+
+/**
+ * Müşterinin hesabından açtığı iade / değişim talebi. Karar her zaman yetkili personelindir.
+ */
+model ReturnRequest {
+  id              String        @id @default(cuid())
+  number          String        @unique // IA-100001
+  orderId         String
+  order           Order         @relation("ReturnOrder", fields: [orderId], references: [id], onDelete: Cascade)
+  customerId      String
+  type            String // RETURN | EXCHANGE
+  status          String        @default("REQUESTED") // REQUESTED | APPROVED | REJECTED | RECEIVED | RESOLVED | CANCELLED
+  reason          String // VAZGECTIM | BEGENMEDIM | HASARLI | KUSURLU | YANLIS_URUN | DIGER
+  usage           String        @default("UNUSED") // UNUSED | OPENED | USED (müşterinin beyanı)
+  note            String?
+  photos          Json          @default("[]") // müşteri fotoğrafları (url listesi)
+  items           Json // [{orderItemId, qty, exchangeVariantId?}]
+  staffNote       String? // ön onay / ret notu
+  inspection      Json? // {complete, used, damaged, resellable, note, photos[], by, at}
+  decision        String? // FULL_REFUND | PARTIAL_REFUND | REJECT | EXCHANGE
+  deductionKurus  Int           @default(0)
+  refundKurus     Int           @default(0)
+  decisionNote    String?
+  decidedById     String?
+  refundId        String?
+  exchangeOrderId String?       @unique
+  exchangeOrder   Order?        @relation("ExchangeOrder", fields: [exchangeOrderId], references: [id])
+  objection       String?
+  objectionAt     DateTime?
+  objectionReply  String?
+  requestedAt     DateTime      @default(now())
+  approvedAt      DateTime?
+  receivedAt      DateTime?
+  resolvedAt      DateTime?
+  updatedAt       DateTime      @updatedAt
+  events          ReturnEvent[]
+
+  @@index([status, requestedAt])
+  @@index([customerId])
+  @@index([orderId])
+}
+
+model ReturnEvent {
+  id        String        @id @default(cuid())
+  returnId  String
+  ret       ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  kind      String // status | note | objection | refund
+  message   String
+  public    Boolean       @default(true) // müşteri görür mü
+  actor     String?
+  createdAt DateTime      @default(now())
 }

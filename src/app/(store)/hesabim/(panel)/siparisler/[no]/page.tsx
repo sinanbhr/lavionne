@@ -6,6 +6,7 @@ import { formatTRY } from "@/lib/money";
 import { ORDER_LABELS, PAYMENT_LABELS, SHIPMENT_LABELS } from "@/lib/commerce/state";
 import { ApiButton, ApiForm } from "@/components/store/ApiForm";
 import { carrierName } from "@/lib/labels-shared";
+import { eligibility, RETURN_STATUS_LABEL } from "@/lib/services/returns";
 
 export const metadata = { title: "Sipariş detayı" };
 
@@ -23,6 +24,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const billing = o.billing as { type: string; fullName?: string; companyName?: string; taxOffice?: string; vkn?: string };
   const canReview = o.status === "DELIVERED" || o.status === "PARTIALLY_REFUNDED";
   const toReview = canReview ? o.items.filter((i) => !i.review).length : 0;
+  const [el, rets] = await Promise.all([eligibility(o.id), db.returnRequest.findMany({ where: { orderId: o.id }, orderBy: { requestedAt: "desc" } })]);
   return (
     <>
       <h1 style={{ marginTop: 0 }}>{o.number}</h1>
@@ -68,6 +70,20 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <strong>Toplam</strong><strong>{formatTRY(o.totalKurus)}</strong>
         </div>
       </section>
+      {el.canRequest || rets.length ? (
+        <section className="lv-card lv-ret-card" id="iade">
+          <h2>İade ve değişim</h2>
+          {rets.map((r) => (
+            <p key={r.id} className="small"><Link href={`/hesabim/iadeler/${r.number}`}><strong>{r.number}</strong></Link> · {r.type === "EXCHANGE" ? "Değişim" : "İade"} · <span className="pill">{RETURN_STATUS_LABEL[r.status]}</span></p>
+          ))}
+          {el.canRequest ? (
+            <>
+              <p className="small muted">{el.withinWindow && el.deadline ? `${el.deadline.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" })} tarihine kadar koşulsuz iade veya değişim talep edebilirsiniz.` : "Koşulsuz iade süresi doldu; kusurlu veya hasarlı ürünler için talep oluşturabilirsiniz."}</p>
+              <Link className="btn light" href={`/hesabim/siparisler/${o.number}/iade`}>İade veya değişim talebi oluştur</Link>
+            </>
+          ) : null}
+        </section>
+      ) : null}
       <section className="lv-card">
         <h2>Teslimat ve kargo</h2>
         <p className="small">{addr.fullName} · {addr.phone}<br />{addr.line}, {addr.district}/{addr.city}</p>
@@ -88,12 +104,12 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <li key={i.id}>{i.kind === "IADE" ? "İade belgesi" : i.kind === "E_FATURA" ? "e-Fatura" : "e-Arşiv fatura"} · {i.number ?? "hazırlanıyor"} · {i.isLegal ? (i.pdfUrl ? <a href={i.pdfUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a> : "Düzenlendi") : <strong>TEST — yasal belge değildir</strong>}</li>
           ))}</ul>
         ) : <p className="small muted">Faturanız ödeme onayından sonra düzenlenir.</p>}
-        {o.refunds.length ? <p className="small">İadeler: {o.refunds.map((r) => `${formatTRY(r.amountKurus)} (${r.status === "COMPLETED" ? "tamamlandı" : "işleniyor"})`).join(", ")}</p> : null}
+        {o.refunds.length ? <p className="small">İadeler: {o.refunds.map((r) => `${formatTRY(r.amountKurus)} (${r.status === "COMPLETED" ? "tamamlandı" : r.status === "REJECTED" ? "reddedildi" : "işleniyor"})`).join(", ")}</p> : null}
       </section>
       {["PENDING_PAYMENT", "PAYMENT_FAILED", "PAID"].includes(o.status) ? (
         <p><ApiButton action="/api/account/orders/cancel" body={{ number: o.number }} label="Siparişi iptal et" confirm="Sipariş iptal edilsin mi? Ödeme yapıldıysa iade başlatılır." /></p>
       ) : null}
-      <p className="small" style={{ marginTop: 12 }}><Link href="/hesabim/siparisler">← Tüm siparişler</Link> · İade talebi için <Link href="/sayfa/teslimat-ve-iade">teslimat ve iade koşullarını</Link> inceleyin.</p>
+      <p className="small" style={{ marginTop: 12 }}><Link href="/hesabim/siparisler">← Tüm siparişler</Link> · <Link href="/sayfa/teslimat-ve-iade">Teslimat ve iade koşulları</Link></p>
     </>
   );
 }

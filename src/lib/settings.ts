@@ -41,6 +41,13 @@ export const DEFAULTS = {
     adsId: "", adsLabel: "", adsOfflineName: "",
   },
   story: STORY_DEFAULTS,
+  // İade ve değişim kuralları (Mesafeli Sözleşmeler Yönetmeliği: 14 gün cayma; iade kargo ücreti tüketiciye yüklenmez)
+  returns: {
+    enabled: true, windowDays: 14, exchangeEnabled: true, photoRequiredForDamage: true,
+    carrierName: "", returnCode: "", returnAddress: "",
+    instructions: "Ürünü kullanılmamış hâliyle, mümkünse orijinal ambalajında, fatura veya sipariş numaranızı içine koyarak gönderin. Yakılmış mumlar ve kullanılmış ürünler iade alınamaz.",
+    usedNotice: "Yakılmış mumlar ve kullanılmış ürünler hijyen ve ürün niteliği gereği iade alınamaz; incelemede kullanıldığı anlaşılan ürünlerin iadesi reddedilebilir veya değer kaybı düşülerek kısmi iade yapılabilir.",
+  },
   themes: { list: THEME_PRESETS as SeasonalTheme[] },
   company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "", orderNotifyEmail: "" },
 };

@@ -21,7 +21,7 @@ export type BillingInput =
 
 export type ShippingAddressInput = { fullName: string; phone: string; city: string; district: string; line: string; postalCode?: string };
 
-async function nextOrderNumber(tx: Tx): Promise<string> {
+export async function nextOrderNumber(tx: Tx): Promise<string> {
   const rows = await tx.$queryRaw<{ value: number }[]>`
     INSERT INTO "OrderCounter" ("id","value") VALUES (1, 100001)
     ON CONFLICT ("id") DO UPDATE SET "value" = "OrderCounter"."value" + 1 RETURNING "value"`;
@@ -306,8 +306,8 @@ export async function earnLoyalty(tx: Tx, orderId: string) {
 }
 
 /** Kısmi/tam iade: seçilen kalemler, stok geri ekleme, puan ters işlemi, sağlayıcı iadesi kuyruğu. */
-export async function createRefund(orderId: string, lines: { orderItemId: string; qty: number }[], reason: string, restock: boolean, staffId: string) {
-  return db.$transaction(async (tx) => {
+export async function createRefund(orderId: string, lines: { orderItemId: string; qty: number }[], reason: string, restock: boolean, staffId: string, opts: { deductionKurus?: number; returnRequestId?: string; tx?: Tx } = {}) {
+  const run = async (tx: Tx) => {
     const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, customer: true } });
     if (!["PAID", "PREPARING", "SHIPPED", "DELIVERED", "PARTIALLY_REFUNDED"].includes(order.status)) throw new OrderError("Bu sipariş için iade yapılamaz");
     let amount = 0;
@@ -324,7 +324,10 @@ export async function createRefund(orderId: string, lines: { orderItemId: string
     const items = await tx.orderItem.findMany({ where: { orderId } });
     const full = items.every((i) => i.refundedQty >= i.quantity);
     if (full) amount += order.shippingKurus;
-    const refund = await tx.refund.create({ data: { orderId, amountKurus: amount, items: lines, reason, status: "APPROVED", restock, staffId } });
+    // İade/değişim kontrolünde değer kaybı düşülebilir (personel kararı, gerekçeli)
+    const deduction = Math.max(0, Math.min(amount, Math.round(opts.deductionKurus ?? 0)));
+    amount -= deduction;
+    const refund = await tx.refund.create({ data: { orderId, amountKurus: amount, items: lines, reason: deduction ? `${reason} · değer kaybı ${formatTRY(deduction)}` : reason, status: "APPROVED", restock, staffId, returnRequestId: opts.returnRequestId ?? null } });
     const to = full ? "REFUNDED" : "PARTIALLY_REFUNDED";
     await tx.order.update({ where: { id: orderId }, data: { status: to } });
     await tx.orderEvent.create({ data: { orderId, kind: "status", from: order.status, to, message: `İade: ${formatTRY(amount)} · ${reason}`, actor: `staff:${staffId}` } });
@@ -353,7 +356,7 @@ export async function createRefund(orderId: string, lines: { orderItemId: string
     await enqueue("refund.process", { refundId: refund.id }, { dedupeKey: `refund:${refund.id}` }, tx);
     await enqueue("invoice.refund", { orderId, refundId: refund.id }, { dedupeKey: `invref:${refund.id}` }, tx);
     await audit({ staffId, action: "order.refund", entity: "Order", entityId: orderId, after: { refundId: refund.id, amount, lines }, reason }, tx);
-    await queueMessage({ channel: "EMAIL", templateKey: "refund", to: order.customer.email, vars: { ad: order.customer.name, siparisNo: order.number, tutar: formatTRY(amount) }, dedupeKey: `refundmsg:${refund.id}` }, tx);
     return refund;
-  });
+  };
+  return opts.tx ? run(opts.tx) : db.$transaction(run);
 }

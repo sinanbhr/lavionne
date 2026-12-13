@@ -144,6 +144,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
             <label>Yayın durumu<select name="status" form="urun-form" defaultValue={p.status}><option value="DRAFT">Taslak</option><option value="PUBLISHED">Yayında</option><option value="SCHEDULED">Zamanlanmış</option><option value="ARCHIVED">Arşiv (satıştan kaldır)</option></select></label>
             <label>Yayın tarihi (zamanlanmış için)<input type="datetime-local" name="publishAt" form="urun-form" defaultValue={dt(p.publishAt)} /></label>
             <label className="check"><input type="checkbox" name="featured" form="urun-form" defaultChecked={p.featured} /> Ana sayfa “Öne çıkanlar”da göster</label>
+            <label className="check"><input type="checkbox" name="personalized" form="urun-form" defaultChecked={!p.returnable} /> Kişiye özel üretim (kusurlu değilse iade edilemez)</label>
             <label>KDV (baz puan, 2000 = %20)<input type="number" name="taxRateBps" form="urun-form" defaultValue={p.taxRateBps} /></label>
             <button className="btn" form="urun-form">Kaydet</button>
           </div>

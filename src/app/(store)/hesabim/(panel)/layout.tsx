@@ -14,6 +14,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
         <nav aria-label="Hesap menüsü">
           <Link href="/hesabim">Genel bakış</Link>
           <Link href="/hesabim/siparisler">Siparişlerim ve faturalarım</Link>
+          <Link href="/hesabim/iadeler">İade ve değişimlerim</Link>
           <Link href="/hesabim/adresler">Adreslerim</Link>
           <Link href="/hesabim/izinler">İletişim izinlerim</Link>
         </nav>

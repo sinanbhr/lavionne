@@ -47,7 +47,7 @@ export const saveProduct = adminAction("catalog", async (fd, { staff }) => {
     name, slug: wantedSlug, status, publishAt: publishAt ? new Date(publishAt) : null,
     categoryId: optStr(fd, "categoryId"), shortDesc: optStr(fd, "shortDesc"), description: optStr(fd, "description"),
     careInfo: optStr(fd, "careInfo"), deliveryInfo: optStr(fd, "deliveryInfo"), taxRateBps: int(fd, "taxRateBps", 2000),
-    seoTitle: optStr(fd, "seoTitle"), seoDesc: optStr(fd, "seoDesc"), noindex: bool(fd, "noindex"), featured: bool(fd, "featured"),
+    seoTitle: optStr(fd, "seoTitle"), seoDesc: optStr(fd, "seoDesc"), noindex: bool(fd, "noindex"), featured: bool(fd, "featured"), returnable: !bool(fd, "personalized"),
     archivedAt: status === "ARCHIVED" ? before.archivedAt ?? new Date() : null,
   };
   await db.$transaction(async (tx) => {

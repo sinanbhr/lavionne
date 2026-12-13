@@ -1,5 +1,5 @@
 /** Varsayılan Türkçe, markalı mesaj şablonları. Panelden düzenlenebilir (MessageTemplate tablosu). */
-export const TEMPLATE_VARIABLES = ["ad", "siparisNo", "tutar", "kod", "link", "takipNo", "kargoFirmasi", "faturaNo", "urun", "magaza", "slogan"] as const;
+export const TEMPLATE_VARIABLES = ["ad", "siparisNo", "tutar", "kod", "link", "takipNo", "kargoFirmasi", "faturaNo", "urun", "magaza", "slogan", "talepNo", "aciklama"] as const;
 export type TemplateVars = Partial<Record<(typeof TEMPLATE_VARIABLES)[number], string>>;
 
 type Def = { key: string; channel: "EMAIL" | "SMS"; name: string; subject?: string; body: string; marketing?: boolean };
@@ -17,6 +17,12 @@ export const DEFAULT_TEMPLATES: Def[] = [
   { key: "invoice", channel: "EMAIL", name: "Fatura hazır", subject: "Faturanız hazır · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişinizin faturası ({{faturaNo}}) hesabınızda: {{link}}" },
   { key: "cancel", channel: "EMAIL", name: "Sipariş iptali", subject: "Siparişiniz iptal edildi · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz iptal edildi. Ödeme yapıldıysa iade süreci başlatılmıştır." },
   { key: "refund", channel: "EMAIL", name: "İade", subject: "İadeniz işlendi · {{siparisNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz için {{tutar}} tutarındaki iadeniz işlendi." },
+  { key: "return_requested", channel: "EMAIL", name: "İade/değişim talebi alındı", subject: "Talebiniz alındı · {{talepNo}}", body: "Merhaba {{ad}},\n\n{{siparisNo}} numaralı siparişiniz için {{talepNo}} numaralı talebiniz alındı. En kısa sürede inceleyip size dönüş yapacağız.\n\nTalebinizi takip edin: {{link}}" },
+  { key: "return_approved", channel: "EMAIL", name: "İade/değişim talebi onaylandı", subject: "Talebiniz onaylandı, ürünü gönderebilirsiniz · {{talepNo}}", body: "Merhaba {{ad}},\n\n{{talepNo}} numaralı talebiniz onaylandı. Ürünü aşağıdaki bilgilerle bize gönderebilirsiniz:\n\n{{aciklama}}\n\nÜrün bize ulaşıp kontrol edildikten sonra sonucu size bildireceğiz.\n\nTalebinizi takip edin: {{link}}" },
+  { key: "return_rejected", channel: "EMAIL", name: "İade/değişim talebi reddedildi", subject: "Talebiniz hakkında · {{talepNo}}", body: "Merhaba {{ad}},\n\n{{talepNo}} numaralı talebinizi maalesef onaylayamadık.\n\nGerekçe: {{aciklama}}\n\nSorularınız için bu e-postayı yanıtlayabilirsiniz. Talebiniz: {{link}}" },
+  { key: "return_received", channel: "EMAIL", name: "İade ürünü teslim alındı", subject: "Ürününüz bize ulaştı · {{talepNo}}", body: "Merhaba {{ad}},\n\n{{talepNo}} numaralı talebinize ait ürün bize ulaştı ve kontrol ediliyor. Sonucu en kısa sürede bildireceğiz.\n\nTalebiniz: {{link}}" },
+  { key: "return_resolved", channel: "EMAIL", name: "İade/değişim sonucu", subject: "Talebiniz sonuçlandı · {{talepNo}}", body: "Merhaba {{ad}},\n\n{{talepNo}} numaralı talebiniz sonuçlandı.\n\n{{aciklama}}\n\nAyrıntılar ve itiraz için: {{link}}" },
+  { key: "admin_return", channel: "EMAIL", name: "İade/değişim bildirimi (mağaza sahibine)", subject: "{{aciklama}} · {{talepNo}}", body: "{{aciklama}}\n\nTalep: {{talepNo}}\nSipariş: {{siparisNo}}\nMüşteri: {{ad}}\n\nYönetim panelinde açın: {{link}}" },
   { key: "review", channel: "EMAIL", name: "Değerlendirme hatırlatma", subject: "{{urun}} hakkında ne düşünüyorsunuz?", body: "Merhaba {{ad}},\n\n{{urun}} ile ilgili deneyiminizi paylaşın: {{link}}" },
   { key: "back_in_stock", channel: "EMAIL", name: "Stok geldi", subject: "{{urun}} yeniden stokta", body: "Merhaba,\n\nBeklediğiniz {{urun}} yeniden stokta: {{link}}", marketing: false },
   { key: "abandoned_cart", channel: "EMAIL", name: "Terk edilen sepet", subject: "Sepetiniz sizi bekliyor", body: "Merhaba {{ad}},\n\nSepetinizdeki parçalar sizi bekliyor: {{link}}", marketing: true },

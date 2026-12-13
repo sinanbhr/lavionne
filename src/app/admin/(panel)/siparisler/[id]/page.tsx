@@ -10,6 +10,8 @@ import { waiting } from "@/lib/services/order-queue";
 import { can } from "@/lib/rbac";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Table, type SP } from "@/components/admin/ui";
+import { REFUND_STATUS } from "@/lib/labels-shared";
+import { RETURN_STATUS_LABEL } from "@/lib/services/returns";
 import { addNote, addShipment, addShipmentEvent, cancel, prepare, refund, resendReviewInvite, retryInvoice, setStatus } from "../actions";
 
 const tr = (d: Date) => d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -23,7 +25,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const o = await db.order.findUnique({
     where: { id },
-    include: { customer: true, items: true, payments: { orderBy: { createdAt: "desc" } }, shipments: { orderBy: { createdAt: "desc" }, include: { events: { orderBy: { occurredAt: "desc" } } } }, invoices: true, refunds: true, events: { orderBy: { createdAt: "desc" } }, reservations: { where: { status: "ACTIVE" }, orderBy: { expiresAt: "asc" }, take: 1 } },
+    include: { customer: true, items: true, payments: { orderBy: { createdAt: "desc" } }, shipments: { orderBy: { createdAt: "desc" }, include: { events: { orderBy: { occurredAt: "desc" } } } }, invoices: true, refunds: true, returns: { orderBy: { requestedAt: "desc" } }, events: { orderBy: { createdAt: "desc" } }, reservations: { where: { status: "ACTIVE" }, orderBy: { expiresAt: "asc" }, take: 1 } },
   });
   if (!o) notFound();
   const [customerOrders, staffNames] = await Promise.all([
@@ -185,7 +187,8 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                   <button className="btn">İadeyi oluştur</button>
                 </form>
               </details>
-              {o.refunds.length ? <Table head={["Tarih", "Tutar", "Gerekçe", "Durum"]} rows={o.refunds.map((r) => [tr(r.createdAt), formatTRY(r.amountKurus), r.reason, r.status])} /> : null}
+              {o.refunds.length ? <Table head={["Tarih", "Tutar", "Gerekçe", "Durum"]} rows={o.refunds.map((r) => [tr(r.createdAt), formatTRY(r.amountKurus), r.reason, <>{REFUND_STATUS[r.status] ?? r.status}{r.returnRequestId ? <> · <Link href={`/admin/kargo/iadeler/${r.returnRequestId}`}>talep</Link></> : null}</>])} /> : null}
+              {o.returns.length ? <p className="small">İade/değişim talepleri: {o.returns.map((x, k) => <span key={x.id}>{k ? ", " : ""}<Link href={`/admin/kargo/iadeler/${x.id}`}>{x.number}</Link> ({RETURN_STATUS_LABEL[x.status]})</span>)}</p> : null}
             </Panel>
           ) : null}
 
