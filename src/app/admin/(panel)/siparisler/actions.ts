@@ -11,6 +11,8 @@ import { enqueue } from "@/lib/jobs";
 import { queueMessage } from "@/lib/services/notify";
 import { siteUrl } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
+import { attachManualInvoice } from "@/lib/services/invoices";
+import { UserError } from "@/lib/errors";
 
 export const setStatus = adminAction("orders", async (fd, { staff }) => {
   await changeOrderStatus(str(fd, "orderId"), str(fd, "status") as OrderStatus, staff.id, optStr(fd, "note") ?? undefined);
@@ -118,4 +120,13 @@ export const resendReviewInvite = adminAction("orders", async (fd, { staff }) =>
   if (!m) throw new OrderError("“Teslimat / yorum daveti” şablonu kapalı; İletişim ekranından açın");
   await audit({ staffId: staff.id, action: "order.review_invite", entity: "Order", entityId: o.id, after: { to: o.customer.email } });
   return `Değerlendirme daveti ${o.customer.email} adresine gönderilmek üzere sıraya alındı`;
+});
+
+export const uploadInvoice = adminAction("finance", async (fd, { staff }) => {
+  const id = str(fd, "invoiceId");
+  const f = fd.get("pdf");
+  if (!(f instanceof File) || f.size === 0) throw new UserError("Fatura PDF dosyasını seçin");
+  await attachManualInvoice(id, { number: str(fd, "number").toUpperCase(), pdf: Buffer.from(await f.arrayBuffer()), staffId: staff.id });
+  await audit({ staffId: staff.id, action: "invoice.upload", entity: "Invoice", entityId: id, after: { number: str(fd, "number") } });
+  return "Fatura yüklendi; müşteriye e-posta gönderildi";
 });

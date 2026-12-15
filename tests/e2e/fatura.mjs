@@ -1,0 +1,21 @@
+// Manuel fatura: siparişte PDF yükle → yasal fatura, PDF yalnızca yetkili kişiye açılır.
+import { chromium } from "playwright-core";
+const B = "http://localhost:3000", OID = process.env.SIPARIS_ID, PDF = process.env.PDF || "/tmp/f.pdf";
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome" });
+let fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fail++; };
+const a = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+await a.goto(B + "/admin/giris"); await a.fill("input[name=email]", "admin@lavionne.test"); await a.fill("input[name=password]", "Lavionne-dev-2026");
+await a.click("form button"); await a.waitForURL((u) => !u.pathname.startsWith("/admin/giris"));
+await a.goto(`${B}/admin/siparisler/${OID}`);
+ok(await a.locator("text=Yüklenmeli").count() > 0, "fatura 'Yüklenmeli' görünüyor");
+const f = a.locator("form:has(input[name=pdf])").first();
+await f.locator("input[name=number]").fill("LVA2026000123"); await f.locator("input[name=pdf]").setInputFiles(PDF);
+const before = a.url(); await Promise.all([a.waitForURL((u) => u.href !== before && /ok=|hata=/.test(u.search)), f.locator("button").click()]);
+ok((await a.locator(".admin-flash").textContent()).includes("yüklendi"), "fatura yüklendi");
+ok(await a.locator("text=Yasal").count() > 0, "yasal olarak işaretlendi");
+const href = await a.locator('a:has-text("PDF ↗")').first().getAttribute("href");
+const r = await a.request.get(B + href); ok(r.status() === 200 && r.headers()["content-type"] === "application/pdf", "personel PDF'i açabiliyor");
+const anon = await fetch(B + href); ok(anon.status === 404, "oturumsuz erişim yok");
+await a.goto(B + "/admin/finans"); ok(await a.locator("text=Fatura modu").count() > 0, "finans ekranında fatura modu");
+await a.screenshot({ path: "/tmp/fatura-finans.png", fullPage: true });
+await b.close(); if (fail) process.exit(1);

@@ -27,3 +27,11 @@ Production'a geçiş **Sinan'ın açık onayı** olmadan yapılmaz.
 - [ ] GA4 olayları test edildi (onay verilmeden hiçbir istek gitmiyor)
 - [ ] Eski siteden gelen URL'ler için 301'ler SEO modülünde tanımlı
 - [ ] Merchant Center feed'i hatasız
+
+## Geçiş komutu (staging kurulumu canlıya çevrilir)
+1. Kodu güncelle: `cd /opt/lavionne/kod && sudo GIT_SSH_COMMAND="ssh -i /opt/lavionne/deploy_key" git pull --ff-only && sudo bash deploy/staging/kurulum.sh`
+2. Hazırlık kontrolü (değişiklik yapmaz): `sudo docker exec lavionne-web npx tsx scripts/canli-kontrol.ts`
+3. Geçiş: `sudo bash /opt/lavionne/kod/deploy/staging/canliya-gecis.sh` — yedek alır, test siparişlerini temizler, APP_ENV=production, şifre korumasını kaldırır, lavionne.com'u mağazaya, staging'i lavionne.com'a yönlendirir, gece yedeklemesini kurar.
+4. PayTR panelinde bildirim URL'si: https://lavionne.com/api/payments/paytr/webhook
+5. Geri alma: `sudo bash /opt/lavionne/kod/deploy/staging/geri-al.sh`
+- Fatura: entegratör yokken canlıda **manuel mod** (sipariş ekranından PDF yükleme). Yedekler sunucuda /opt/lavionne/yedek — ayrıca sunucu dışına kopyalanmalı.

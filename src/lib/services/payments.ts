@@ -5,6 +5,7 @@ import { getSetting } from "../settings";
 import { paymentProvider } from "../integrations/payment";
 import { confirmPayment, failPayment } from "./orders";
 import { loadSecrets } from "../secrets";
+import { UserError } from "../errors";
 
 /** Aktif sağlayıcı: production'da mock asla seçilemez. */
 export async function activeProvider() {
@@ -12,6 +13,8 @@ export async function activeProvider() {
   await loadSecrets();
   const p = paymentProvider(provider);
   if (appEnv() === "production" && (p.name === "mock" || !p.configured())) throw new Error("Production için doğrulanmış ödeme sağlayıcısı yapılandırılmamış");
+  // Canlı sitede test modundaki sağlayıcıyla "ödendi" görünen sahte sipariş oluşmasın
+  if (appEnv() === "production" && p.mode() !== "live") { console.error("PayTR test modunda; canlı sitede ödeme engellendi"); throw new UserError("Ödeme şu an alınamıyor, lütfen kısa süre sonra tekrar deneyin."); }
   if (!p.configured()) return paymentProvider("mock");
   return p;
 }

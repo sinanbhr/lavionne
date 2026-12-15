@@ -12,12 +12,14 @@ import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Table, type SP } from "@/components/admin/ui";
 import { REFUND_STATUS } from "@/lib/labels-shared";
 import { RETURN_STATUS_LABEL } from "@/lib/services/returns";
+import { uploadInvoice } from "../actions";
 import { addNote, addShipment, addShipmentEvent, cancel, prepare, refund, resendReviewInvite, retryInvoice, setStatus } from "../actions";
 
 const tr = (d: Date) => d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const nowMs = () => Date.now();
 const STEPS = [["PAID", "Ödeme onaylandı"], ["PREPARING", "Hazırlanıyor"], ["SHIPPED", "Kargoya verildi"], ["DELIVERED", "Teslim edildi"]] as const;
 const RANK: Record<string, number> = { PENDING_PAYMENT: 0, PAYMENT_FAILED: 0, PAID: 1, PREPARING: 2, SHIPPED: 3, DELIVERED: 5, PARTIALLY_REFUNDED: 4, REFUNDED: 4, CANCELLED: 0 };
+const INV_STATUS: Record<string, string> = { QUEUED: "Kuyrukta", ISSUED: "Kesildi", FAILED: "Hata", CANCELLED: "İptal", PENDING_MANUAL: "Yüklenmeyi bekliyor" };
 const EVENT_KIND: Record<string, string> = { status: "Durum", payment: "Ödeme", shipment: "Kargo", invoice: "Fatura", note: "Not" };
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
@@ -218,9 +220,22 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <Panel title="Fatura bilgisi">
             <p className="lv-copy">{billing.type === "CORPORATE" ? <>Kurumsal · {billing.companyName}<br />{billing.taxOffice} VD · VKN {billing.vkn}</> : <>Bireysel · {billing.fullName}{billing.tckn ? <><br />TCKN {billing.tckn.slice(0, 3)}*****{billing.tckn.slice(-3)}</> : null}</>}<br />{billing.address}<br />{billing.district} / {billing.city}</p>
             {o.invoices.length ? o.invoices.map((i) => (
-              <p key={i.id} className="small" style={{ margin: "6px 0" }}>{i.kind === "IADE" ? "İade faturası" : "Fatura"} {i.number ?? ""} · {({ QUEUED: "Kuyrukta", ISSUED: "Kesildi", FAILED: "Hata", CANCELLED: "İptal" } as Record<string, string>)[i.status] ?? i.status} {i.isLegal ? <Pill tone="ok">Yasal</Pill> : <Pill>TEST — yasal değil</Pill>}{i.error ? <><br /><span className="lv-late">{i.error}</span></> : null}</p>
+              <div key={i.id} className="lv-inv-row">
+                <p className="small" style={{ margin: "6px 0" }}>{i.kind === "IADE" ? "İade faturası" : "Fatura"} {i.number ?? ""} · {INV_STATUS[i.status] ?? i.status} {i.status === "ISSUED" ? (i.isLegal ? <Pill tone="ok">Yasal</Pill> : <Pill>TEST — yasal değil</Pill>) : i.status === "PENDING_MANUAL" ? <Pill tone="bad">Yüklenmeli</Pill> : null}{i.kind === "IADE" ? ` · ${formatTRY(i.totalKurus)}` : ""}{i.pdfUrl ? <> · <a href={i.pdfUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a></> : null}{i.error ? <><br /><span className="lv-late">{i.error}</span></> : null}</p>
+                {i.provider === "manual" && can(ctx.staff.role, ctx.staff.permissions, "finance") && i.status !== "CANCELLED" ? (
+                  <details className="lv-adv" open={i.status === "PENDING_MANUAL"}><summary>{i.status === "ISSUED" ? "Faturayı değiştir" : i.kind === "IADE" ? "İade faturasını yükle" : "Faturayı yükle"}</summary>
+                    <form className="vform" action={uploadInvoice} encType="multipart/form-data">
+                      <input type="hidden" name="_back" value={back} /><input type="hidden" name="invoiceId" value={i.id} />
+                      <label>Fatura numarası<input name="number" required maxLength={40} pattern="[A-Za-z0-9\-]{3,40}" defaultValue={i.number ?? ""} placeholder="ör. LVA2026000000123" /></label>
+                      <label>Fatura PDF<input type="file" name="pdf" accept="application/pdf" required /></label>
+                      <small className="muted">Tutar: {formatTRY(i.totalKurus)} · {i.kind === "E_FATURA" ? "e-Fatura (kurumsal)" : i.kind === "IADE" ? "iade" : "e-Arşiv (bireysel)"}. {i.kind !== "IADE" ? "Yükleyince müşteriye e-posta gider." : ""}</small>
+                      <button className="mini primary">Kaydet</button>
+                    </form>
+                  </details>
+                ) : null}
+              </div>
             )) : <p className="muted small">Fatura henüz oluşturulmadı.</p>}
-            {can(ctx.staff.role, ctx.staff.permissions, "finance") ? <form action={retryInvoice} style={{ marginTop: 10 }}><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="mini">Fatura işlemini (yeniden) başlat</button></form> : null}
+            {can(ctx.staff.role, ctx.staff.permissions, "finance") && !o.invoices.some((i) => i.kind !== "IADE" && !["CANCELLED", "FAILED"].includes(i.status)) ? <form action={retryInvoice} style={{ marginTop: 10 }}><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="mini">Fatura kaydını oluştur</button></form> : null}
           </Panel>
           <Panel title="Ödeme">
             {pay ? (
