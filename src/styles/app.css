@@ -568,3 +568,19 @@ a.x-kpi:hover{border-color:#8a624c}
 @media(max-width:740px){.hero.lv-hero-fit .hero-photo{aspect-ratio:1535/1024}}
 .feature-photo.lv-fit-circle{aspect-ratio:855/717}
 @media(max-width:740px){.feature-photo.lv-fit-circle{aspect-ratio:855/717}}
+
+/* Hikâyemiz açılış: fotoğraf kırpılmadan (16:9), mobilde yazı fotoğrafın altında */
+.lv-st-hero.lv-st-fit{height:auto;aspect-ratio:1672/941}
+.lv-st-hero.lv-st-fit img{object-position:50% 50%}
+@media(max-width:1100px) and (min-width:741px){.lv-st-hero.lv-st-fit h1{font-size:clamp(46px,7vw,80px)}.lv-st-hero.lv-st-fit p{font-size:18px}}
+@media(max-width:740px){
+.lv-st-hero.lv-st-fit{aspect-ratio:auto;background:#262822;border-radius:15px}
+.lv-st-hero.lv-st-fit img{height:auto;aspect-ratio:1672/941}
+.lv-st-hero.lv-st-fit::after{display:none}
+.lv-st-hero.lv-st-fit .lv-st-in{position:static;padding:24px 22px 28px}
+.lv-st-hero.lv-st-fit h1{font-size:clamp(44px,12vw,64px)}}
+@media(min-width:741px){
+.lv-st-hero.lv-st-fit .lv-st-in{justify-content:flex-start;padding-top:clamp(26px,4vw,64px);max-width:min(560px,42%)}
+.lv-st-hero.lv-st-fit h1{font-size:clamp(40px,6vw,96px)}
+.lv-st-hero.lv-st-fit p{font-size:clamp(15px,1.6vw,22px)}
+.lv-st-hero.lv-st-fit::after{background:radial-gradient(120% 95% at 0% 0%,#1d1f1acc 0%,#1d1f1a77 38%,#1d1f1a00 62%)}}

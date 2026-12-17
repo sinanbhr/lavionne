@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getSetting } from "@/lib/settings";
 import { pageMeta } from "@/lib/seo";
 import { Breadcrumb } from "@/components/store/Listing";
-import { parseStory, sameText, titleParts, type StoryIcon, type StorySection } from "@/lib/story";
+import { STORY_DEFAULTS, parseStory, sameText, titleParts, type StoryIcon, type StorySection } from "@/lib/story";
 import type { ReactNode } from "react";
 
 export async function generateMetadata() {
@@ -53,12 +53,15 @@ export default async function StoryPage() {
   const n = (i: number) => String(i + 1).padStart(2, "0");
   const titleOf = (s: StorySection, i: number) => (!s.title || sameText(s.title, st.heroLead) ? (i === 0 ? brand.tagline : "") : s.title);
   const [s1, s2, s3, ...rest] = secs;
-  const img = (i: number) => st.images[i] || st.heroImage;
+  // Eski varsayılan görsel kayıtlıysa yeni marka fotoğrafını kullan
+  const heroImage = !st.heroImage || st.heroImage === "/media/demo/urun-3.webp" ? STORY_DEFAULTS.heroImage : st.heroImage;
+  const heroSrcSet = heroImage === STORY_DEFAULTS.heroImage ? "/media/site/hikayemiz-900.webp 900w, /media/site/hikayemiz.webp 1672w" : undefined;
+  const img = (i: number) => st.images[i] || heroImage;
   return (
     <div className="wrap lv-st">
       <Breadcrumb items={[{ name: "Ana sayfa", href: "/" }, { name: "Hikâyemiz" }]} />
-      <section className="lv-st-hero" aria-labelledby="lv-story-title">
-        <img src={st.heroImage} alt="LA VIONNE mumları ve heykelsi objeler" fetchPriority="high" />
+      <section className="lv-st-hero lv-st-fit" aria-labelledby="lv-story-title">
+        <img src={heroImage} srcSet={heroSrcSet} sizes="(max-width: 740px) 100vw, 1352px" alt="LA VIONNE el yapımı vazolar, ateş çukurları, mumlar ve heykelsi objeler" fetchPriority="high" />
         <div className="lv-st-in"><div className="eyebrow">LA VIONNE / MARKA HİKÂYEMİZ</div><h1 id="lv-story-title">Sanatla <i>yaşamak.</i></h1>{st.heroLead ? <p>{st.heroLead}</p> : null}</div>
       </section>
       {s1 ? <Split s={s1} img={img(0)} alt="LA VIONNE atölyesinden" eyebrow={`01 / ${st.eyebrows[0] ?? ""}`} title={titleOf(s1, 0)} /> : null}

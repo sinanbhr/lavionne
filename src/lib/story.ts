@@ -3,7 +3,7 @@ export type StoryIcon = "damla" | "el" | "yildiz" | "yaprak" | "alev" | "kalp";
 export const STORY_ICONS: Record<StoryIcon, string> = { damla: "Damla (doğal içerik)", el: "El (el işçiliği)", yildiz: "Pusula (karakter, tasarım)", yaprak: "Yaprak (doğa)", alev: "Alev (mum)", kalp: "Kalp (özen)" };
 
 export const STORY_DEFAULTS = {
-  heroImage: "/media/demo/urun-3.webp",
+  heroImage: "/media/site/hikayemiz.webp",
   heroLead: "Doğadan ilham aldık. Ellerimizle şekillendirdik. Yaşamınıza ruh katmak için tasarladık.",
   images: ["/media/demo/urun-1.webp", "/media/demo/urun-2.webp", "/media/demo/urun-3.webp", "/media/demo/urun-1.webp", "/media/demo/urun-2.webp"],
   eyebrows: ["Başlangıç", "Üretim", "Felsefemiz"],
