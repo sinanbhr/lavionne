@@ -588,3 +588,11 @@ a.x-kpi:hover{border-color:#8a624c}
 /* Hikâyemiz atölye fotoğrafı: dikey, kırpılmadan */
 .lv-st-ph.lv-st-ph-atolye{aspect-ratio:1086/1448;min-height:0;border-radius:16px}
 .lv-st-ph.lv-st-ph-atolye img{height:100%}
+
+/* Hikâyemiz kapanış bandı: yatay fotoğraf kırpılmadan */
+@media(min-width:741px){
+.lv-st-cta{grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)}
+.lv-st-cta .lv-st-ph{aspect-ratio:1673/940;min-height:0}
+.lv-st-cta .lv-st-in{padding:clamp(26px,3.6vw,56px)}
+.lv-st-cta h2{font-size:clamp(32px,3.9vw,60px)}}
+@media(max-width:740px){.lv-st-cta .lv-st-ph{aspect-ratio:1673/940;min-height:0}}

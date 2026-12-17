@@ -14,7 +14,7 @@ export const STORY_DEFAULTS = {
   ],
   quote: "Gerçek güzellik, birbirinin aynısı olmakta değil, kendine özgü olmaktadır.",
   ctaEyebrow: "Koleksiyon", ctaText: "El yapımı mumlar ve heykelsi objelerle yaşam alanınıza ruh katın.", ctaLabel: "Koleksiyonu keşfet", ctaHref: "/urunler",
-  ctaImage: "/media/demo/urun-1.webp",
+  ctaImage: "/media/site/hikayemiz-kapanis.webp",
 };
 export type StorySettings = typeof STORY_DEFAULTS;
 
