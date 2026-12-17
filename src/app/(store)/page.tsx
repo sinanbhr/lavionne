@@ -49,7 +49,7 @@ export default async function HomePage() {
           </div>
           <div className="hero-photo">
             {theme?.hanging ? <HangingOrnaments motif={theme.motif} /> : null}
-            <img alt="Lavionne krem renkli heykelsi vazolar, mumluklar ve dekoratif objeler" fetchPriority="high" height={1024} src="/media/demo/urun-3.webp" width={1024} />
+            <img alt="La Vionne el yapımı krem vazolar, çiçekler, burgu mumlar ve heykelsi dekoratif objeler" fetchPriority="high" width={1535} height={1024} src="/media/site/ana-gorsel.webp" srcSet="/media/site/ana-gorsel-900.webp 900w, /media/site/ana-gorsel.webp 1535w" sizes="(max-width: 740px) 100vw, 56vw" />
             {theme?.tag || hero.tagShow ? <div className="photo-tag"><span>{theme?.tag || hero.tag}</span><Link aria-label="Koleksiyona git" href="/urunler">↗</Link></div> : null}
           </div>
         </section>
