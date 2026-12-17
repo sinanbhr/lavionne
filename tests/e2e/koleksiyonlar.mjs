@@ -1,10 +1,10 @@
-// Ana sayfa "Koleksiyonları keşfet": tek sıra; masaüstü hepsi yan yana, tablet 3'lü, mobil kaydırmalı.
+// Ana sayfa "Koleksiyonları keşfet": her boyutta tek sıra; geniş ekranda hepsi yan yana, küçüldükçe kaydırmalı.
 // Uzun kategori adı numarayla çakışmamalı, sayfa yatay taşmamalı.
 import { chromium } from "playwright-core";
 const B = "http://localhost:3000", OUT = process.argv[2] || "/tmp";
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome" });
 let fail = 0;
-for (const [w, h, n] of [[1440, 900, "d"], [1280, 800, "l"], [820, 1180, "t"], [390, 844, "m"], [320, 640, "xs"]]) {
+for (const [w, h, n] of [[1440, 900, "d"], [1280, 800, "l"], [1024, 768, "tl"], [820, 1180, "t"], [390, 844, "m"], [320, 640, "xs"]]) {
   const p = await b.newPage({ viewport: { width: w, height: h } });
   await p.goto(B + "/"); await p.locator("text=Tümünü reddet").first().click({ timeout: 4000 }).catch(() => {});
   const s = p.locator("#koleksiyonlar"); await s.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
@@ -17,7 +17,7 @@ for (const [w, h, n] of [[1440, 900, "d"], [1280, 800, "l"], [820, 1180, "t"], [
     return { kart: cards.length, satir: tops.size, overlap, tasma: document.documentElement.scrollWidth - innerWidth };
   });
   console.log(n, JSON.stringify(r));
-  if (r.overlap || r.tasma > 0 || ((n === "d" || n === "l" || n === "m" || n === "xs") && r.satir !== 1)) fail++;
+  if (r.overlap || r.tasma > 0 || r.satir !== 1) fail++;
   await s.screenshot({ path: `${OUT}/koleksiyon-${n}.png` }); await p.close();
 }
 await b.close();
