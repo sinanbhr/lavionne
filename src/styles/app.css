@@ -557,3 +557,14 @@ a.x-kpi:hover{border-color:#8a624c}
 .collections.lv-row::-webkit-scrollbar{display:none}
 .collections.lv-row .collection h3{font-size:16px}}
 @media(max-width:350px){.collections.lv-row{margin-inline:-12px;padding-inline:12px;scroll-padding-inline:12px}}
+
+/* Ana sayfa fotoğrafları kırpılmasın: kutu, fotoğrafın kendi oranında */
+@media(min-width:741px){
+.hero.lv-hero-fit{height:auto;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
+.hero.lv-hero-fit .hero-photo{height:auto;aspect-ratio:1535/1024}
+.hero.lv-hero-fit .hero-copy{padding-block:clamp(28px,3.4vw,56px)}
+.hero.lv-hero-fit h1{font-size:clamp(50px,6.2vw,96px)}}
+@media(min-width:741px) and (max-width:1100px){.hero.lv-hero-fit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero.lv-hero-fit .hero-photo{aspect-ratio:auto;min-height:100%}}
+@media(max-width:740px){.hero.lv-hero-fit .hero-photo{aspect-ratio:1535/1024}}
+.feature-photo.lv-fit-circle{aspect-ratio:855/717}
+@media(max-width:740px){.feature-photo.lv-fit-circle{aspect-ratio:855/717}}

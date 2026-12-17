@@ -35,7 +35,7 @@ export default async function HomePage() {
   return (
     <>
       <div className="wrap">
-        <section aria-labelledby="main-title" className="hero">
+        <section aria-labelledby="main-title" className="hero lv-hero-fit">
           <div className="hero-copy">
             <div className="eyebrow">{theme?.eyebrow || hero.eyebrow}</div>
             <div>
@@ -108,7 +108,7 @@ export default async function HomePage() {
       </div>
 
       <section className="feature" id="circle">
-        <div className="feature-photo"><img alt="La Vionne Circle yılbaşı mum koleksiyonu: geyik, çam ağacı ve burgu mumlar" width={855} height={717} loading="lazy" src="/media/site/circle.webp" style={{ objectPosition: "50% 60%" }} /></div>
+        <div className="feature-photo lv-fit-circle"><img alt="La Vionne Circle yılbaşı mum koleksiyonu: geyik, çam ağacı ve burgu mumlar" width={855} height={717} loading="lazy" src="/media/site/circle.webp" /></div>
         <div className="feature-copy">
           <div className="eyebrow">03 / Lavionne Circle</div>
           <h2>İyi tasarım.<br />Güzel <i>ayrıcalıklar.</i></h2>
