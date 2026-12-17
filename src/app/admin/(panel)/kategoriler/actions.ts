@@ -42,3 +42,14 @@ export const archiveCategory = adminAction("catalog", async (fd, { staff }) => {
   await audit({ staffId: staff.id, action: restore ? "category.restore" : "category.archive", entity: "Category", entityId: id });
   return restore ? "Kategori geri alındı" : "Kategori arşivlendi (eski URL 410 yerine ürün listesine yönlenmesi için SEO modülünden yönlendirme ekleyebilirsiniz)";
 });
+
+/** Arşivdeki, ürünü ve alt kategorisi olmayan kategoriyi kalıcı siler. */
+export const deleteCategory = adminAction("catalog", async (fd, { staff }) => {
+  const id = str(fd, "id");
+  const c = await db.category.findUniqueOrThrow({ where: { id }, include: { _count: { select: { products: true, children: true } } } });
+  if (!c.archivedAt) throw new UserError("Yalnızca arşivdeki kategoriler silinebilir. Önce arşivleyin.");
+  if (c._count.products || c._count.children) throw new UserError(`Bu kategoriye bağlı ${c._count.products} ürün ve ${c._count.children} alt kategori var; önce onları başka kategoriye taşıyın`);
+  await db.category.delete({ where: { id } });
+  await audit({ staffId: staff.id, action: "category.delete", entity: "Category", entityId: id, before: { name: c.name, slug: c.slug } });
+  return { message: `"${c.name}" kategorisi kalıcı olarak silindi`, to: "/admin/kategoriler" };
+});

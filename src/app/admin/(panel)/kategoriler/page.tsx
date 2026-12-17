@@ -3,7 +3,7 @@ import { requireStaffPage } from "@/lib/admin-auth";
 import { ImageField } from "@/components/admin/ImageField";
 import { AdminHeader } from "@/components/admin/Header";
 import { Panel, Pill, Table, type SP } from "@/components/admin/ui";
-import { archiveCategory, saveCategory } from "./actions";
+import { archiveCategory, deleteCategory, saveCategory } from "./actions";
 import type { Category } from "@prisma/client";
 
 function CategoryForm({ c, all }: { c?: Category & { image?: { url: string } | null }; all: Category[] }) {
@@ -36,6 +36,7 @@ export default async function Categories({ searchParams }: { searchParams: SP })
   const all = await db.category.findMany({ orderBy: [{ archivedAt: "asc" }, { sortOrder: "asc" }], include: { parent: true, image: true, _count: { select: { products: true } } } });
   const live = all.filter((c) => !c.archivedAt);
   const edit = sp.duzenle ? all.find((c) => c.id === sp.duzenle) : undefined;
+  const delCat = sp.sil ? all.find((c) => c.id === sp.sil && c.archivedAt) : undefined;
   return (
     <>
       <AdminHeader title="Kategoriler" sp={sp} desc="Kategori URL'si değiştiğinde eski adres otomatik 301 ile yönlendirilir. Silmek yerine arşivleyin." />
@@ -48,9 +49,19 @@ export default async function Categories({ searchParams }: { searchParams: SP })
           <div className="btnrow" key="a">
             <a className="mini" href={`/admin/kategoriler?duzenle=${c.id}#form`}>Düzenle</a>
             <form action={archiveCategory}><input type="hidden" name="_back" value="/admin/kategoriler" /><input type="hidden" name="id" value={c.id} /><button className="mini" name="op" value={c.archivedAt ? "restore" : "archive"}>{c.archivedAt ? "Geri al" : "Arşivle"}</button></form>
+            {c.archivedAt ? <a className="mini" href={`/admin/kategoriler?sil=${c.id}#sil`}>Kalıcı sil</a> : null}
           </div>,
         ])} />
       </Panel>
+      {delCat ? (
+        <div id="sil"><Panel title={`Kalıcı sil: ${delCat.name}`}>
+          <p className="small">Bu kategori ve adresi (/koleksiyonlar/{delCat.slug}) kalıcı olarak silinir, geri alınamaz. Bağlı ürün veya alt kategori varsa silme yapılmaz.</p>
+          <div className="btnrow">
+            <form action={deleteCategory}><input type="hidden" name="_back" value="/admin/kategoriler" /><input type="hidden" name="id" value={delCat.id} /><button className="mini primary">Evet, kalıcı sil</button></form>
+            <a className="mini" href="/admin/kategoriler">Vazgeç</a>
+          </div>
+        </Panel></div>
+      ) : null}
       {edit || sp.yeni ? <div id="form"><Panel title={edit ? `Düzenle: ${edit.name}` : "Yeni kategori"}><CategoryForm c={edit} all={live} /></Panel></div> : null}
     </>
   );
