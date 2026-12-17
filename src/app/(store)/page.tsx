@@ -108,7 +108,7 @@ export default async function HomePage() {
       </div>
 
       <section className="feature" id="circle">
-        <div className="feature-photo"><img alt="Lavionne Atelier organik formlu mumlar ve büst kompozisyonu" height={1024} loading="lazy" src="/media/demo/urun-2.webp" width={1024} /></div>
+        <div className="feature-photo"><img alt="La Vionne Circle yılbaşı mum koleksiyonu: geyik, çam ağacı ve burgu mumlar" width={855} height={717} loading="lazy" src="/media/site/circle.webp" style={{ objectPosition: "50% 60%" }} /></div>
         <div className="feature-copy">
           <div className="eyebrow">03 / Lavionne Circle</div>
           <h2>İyi tasarım.<br />Güzel <i>ayrıcalıklar.</i></h2>
