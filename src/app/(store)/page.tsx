@@ -10,6 +10,15 @@ import { HangingOrnaments } from "@/components/store/ThemeShapes";
 
 
 
+/** Koleksiyon sayısına göre sütun: 4, 7, 8 → 4 sütun; diğerleri 3 (son satır boş kalmasın). */
+const colCount = (n: number) => (n <= 2 ? n : [4, 7, 8].includes(n) ? 4 : 3);
+/** Fotoğraflar kırpılmasın: yüklenen görsellerin ortanca en/boy oranı. */
+function photoRatio(imgs: ({ width: number | null; height: number | null } | null)[]) {
+  const r = imgs.flatMap((m) => (m?.width && m.height ? [m.width / m.height] : [])).sort((a, b) => a - b);
+  const mid = r.length ? r[Math.floor(r.length / 2)]! : 1.25;
+  return String(Math.min(1.8, Math.max(0.7, mid)).toFixed(3));
+}
+
 export default async function HomePage() {
   const home = await db.homeSettings.findUnique({ where: { id: 1 } });
   const [brand, featured, all, best, collections, posts] = await Promise.all([
@@ -17,7 +26,7 @@ export default async function HomePage() {
     featuredProducts(),
     listProducts({ perPage: 8 }),
     home?.showBest === false ? Promise.resolve([]) : bestSellers(home?.bestDays ?? 30, 4),
-    db.category.findMany({ where: { active: true, archivedAt: null, parentId: null }, orderBy: { sortOrder: "asc" }, take: 3, include: { image: true } }),
+    db.category.findMany({ where: { active: true, archivedAt: null, parentId: null }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 12, include: { image: true } }),
     db.blogPost.findMany({ where: { OR: [{ status: "PUBLISHED" }, { status: "SCHEDULED", publishAt: { lte: new Date() } }] }, orderBy: { publishAt: "desc" }, take: 3, include: { cover: true } }),
   ]);
   const theme = await currentTheme();
@@ -52,7 +61,7 @@ export default async function HomePage() {
               <div><div className="eyebrow">01 / Koleksiyonlar</div><h2>Koleksiyonları keşfet.</h2></div>
               <Link className="textlink" href="/urunler">Tümünü keşfet ↗</Link>
             </div>
-            <div className="collections">
+            <div className={`collections lv-cols lv-cols-${colCount(collections.length)}${collections.length % 2 ? " odd" : ""}`} style={{ "--lv-ratio": photoRatio(collections.map((c) => c.image)) } as React.CSSProperties}>
               {collections.map((c, i) => (
                 <Link className="collection" href={`/koleksiyonlar/${c.slug}`} key={c.id}>
                   <div className="photo">{c.image ? <img src={c.image.url} alt={c.image.alt ?? c.name} loading="lazy" width={1024} height={1024} /> : null}</div>

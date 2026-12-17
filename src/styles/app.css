@@ -541,3 +541,16 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-promo-admin{border:1px solid #e0e1d9;border-radius:12px;padding:10px 14px;background:#fcfcfa}
 .lv-promo-admin summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--ink)!important}
 .lv-promo-admin fieldset{border:1px solid #e0e1d9;border-radius:10px;padding:12px;display:grid;gap:8px}
+/* Ana sayfa koleksiyonlar: tüm kategoriler, fotoğraflar kırpılmadan */
+.collections.lv-cols{grid-template-columns:repeat(var(--lv-cols,3),minmax(0,1fr));gap:16px;row-gap:28px}
+.collections.lv-cols-1{--lv-cols:1}.collections.lv-cols-2{--lv-cols:2}.collections.lv-cols-3{--lv-cols:3}.collections.lv-cols-4{--lv-cols:4}
+.collections.lv-cols .collection{margin:0}
+.collections.lv-cols .collection .photo,.collections.lv-cols .collection:nth-child(2) .photo{aspect-ratio:var(--lv-ratio,1.25)}
+.collections.lv-cols .collection .photo img{object-fit:cover;width:100%;height:100%}
+@media(max-width:900px){.collections.lv-cols-4{--lv-cols:2}}
+@media(max-width:740px){
+.collections.lv-cols{--lv-cols:2;row-gap:18px}
+.collections.lv-cols .collection:last-child{grid-column:auto;display:block}
+.collections.lv-cols.odd .collection:last-child{grid-column:1/-1}
+.collections.lv-cols .collection:last-child .photo{aspect-ratio:var(--lv-ratio,1.25)}
+.collections.lv-cols-1{--lv-cols:1}}
