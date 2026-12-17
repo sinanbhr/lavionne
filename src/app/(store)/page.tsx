@@ -53,7 +53,7 @@ export default async function HomePage() {
             {theme?.tag || hero.tagShow ? <div className="photo-tag"><span>{theme?.tag || hero.tag}</span><Link aria-label="Koleksiyona git" href="/urunler">↗</Link></div> : null}
           </div>
         </section>
-        <div className="ticker"><span>{theme?.ticker || <>◇ &nbsp; Özenli hediye paketi</>}</span><span>○ &nbsp; Güvenli ödeme</span><span>↗ &nbsp; Sipariş ve kargo takibi</span></div>
+        <div className="ticker"><span>{theme?.ticker || <>◇ &nbsp; Özenli paketleme</>}</span><span>○ &nbsp; Güvenli ödeme</span><span>↗ &nbsp; Sipariş ve kargo takibi</span></div>
 
         {collections.length ? (
           <section className="section" id="koleksiyonlar">
