@@ -13,7 +13,11 @@ export const saveHome = adminAction("catalog", async (fd, { staff }) => {
   if (!featuredTitle) throw new UserError("Bölüm başlığı boş olamaz");
   const bestDays = int(fd, "bestDays", 30);
   if (![7, 30, 90, 365].includes(bestDays)) throw new UserError("Geçersiz dönem");
-  const data = { featuredTitle, showBest: bool(fd, "showBest"), bestDays };
+  const heroEyebrow = (optStr(fd, "heroEyebrow") ?? "").slice(0, 60);
+  const heroTag = (optStr(fd, "heroTag") ?? "").slice(0, 60);
+  const prev = await db.homeSettings.findUnique({ where: { id: 1 } });
+  const blocks = { ...((prev?.blocks as Record<string, unknown> | null) ?? {}), heroEyebrow, heroTag, heroTagShow: bool(fd, "heroTagShow") };
+  const data = { featuredTitle, showBest: bool(fd, "showBest"), bestDays, blocks };
   await db.homeSettings.upsert({ where: { id: 1 }, create: data, update: data });
   await audit({ staffId: staff.id, action: "home.update", entity: "HomeSettings", entityId: "1", after: data });
   return "Vitrin ayarları kaydedildi";

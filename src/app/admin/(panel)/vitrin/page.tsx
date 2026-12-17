@@ -9,6 +9,7 @@ import { PROMO_KEYS, PROMO_LABEL, type Promo } from "@/lib/promos";
 import { promoStats } from "@/lib/services/promos";
 import { toTrInput } from "@/lib/tr-time";
 import { ImageField } from "@/components/admin/ImageField";
+import { heroTexts } from "@/lib/home-hero";
 
 const nowMs = () => Date.now();
 const PROMO_HELP = { hero: "Başlığın altında, ürünlerden önce büyük kampanya alanı. Yalnızca ilk sayfada görünür.", card: "Ürün ızgarasında, seçtiğiniz üründen sonra bir ürün kutusu büyüklüğünde kart. Mobilde tam genişlik.", duo1: "Ürünlerin altında küçük tanıtım kutusu (sol). Hediye paketi, üyelik gibi sürekli mesajlar için.", duo2: "Ürünlerin altında küçük tanıtım kutusu (sağ)." };
@@ -26,6 +27,7 @@ export default async function Showcase({ searchParams }: { searchParams: SP }) {
   const home = (await db.homeSettings.findUnique({ where: { id: 1 } })) ?? { featuredTitle: "Öne çıkanlar.", showBest: true, bestDays: 30 };
   const products = await db.product.findMany({ where: { status: "PUBLISHED", archivedAt: null }, orderBy: [{ featured: "desc" }, { featuredOrder: "asc" }, { name: "asc" }], include: { images: { take: 1, orderBy: { sortOrder: "asc" }, include: { media: true } } } });
   const best = await bestSellers(home.bestDays, 8);
+  const hero = heroTexts("blocks" in home ? home.blocks : null);
   const [promos, stats, cats] = await Promise.all([getSetting("shopPromos"), promoStats(30), db.category.findMany({ where: { active: true, archivedAt: null }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true } })]);
   return (
     <>
@@ -37,6 +39,11 @@ export default async function Showcase({ searchParams }: { searchParams: SP }) {
             <label>Öne çıkanlar başlığı<input name="featuredTitle" defaultValue={home.featuredTitle} /></label>
             <label>Çok satanlar dönemi<select name="bestDays" defaultValue={home.bestDays}><option value={7}>Son 7 gün</option><option value={30}>Son 30 gün</option><option value={90}>Son 90 gün</option><option value={365}>Son 365 gün</option></select></label>
             <label className="check" style={{ alignSelf: "end" }}><input type="checkbox" name="showBest" defaultChecked={home.showBest} /> Çok satanlar bölümünü göster</label>
+          </div>
+          <div className="row3">
+            <label>Ana görsel üst yazısı<input name="heroEyebrow" maxLength={60} defaultValue={hero.eyebrow} /></label>
+            <label>Görsel üzerindeki etiket<input name="heroTag" maxLength={60} defaultValue={hero.tag} /></label>
+            <label className="check" style={{ alignSelf: "end" }}><input type="checkbox" name="heroTagShow" defaultChecked={hero.tagShow} /> Görsel etiketini göster</label>
           </div>
           <button className="mini primary">Kaydet</button>
         </form>
