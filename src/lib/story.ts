@@ -5,7 +5,7 @@ export const STORY_ICONS: Record<StoryIcon, string> = { damla: "Damla (doğal i�
 export const STORY_DEFAULTS = {
   heroImage: "/media/site/hikayemiz.webp",
   heroLead: "Doğadan ilham aldık. Ellerimizle şekillendirdik. Yaşamınıza ruh katmak için tasarladık.",
-  images: ["/media/demo/urun-1.webp", "/media/demo/urun-2.webp", "/media/demo/urun-3.webp", "/media/demo/urun-1.webp", "/media/demo/urun-2.webp"],
+  images: ["/media/site/atolye.webp", "/media/demo/urun-2.webp", "/media/demo/urun-3.webp", "/media/demo/urun-1.webp", "/media/demo/urun-2.webp"],
   eyebrows: ["Başlangıç", "Üretim", "Felsefemiz"],
   values: [
     { icon: "damla" as StoryIcon, title: "%100 doğal soya wax", text: "Mumlarımızda yalnızca doğal soya wax kullanıyoruz; temiz ve uzun ömürlü bir yanış için." },

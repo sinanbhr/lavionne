@@ -31,10 +31,13 @@ function Para({ text }: { text: string }) {
   return <p>{parts.map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x))}</p>;
 }
 
+const ATOLYE = "/media/site/atolye.webp";
+
 function Split({ s, img, alt, eyebrow, title, rev }: { s: StorySection; img: string; alt: string; eyebrow: string; title: string; rev?: boolean }) {
+  const atolye = img === ATOLYE;
   return (
     <section className={`lv-st-split${rev ? " rev" : ""}`}>
-      <div className="lv-st-ph"><img src={img} alt={alt} loading="lazy" /></div>
+      <div className={`lv-st-ph${atolye ? " lv-st-ph-atolye" : ""}`}><img src={img} srcSet={atolye ? "/media/site/atolye-720.webp 720w, /media/site/atolye.webp 1086w" : undefined} sizes="(max-width: 740px) 100vw, 50vw" alt={alt} loading="lazy" /></div>
       <div><div className="eyebrow">{eyebrow}</div><Title text={title} />{s.paras.map((p, i) => <Para key={i} text={p} />)}</div>
     </section>
   );
@@ -56,7 +59,8 @@ export default async function StoryPage() {
   // Eski varsayılan görsel kayıtlıysa yeni marka fotoğrafını kullan
   const heroImage = !st.heroImage || st.heroImage === "/media/demo/urun-3.webp" ? STORY_DEFAULTS.heroImage : st.heroImage;
   const heroSrcSet = heroImage === STORY_DEFAULTS.heroImage ? "/media/site/hikayemiz-900.webp 900w, /media/site/hikayemiz.webp 1672w" : undefined;
-  const img = (i: number) => st.images[i] || heroImage;
+  // Eski varsayılan (demo) görsel kayıtlıysa atölye fotoğrafını kullan
+  const img = (i: number) => (i === 0 && (!st.images[0] || st.images[0] === "/media/demo/urun-1.webp") ? ATOLYE : st.images[i] || heroImage);
   return (
     <div className="wrap lv-st">
       <Breadcrumb items={[{ name: "Ana sayfa", href: "/" }, { name: "Hikâyemiz" }]} />
@@ -64,7 +68,7 @@ export default async function StoryPage() {
         <img src={heroImage} srcSet={heroSrcSet} sizes="(max-width: 740px) 100vw, 1352px" alt="LA VIONNE el yapımı vazolar, ateş çukurları, mumlar ve heykelsi objeler" fetchPriority="high" />
         <div className="lv-st-in"><div className="eyebrow">LA VIONNE / MARKA HİKÂYEMİZ</div><h1 id="lv-story-title">Sanatla <i>yaşamak.</i></h1>{st.heroLead ? <p>{st.heroLead}</p> : null}</div>
       </section>
-      {s1 ? <Split s={s1} img={img(0)} alt="LA VIONNE atölyesinden" eyebrow={`01 / ${st.eyebrows[0] ?? ""}`} title={titleOf(s1, 0)} /> : null}
+      {s1 ? <Split s={s1} img={img(0)} alt="LA VIONNE atölyesinde el yapımı mum dökümü" eyebrow={`01 / ${st.eyebrows[0] ?? ""}`} title={titleOf(s1, 0)} /> : null}
       {st.values.length ? (
         <section className="lv-st-values" aria-label="Değerlerimiz">
           {st.values.map((v, i) => <div key={i}><svg viewBox="0 0 40 40" aria-hidden="true">{ICONS[v.icon] ?? ICONS.yildiz}</svg><h3>{v.title}</h3><p>{v.text}</p></div>)}

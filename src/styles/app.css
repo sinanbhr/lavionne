@@ -584,3 +584,7 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-st-hero.lv-st-fit h1{font-size:clamp(40px,6vw,96px)}
 .lv-st-hero.lv-st-fit p{font-size:clamp(15px,1.6vw,22px)}
 .lv-st-hero.lv-st-fit::after{background:radial-gradient(120% 95% at 0% 0%,#1d1f1acc 0%,#1d1f1a77 38%,#1d1f1a00 62%)}}
+
+/* Hikâyemiz atölye fotoğrafı: dikey, kırpılmadan */
+.lv-st-ph.lv-st-ph-atolye{aspect-ratio:1086/1448;min-height:0;border-radius:16px}
+.lv-st-ph.lv-st-ph-atolye img{height:100%}
