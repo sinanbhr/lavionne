@@ -20,6 +20,9 @@ export default async function CheckoutPage() {
   ]);
   let providerMode = "mock";
   try { providerMode = (await activeProvider()).mode(); } catch { providerMode = "unavailable"; }
+  if (providerMode === "unavailable" && cart.items.length) return (
+    <div className="wrap lv-page"><h1>Ödeme</h1><p className="demoNote">Online ödeme çok kısa süre içinde açılacak. Sepetiniz kaydedildi; birazdan tekrar deneyebilirsiniz.</p><Link className="btn" href="/sepetim">Sepete dön ↗</Link></div>
+  );
   if (!cart.items.length) return (
     <div className="wrap lv-page"><h1>Ödeme</h1><p>Sepetiniz boş.</p><Link className="btn" href="/urunler">Koleksiyonu keşfet ↗</Link></div>
   );

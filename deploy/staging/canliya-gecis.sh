@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # LA VIONNE: staging kurulumunu CANLIYA çevirir (aynı veritabanı; ürünler, ayarlar, panel bilgileri korunur).
 # Yalnızca Sinan'ın onayıyla çalıştırılır.  Kullanım: sudo bash /opt/lavionne/kod/deploy/staging/canliya-gecis.sh
+# PayTR mağaza onayı henüz gelmediyse: ... canliya-gecis.sh --paytr-onay-bekliyor  (site açılır, ödeme sayfası onay gelene kadar kapalı kalır)
 # Geri almak için: sudo bash /opt/lavionne/kod/deploy/staging/geri-al.sh
 set -euo pipefail
 ROOT=/opt/lavionne; ENV=$ROOT/.env.staging; YEDEK=$ROOT/yedek; TS=$(date +%Y%m%d-%H%M%S)
@@ -9,7 +10,8 @@ COMPOSE="docker compose -f $ROOT/kod/deploy/staging/docker-compose.yml"
 mkdir -p "$YEDEK"; chmod 700 "$YEDEK"
 
 echo "== 1/7 Hazırlık kontrolü"
-if ! docker exec lavionne-web npx tsx scripts/canli-kontrol.ts; then
+BEKLE=0; if [ "${1:-}" = "--paytr-onay-bekliyor" ]; then BEKLE=1; fi
+if ! docker exec -e PAYTR_ONAY_BEKLENIYOR=$BEKLE lavionne-web npx tsx scripts/canli-kontrol.ts; then
   echo "Kontrol geçmedi. Eksikleri panelden tamamlayıp tekrar çalıştırın."; exit 1; fi
 echo
 read -rp "Canlıya geçmek için büyük harflerle CANLI yazın: " OK
@@ -72,4 +74,5 @@ chmod 644 /etc/cron.d/lavionne-yedek
 echo
 echo "CANLI: https://lavionne.com"
 echo "PayTR paneli → Ayarlar → Bildirim URL: https://lavionne.com/api/payments/paytr/webhook"
+if [ "$BEKLE" = 1 ]; then echo "ÖNEMLİ: Ödeme sayfası kapalı. PayTR onay e-postası gelince panelde Entegrasyon bilgileri → PayTR → Mod: Canlı yapın."; fi
 echo "Geri almak için: sudo bash $ROOT/kod/deploy/staging/geri-al.sh"

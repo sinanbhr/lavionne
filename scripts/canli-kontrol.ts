@@ -22,7 +22,10 @@ async function main() {
   const provider = payment.provider ?? "paytr";
   const rows: Row[] = [
     { critical: true, ok: provider === "paytr" && !!cfg("PAYTR_MERCHANT_ID") && !!cfg("PAYTR_MERCHANT_KEY") && !!cfg("PAYTR_MERCHANT_SALT"), text: "PayTR mağaza bilgileri girilmiş" },
-    { critical: true, ok: cfg("PAYTR_TEST_MODE") === "0", text: "PayTR modu: Canlı (Entegrasyon bilgileri → PayTR → Mod)" },
+    // PAYTR_ONAY_BEKLENIYOR=1: PayTR mağaza onayı beklenirken site yayına alınabilir; ödeme sayfası "kısa süre içinde açılacak" der, sipariş/tahsilat olmaz
+    process.env.PAYTR_ONAY_BEKLENIYOR === "1" && cfg("PAYTR_TEST_MODE") !== "0"
+      ? { critical: false, ok: false, text: "PayTR onayı bekleniyor: ödeme sayfası kapalı. Onay e-postası gelince Entegrasyon bilgileri → PayTR → Mod: Canlı yapın" }
+      : { critical: true, ok: cfg("PAYTR_TEST_MODE") === "0", text: "PayTR modu: Canlı (Entegrasyon bilgileri → PayTR → Mod)" },
     { critical: true, ok: published > 0, text: `Yayında gerçek ürün var (${published})` },
     { critical: true, ok: !!company.legalName && !!company.address && !!company.taxNo, text: "Şirket bilgileri: unvan, adres, vergi no (Yetkiler ve ayarlar)" },
     { critical: true, ok: demo === 0, text: "Demo ürün yok" },
