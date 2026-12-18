@@ -121,8 +121,15 @@ export default async function Products({ searchParams }: { searchParams: SP }) {
             <button className="mini" form="toplu-urun" name="op" value="archive">Arşivle</button>
             <select name="categoryId" form="toplu-urun" aria-label="Atanacak kategori" defaultValue=""><option value="">Kategori seç…</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
             <button className="mini" form="toplu-urun" name="op" value="category">Kategoriye taşı</button>
+            {tab.key === "arsiv" ? (
+              <span className="lv-bulk-del">
+                <label className="small"><input type="checkbox" name="silOnay" form="toplu-urun" /> Kalıcı silmeyi onaylıyorum</label>
+                <button className="mini" form="toplu-urun" name="op" value="delete">Kalıcı sil</button>
+              </span>
+            ) : null}
           </div>
         ) : null}
+        {tab.key === "arsiv" && list.length ? <p className="small muted">Kalıcı sil yalnızca arşivdeki ve hiç siparişte geçmemiş ürünleri siler; görselleri, varyantları ve stok hareketleri de silinir, geri alınamaz. Siparişte geçen ürünler kayıtlar için arşivde kalır.</p> : null}
         <Pager base="/admin/urunler" page={page} pages={Math.ceil(total / PER)} params={{ sekme: tab.key, q: sp.q, kategori: sp.kategori, sirala: sp.sirala }} />
         <p className="small muted">Satılabilir = stok − ödeme bekleyen siparişlerin rezervasyonu. Marj, KDV hariç satış fiyatı ile maliyet arasındaki farktır (* çok varyantlı üründe ilk varyant). Hızlı stok alanına +10 (giriş) veya −2 (çıkış) yazın; her değişiklik stok hareketlerine kaydedilir.</p>
       </Panel>

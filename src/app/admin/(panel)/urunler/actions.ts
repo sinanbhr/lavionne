@@ -137,6 +137,7 @@ export const bulkProducts = adminAction("catalog", async (fd, { staff }) => {
   const ids = [...new Set(fd.getAll("ids").map(String))].slice(0, 200);
   const op = str(fd, "op");
   if (!ids.length) throw new UserError("Ürün seçin");
+  if (op === "delete") return deleteArchived(ids, fd.get("silOnay") === "on", staff.id);
   const products = await db.product.findMany({ where: { id: { in: ids } }, include: { images: { take: 1 }, variants: { where: { active: true }, take: 1 } } });
   let done = 0; const skipped: string[] = [];
   for (const p of products) {
@@ -226,3 +227,22 @@ export const duplicateProduct = adminAction("catalog", async (fd, { staff }) => 
   await audit({ staffId: staff.id, action: "product.duplicate", entity: "Product", entityId: p.id, after: { from: src.id } });
   return { message: "Ürün kopyalandı (taslak, stok 0). Adı, URL'yi ve SKU'ları kontrol edin.", to: `/admin/urunler/${p.id}` };
 });
+
+/** Arşivdeki, hiç siparişte geçmemiş ürünleri kalıcı siler (varyant, görsel, stok hareketi cascade). */
+async function deleteArchived(ids: string[], confirmed: boolean, staffId: string) {
+  if (!confirmed) throw new UserError("Kalıcı silmek için \"Kalıcı silmeyi onaylıyorum\" kutusunu işaretleyin");
+  const products = await db.product.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, slug: true, archivedAt: true, status: true } });
+  const ordered = new Set((await db.orderItem.findMany({ where: { productId: { in: ids } }, select: { productId: true }, distinct: ["productId"] })).map((o) => o.productId));
+  const deleted: string[] = []; const notArchived: string[] = []; const hasOrders: string[] = [];
+  for (const p of products) {
+    if (!p.archivedAt && p.status !== "ARCHIVED") { notArchived.push(p.name); continue; }
+    if (ordered.has(p.id)) { hasOrders.push(p.name); continue; }
+    await db.product.delete({ where: { id: p.id } });
+    deleted.push(p.name);
+  }
+  await audit({ staffId, action: "product.delete", entity: "Product", after: { deleted, notArchived, hasOrders } });
+  const parts = [`${deleted.length} ürün kalıcı olarak silindi`];
+  if (hasOrders.length) parts.push(`siparişte geçtiği için silinmeyen: ${hasOrders.slice(0, 5).join(", ")}`);
+  if (notArchived.length) parts.push(`arşivde olmadığı için silinmeyen: ${notArchived.slice(0, 5).join(", ")}`);
+  return parts.join(" · ");
+}
