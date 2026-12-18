@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LA VIONNE özel gün temaları</title>
+<meta name="claude:search" content="LA VIONNE mağazası için hareketli özel gün tema örnekleri: Yılbaşı (kar yağışı, çam girlandı, yılbaşı topları), Sevgililer Günü (uçuşan kalpler) ve Anneler Günü (düşen çiçek yaprakları). Ana sayfa üzerinde canlı animasyonla masaüstü ve mobil görünüm karşılaştırılır, yoğunluk ve animasyon ayarlanabilir.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f2eb,#1c1d1a);--ink:light-dark(#22221f,#eeebe4);--mut:light-dark(#6f6b63,#b5b0a5);--line:light-dark(#e3dfd7,#3a3a35);--card:light-dark(#fff,#262722)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:#262822;color:#eeebe4;padding:34px 0 26px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.03em}
+header p{max-width:70ch;margin:0;color:#d8d3c7}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.bar button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffffff40;background:transparent;color:#eeebe4;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bar button[aria-pressed=true]{background:#f5f2eb;color:#22221f;border-color:#f5f2eb}
+.bar button:focus-visible{outline:2px solid #d6c2a1;outline-offset:2px}
+.bar i{width:12px;height:12px;border-radius:50%}
+.sep{width:1px;height:28px;background:#ffffff30;margin:0 6px}
+main{padding:24px 0 60px}
+.info{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-bottom:20px}
+.info h2{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}.info ul{margin:6px 0 0;padding-left:18px}.info li{margin:3px 0}
+.frame{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#f5f2eb;margin:0 auto}
+.frame img{display:block;width:100%;height:auto}
+.frame svg,.frame canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.frame.mob{max-width:390px}
+.cap{font-size:13px;color:var(--mut);margin:8px 2px 22px}
+.sw{transform-box:fill-box;transform-origin:50% 0;animation:sw 4.5s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.tw{animation:tw 2.2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.still .sw,.still .tw{animation:none}
+@media (prefers-reduced-motion:reduce){.sw,.tw{animation:none}}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.plan h2{grid-column:1/-1;margin:0;font-size:26px}
+.plan div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.plan h3{margin:0 0 4px;font-size:16px}.plan p{margin:0;color:var(--mut);font-size:15px}
+.ask{margin-top:22px;background:#262822;color:#eeebe4;border-radius:14px;padding:20px}
+.ask h2{margin:0 0 6px;font-size:21px}.ask ol{margin:0;padding-left:20px}
+@media(max-width:860px){.info,.plan{grid-template-columns:minmax(0,1fr)}.sep{display:none}}
+</style></head><body>
+<header><div class="w">
+<h1>Özel gün temaları</h1>
+<p>Bu sefer temalar hareketli: Yılbaşında kar yağıyor, menünün altında çam girlandı ve yılbaşı topları sallanıyor. Sevgililer Günü'nde kalpler yükseliyor, Anneler Günü'nde çiçek yaprakları düşüyor. Logo, slogan ve sayfa düzeni değişmiyor.</p>
+<div class="bar" id="themes"></div>
+<div class="bar"><span id="devs"></span><span class="sep"></span><span id="dens"></span><span class="sep"></span><button id="anim" aria-pressed="true">Animasyon açık</button></div>
+</div></header>
+<main class="w">
+<div class="info"><div><h2 id="tn"></h2><ul id="tl"></ul></div><p class="cap" style="margin:0">Arka plan staging'den alınmış gerçek ana sayfa görüntüsü. Süslemeler ve animasyonlar canlı çalışıyor, sitede de aynı şekilde görünecek. Hareket azaltma ayarı açık olan ziyaretçilere süsler sabit gösterilir.</p></div>
+<div class="frame" id="f1"><img id="i1" alt=""><svg id="s1"></svg><canvas id="c1"></canvas></div>
+<p class="cap" id="cap1"></p>
+<div class="frame" id="f2"><img id="i2" alt=""><canvas id="c2"></canvas></div>
+<p class="cap">Öne çıkan ürünler · tema rozeti</p>
+<section class="plan"><h2>Panelde nasıl yönetilecek</h2>
+<div><h3>Tek tıkla aç/kapa</h3><p>Deneyim → Temalar ekranında her temanın anahtarı olur. Aynı anda tek tema açık kalır.</p></div>
+<div><h3>Tarihle otomatik</h3><p>Başlangıç ve bitiş tarihi girersen tema kendiliğinden açılıp kapanır.</p></div>
+<div><h3>Süs ve yoğunluk</h3><p>Kar/kalp/yaprak yağışı, girland ve asılı süsler ayrı ayrı açılıp kapanır. Yoğunluk Sade, Normal veya Bol seçilir.</p></div>
+<div><h3>Metinler</h3><p>Duyuru bandı, açılış etiketi ve ürün rozeti panelden yazılır.</p></div>
+<div><h3>Önizleme</h3><p>Yayına almadan önce siteyi yalnızca sen temalı görürsün.</p></div>
+<div><h3>Hız</h3><p>Süsler çizim (SVG) ve hafif bir animasyonla yapılır; görsel dosyası yüklenmez, sayfa yavaşlamaz. Sekme arkadayken animasyon durur.</p></div>
+</section>
+<div class="ask"><h2>Onayın için</h2><ol><li>Bu hareketli hâli istediğin gibi mi?</li><li>Hangi yoğunluk olsun: Sade, Normal, Bol?</li><li>Başka hangi günler için tema hazırlayayım?</li></ol></div>
+</main>
+<script>{
+const NS='http://www.w3.org/2000/svg';
+const DEV={masaustu:{W:1440,H:900,nav:107,hero:130,hang:[[700,90],[760,140],[830,70],[1250,120],[1320,80]],cap:'Masaüstü · ana sayfa açılışı'},
+ mobil:{W:780,H:1500,nav:212,hero:238,hang:[[90,110],[170,170],[250,90],[600,130],[680,90]],cap:'Mobil · ana sayfa açılışı'}};
+const T=[
+{k:'normal',n:'Normal (tema kapalı)',c:'#8a624c',l:['Bugünkü onaylı görünüm, karşılaştırma için.']},
+{k:'yilbasi',n:'Yılbaşı',c:'#a8834a',l:['Sayfa boyunca yavaşça kar yağar','Menünün altında ışıklı çam girlandı ve yılbaşı topları','Açılış görselinin üstünde sallanan altın, bordo ve fildişi toplar','Bant: Yeni yıl seçkisi · Ücretsiz yılbaşı hediye paketi']},
+{k:'sevgililer',n:'Sevgililer Günü',c:'#9b3d4a',l:['Aşağıdan yukarı süzülen kalpler','Menünün altında altın ip üzerinde küçük kalp girlandı','Açılış görselinde kurdeleye asılı kalpler','Bant: Sevgililer Günü · El yazısı not kartı']},
+{k:'anneler',n:'Anneler Günü',c:'#9a7b5c',l:['Yavaşça düşen pembe ve şeftali çiçek yaprakları','Menünün altında yapraklı ve çiçekli sarmaşık girlandı','Açılış görselinde asılı çiçek demetleri','Bant: Anneler Günü · Çiçekli özel paketleme']}];
+const DENS={sade:.45,normal:1,bol:1.8};
+let S={t:'yilbasi',d:'masaustu',dn:'normal',a:true};
+const rm=matchMedia('(prefers-reduced-motion: reduce)');
+const $=id=>document.getElementById(id);
+const btn=(g,v,txt,dot)=>`<button data-g="${g}" data-v="${v}" aria-pressed="false">${dot?`<i style="background:${dot}"></i>`:''}${txt}</button>`;
+$('themes').innerHTML=T.map(t=>btn('t',t.k,t.n,t.c)).join('');
+$('devs').innerHTML=btn('d','masaustu','Masaüstü')+' '+btn('d','mobil','Mobil');
+$('dens').innerHTML=btn('dn','sade','Sade')+' '+btn('dn','normal','Normal')+' '+btn('dn','bol','Bol');
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b){S[b.dataset.g]=b.dataset.v;render()}});
+$('anim').onclick=()=>{S.a=!S.a;render()};
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+const PAL={yilbasi:{line:'#1f3b2d',line2:'#2f5a43',balls:['#8e1f2a','#c9a24a','#efe6d2','#1f3b2d'],light:'#ffd98a'},
+ sevgililer:{line:'#c9a24a',balls:['#9b3d4a','#c46a77','#e3a4ac'],light:'#f3c9cf'},
+ anneler:{line:'#7d8a6a',balls:['#e7b7a8','#f2d5c4','#d68f8a','#fff3e6'],light:'#c9a24a'}};
+function defs(svg){const d=el('defs',{},svg);
+ [['8e1f2a','#c24452'],['c9a24a','#f2dc95'],['efe6d2','#ffffff'],['1f3b2d','#3f7a5c'],['9b3d4a','#d0717e'],['c46a77','#eba3ad'],['e3a4ac','#f8d6da'],['e7b7a8','#f8ddd2'],['f2d5c4','#fff0e6'],['d68f8a','#f0bfb9'],['fff3e6','#ffffff']].forEach(([c,h])=>{const g=el('radialGradient',{id:'g'+c,cx:'35%',cy:'30%',r:'75%'},d);el('stop',{offset:'0','stop-color':h},g);el('stop',{offset:'1','stop-color':'#'+c},g)})}
+const heart=(x,y,s)=>`M${x} ${y+s*.3}C${x-s*.1} ${y-s*.15} ${x-s*.55} ${y-s*.1} ${x-s*.5} ${y+s*.25}C${x-s*.45} ${y+s*.55} ${x} ${y+s*.75} ${x} ${y+s*.85}C${x} ${y+s*.75} ${x+s*.45} ${y+s*.55} ${x+s*.5} ${y+s*.25}C${x+s*.55} ${y-s*.1} ${x+s*.1} ${y-s*.15} ${x} ${y+s*.3}Z`;
+function flower(g,x,y,r,col){for(let i=0;i<5;i++){const a=i*72*Math.PI/180;el('ellipse',{cx:x+Math.cos(a)*r*.6,cy:y+Math.sin(a)*r*.6,rx:r*.55,ry:r*.38,transform:`rotate(${i*72} ${x+Math.cos(a)*r*.6} ${y+Math.sin(a)*r*.6})`,fill:col,opacity:.95},g)}el('circle',{cx:x,cy:y,r:r*.28,fill:'#c9a24a'},g)}
+function ornament(g,t,x,y,r,col){
+ if(t==='yilbasi'){el('rect',{x:x-r*.3,y:y-r-4,width:r*.6,height:6,rx:1.5,fill:'#c9a24a'},g);el('circle',{cx:x,cy:y,r,fill:`url(#g${col.slice(1)})`},g);el('path',{d:`M${x-r*.8} ${y} Q${x} ${y+r*.35} ${x+r*.8} ${y}`,stroke:'#ffffff55',fill:'none','stroke-width':1.2},g)}
+ else if(t==='sevgililer'){el('path',{d:heart(x,y-r*.7,r*2.1),fill:`url(#g${col.slice(1)})`},g)}
+ else{flower(g,x,y,r*.9,col);flower(g,x-r*.9,y+r*.6,r*.6,'#f2d5c4');el('path',{d:`M${x+r*.6} ${y+r*.2} q${r} ${r*.2} ${r*1.3} ${r*1.2}`,stroke:'#7d8a6a','stroke-width':3,fill:'none'},g)}}
+function drawSVG(){const svg=$('s1');svg.innerHTML='';const D=DEV[S.d],t=S.t;svg.setAttribute('viewBox',`0 0 ${D.W} ${D.H}`);if(t==='normal')return;
+ defs(svg);const P=PAL[t];const span=S.d==='mobil'?195:240,sag=S.d==='mobil'?26:34,y0=D.nav+2;
+ let d=`M0 ${y0}`;const pts=[];for(let x=0;x<D.W;x+=span){d+=` Q${x+span/2} ${y0+sag*2} ${x+span} ${y0}`;pts.push([x+span/2,y0+sag])}
+ const g=el('g',{},svg);
+ if(t==='yilbasi'){el('path',{d,stroke:P.line,'stroke-width':16,fill:'none','stroke-linecap':'round'},g);el('path',{d,stroke:P.line2,'stroke-width':12,fill:'none','stroke-dasharray':'2 5'},g);el('path',{d,stroke:'#4f7d5f','stroke-width':6,fill:'none','stroke-dasharray':'1 7','stroke-dashoffset':3},g)}
+ else if(t==='sevgililer')el('path',{d,stroke:P.line,'stroke-width':1.6,fill:'none'},g);
+ else{el('path',{d,stroke:P.line,'stroke-width':3,fill:'none'},g)}
+ const path=el('path',{d,fill:'none',stroke:'none'},g),L=path.getTotalLength(),n=Math.round(D.W/(t==='yilbasi'?28:36));
+ for(let i=1;i<n;i++){const p=path.getPointAtLength(L*i/n);
+  if(t==='yilbasi'){const c=el('circle',{cx:p.x,cy:p.y+(i%2?5:-4),r:3.2,fill:P.light,class:'tw'},g);c.style.animationDelay=(i*.37%2.2)+'s'}
+  else if(t==='sevgililer'){el('path',{d:heart(p.x,p.y-2,15),fill:P.balls[i%3]},g)}
+  else{const lf=el('ellipse',{cx:p.x,cy:p.y+(i%2?6:-6),rx:9,ry:4,fill:i%3?'#8f9c7a':'#6f7d5d',transform:`rotate(${i%2?30:-30} ${p.x} ${p.y})`},g);if(i%3===0)flower(g,p.x,p.y,8,P.balls[i%4])}}
+ pts.forEach((p,i)=>{const gg=el('g',{class:'sw'},g);gg.style.animationDelay=(-i*.9)+'s';el('line',{x1:p[0],y1:p[1],x2:p[0],y2:p[1]+22,stroke:'#c9a24a','stroke-width':1},gg);ornament(gg,t,p[0],p[1]+34,t==='yilbasi'?12:9,P.balls[i%P.balls.length])});
+ D.hang.forEach(([x,len],i)=>{const gg=el('g',{class:'sw'},svg);gg.style.animationDelay=(-i*1.3)+'s';const y=D.hero;el('line',{x1:x,y1:y,x2:x,y2:y+len,stroke:t==='sevgililer'?'#9b3d4a':'#c9a24a','stroke-width':t==='sevgililer'?2:1.2},gg);if(t==='sevgililer')el('path',{d:`M${x} ${y+6} l-12 -6 l0 12z M${x} ${y+6} l12 -6 l0 12z`,fill:'#9b3d4a'},gg);ornament(gg,t,x,y+len+(t==='yilbasi'?24:20),t==='yilbasi'?(i%2?20:26):(i%2?14:18),P.balls[(i+1)%P.balls.length])});
+ svg.classList.toggle('still',!S.a)}
+/* parçacıklar */
+const C=[{c:$('c1'),f:$('f1')},{c:$('c2'),f:$('f2')}];let parts=[],raf=0,last=0;
+function mk(t,w,h,init){const s=Math.min(w,1440)/1440*(S.d==='mobil'&&w<500?1.6:1);
+ if(t==='yilbasi')return{x:Math.random()*w,y:init?Math.random()*h:-10,r:(1.2+Math.random()*2.8)*Math.max(s,.7),vy:18+Math.random()*30,ph:Math.random()*6,amp:8+Math.random()*16};
+ if(t==='sevgililer')return{x:Math.random()*w,y:init?Math.random()*h:h+20,r:(6+Math.random()*9)*Math.max(s,.75),vy:-(14+Math.random()*20),ph:Math.random()*6,amp:12+Math.random()*16,col:['#9b3d4a','#c46a77','#e3a4ac'][Math.random()*3|0],a:.35+Math.random()*.4};
+ return{x:Math.random()*w,y:init?Math.random()*h:-12,r:(5+Math.random()*6)*Math.max(s,.75),vy:16+Math.random()*22,ph:Math.random()*6,amp:18+Math.random()*24,rot:Math.random()*6,vr:(Math.random()-.5)*2,col:['#e7b7a8','#f2d5c4','#d68f8a','#fff3e6'][Math.random()*4|0]}}
+function hp(x,y,s,ctx){ctx.beginPath();ctx.moveTo(x,y+s*.3);ctx.bezierCurveTo(x-s*.1,y-s*.15,x-s*.55,y-s*.1,x-s*.5,y+s*.25);ctx.bezierCurveTo(x-s*.45,y+s*.55,x,y+s*.75,x,y+s*.85);ctx.bezierCurveTo(x,y+s*.75,x+s*.45,y+s*.55,x+s*.5,y+s*.25);ctx.bezierCurveTo(x+s*.55,y-s*.1,x+s*.1,y-s*.15,x,y+s*.3);ctx.fill()}
+function setup(){parts=C.map(({c,f})=>{const r=f.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ const base=S.t==='yilbasi'?150:S.t==='sevgililer'?34:46;const n=S.t==='normal'?0:Math.round(base*DENS[S.dn]*Math.max(.35,r.width*r.height/(1200*750)));
+ return{ctx,w:r.width,h:r.height,p:Array.from({length:n},()=>mk(S.t,r.width,r.height,true))}})}
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=S.t,move=S.a&&!rm.matches;
+ for(const L of parts){const{ctx,w,h}=L;ctx.clearRect(0,0,w,h);
+  for(const p of L.p){if(move){p.y+=p.vy*dt;p.ph+=dt*.8;if(p.rot!==undefined)p.rot+=p.vr*dt;if(p.y>h+20||p.y<-30)Object.assign(p,mk(t,w,h,false))}
+   const x=p.x+Math.sin(p.ph)*p.amp;
+   if(t==='yilbasi'){ctx.fillStyle='rgba(255,255,255,.95)';ctx.shadowColor='rgba(60,60,60,.35)';ctx.shadowBlur=3;ctx.beginPath();ctx.arc(x,p.y,p.r,0,7);ctx.fill();ctx.shadowBlur=0}
+   else if(t==='sevgililer'){ctx.globalAlpha=p.a*Math.min(1,(h-Math.abs(p.y-h/2)*1.2)/h*2);ctx.fillStyle=p.col;hp(x,p.y,p.r*2,ctx);ctx.globalAlpha=1}
+   else{ctx.save();ctx.translate(x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.shadowColor='rgba(120,80,60,.25)';ctx.shadowBlur=2;ctx.beginPath();ctx.ellipse(0,0,p.r,p.r*.55,0,0,7);ctx.fill();ctx.restore()}}}
+ if(move&&!document.hidden)raf=requestAnimationFrame(frame);else raf=0}
+function start(){cancelAnimationFrame(raf);raf=0;setup();last=performance.now();frame(last)}
+function render(){const t=T.find(x=>x.k===S.t)||T[1];S.t=t.k;
+ document.querySelectorAll('button[data-g]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.g]===b.dataset.v));
+ $('anim').setAttribute('aria-pressed',S.a);$('anim').textContent=S.a?'Animasyon açık':'Animasyon kapalı';
+ $('tn').textContent=t.n;$('tl').innerHTML=t.l.map(x=>`<li>${x}</li>`).join('');
+ $('f1').classList.toggle('mob',S.d==='mobil');
+ const i1=$('i1');i1.alt=t.n+' ana sayfa';i1.onload=()=>{drawSVG();start()};i1.src=`img/${t.k}-${S.d}.webp`;
+ $('i2').alt=t.n+' ürünler';$('i2').onload=start;$('i2').src=`img/${t.k}-urunler.webp`;
+ $('cap1').textContent=DEV[S.d].cap;
+ if(location.hash.slice(1)!==t.k)history.replaceState(null,'','#'+t.k);
+ if(i1.complete){drawSVG();start()}}
+addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(start,150)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf)start()});
+rm.addEventListener?.('change',start);
+addEventListener('hashchange',()=>{S.t=location.hash.slice(1);render()});
+S.t=location.hash.slice(1)||'yilbasi';render();
+}</script></body></html>
