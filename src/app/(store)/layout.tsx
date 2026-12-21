@@ -9,6 +9,7 @@ import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/store/JsonLd";
 import { currentTheme, themeCss } from "@/lib/themes";
 import { Particles } from "@/components/store/SeasonalDecor";
+import { ImageGuard } from "@/components/store/ImageGuard";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [brand, welcome, cookie, seo, company] = await Promise.all([getSetting("brand"), getSetting("welcome"), getSetting("cookie"), getSetting("seo"), getSetting("company")]);
@@ -34,6 +35,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Drawer />
       <ConsentAndWelcome version={cookie.version} reconsentDays={cookie.reconsentDays} welcome={welcome} ga4Id={seo.ga4Id} gtmId={seo.gtmId} adsId={seo.adsId} />
       <AttributionCapture />
+      <ImageGuard />
     </StoreProvider>
   );
 }

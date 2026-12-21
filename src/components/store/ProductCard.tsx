@@ -20,7 +20,7 @@ export function ProductCard({ p, priority = false }: { p: CardProduct; priority?
   const href = `/urun/${p.slug}`;
   return (
     <article className="product">
-      <div className="product-photo">
+      <div className="product-photo lv-wm">
         <Link href={href}>{p.image ? <img src={p.image} alt={p.imageAlt} loading={priority ? "eager" : "lazy"} width={1024} height={1024} /> : null}</Link>
         <button aria-label={saved ? "Favorilerden çıkar" : "Favorilere ekle"} aria-pressed={saved} className={saved ? "saved" : ""} onClick={() => toggleFavorite(p.id)}>{saved ? "♥" : "♡"}</button>
       </div>

@@ -36,7 +36,7 @@ export function ProductGallery({ images, name }: { images: Img[]; name: string }
 
   return (
     <div className="lv-pdp-gallery">
-      <button type="button" className="lv-gal-main" onClick={() => setOpen(true)} aria-label={`${name} görselini büyüt`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <button type="button" className="lv-gal-main lv-wm" onClick={() => setOpen(true)} aria-label={`${name} görselini büyüt`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <img src={main.url} alt={main.alt} width={1024} height={1024} fetchPriority={cur === 0 ? "high" : undefined} />
         <span className="lv-gal-zoom" aria-hidden="true">⤢</span>
         {n > 1 ? <span className="lv-gal-count" aria-hidden="true">{cur + 1} / {n}</span> : null}
@@ -52,7 +52,7 @@ export function ProductGallery({ images, name }: { images: Img[]; name: string }
       ) : null}
       {open ? (
         <div className="lv-lightbox" role="dialog" aria-modal="true" aria-label={`${name} görselleri`} onClick={() => setOpen(false)} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-          <img src={main.url} alt={main.alt} onClick={(e) => e.stopPropagation()} />
+          <span className="lv-wm lv-lb-img" onClick={(e) => e.stopPropagation()}><img src={main.url} alt={main.alt} /></span>
           <button type="button" className="lv-lb-close" onClick={() => setOpen(false)} aria-label="Kapat">×</button>
           {n > 1 ? (
             <>

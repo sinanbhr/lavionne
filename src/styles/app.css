@@ -609,6 +609,7 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-pdp-thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:740px){.lv-pdp-thumbs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:22%;overflow-x:auto;scrollbar-width:none}.lv-pdp-thumbs::-webkit-scrollbar{display:none}}
 .lv-lightbox{position:fixed;inset:0;z-index:1000;background:#141512f2;display:grid;place-items:center;padding:clamp(12px,4vw,56px);cursor:zoom-out}
+.lv-lightbox .lv-lb-img{position:relative;display:block;line-height:0;border-radius:10px;overflow:hidden}
 .lv-lightbox img{max-width:calc(100vw - 2 * clamp(12px,4vw,56px));max-height:calc(100dvh - 2 * clamp(12px,4vw,56px));width:auto;height:auto;object-fit:contain;border-radius:10px;cursor:default}
 .lv-lb-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;background:#faf9f6;color:#22221f;font-size:28px;line-height:1;border:0;cursor:pointer}
 .lv-lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:#faf9f6d9;color:#22221f;font-size:32px;line-height:1;border:0;cursor:pointer}
@@ -619,3 +620,10 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-tema-garland{transition:opacity .35s ease,transform .35s ease}
 .lv-tema-garland.away{opacity:0;transform:translateY(-14px)}
 @media(prefers-reduced-motion:reduce){.lv-tema-garland{transition:none}}
+
+/* Görsel koruma: silik logo filigranı (yalnızca sitede, dosyalar temiz) + sürükleme/uzun basma kapalı */
+#store img,.lv-lightbox img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lv-wm{position:relative}
+.lv-wm::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:url(/media/brand/logo.png) center/42% auto no-repeat;opacity:.16}
+.lv-lb-img.lv-wm::after{background-size:30% auto;opacity:.18}
+.product-photo.lv-wm button,.lv-gal-zoom,.lv-gal-count{z-index:2}
