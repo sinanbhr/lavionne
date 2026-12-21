@@ -89,7 +89,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         <p className="small">{addr.fullName} · {addr.phone}<br />{addr.line}, {addr.district}/{addr.city}</p>
         {o.shipments.length ? o.shipments.map((s) => (
           <div key={s.id} style={{ marginTop: 12 }}>
-            <p><strong>{carrierName(s.carrier)}</strong> {s.trackingNo ? `· ${s.trackingNo}` : ""} · {SHIPMENT_LABELS[s.status]} {s.trackingUrl ? <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗</a> : null}</p>
+            <p><strong>{carrierName(s.carrier)}</strong> {s.trackingNo ? `· ${s.trackingNo}` : ""} · {SHIPMENT_LABELS[s.status]} {s.trackingUrl ? <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗︎</a> : null}</p>
             {s.mode === "manual" ? <p className="small muted">Kargo durumu ekibimiz tarafından manuel güncellenmektedir.</p> : null}
             <ul className="small">{s.events.map((e) => <li key={e.id}>{e.occurredAt.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })} — {SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] ?? e.message ?? e.status}{e.message && SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] && e.message !== "Kargoya verildi" && e.message !== SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] ? ` · ${e.message}` : ""}{e.location ? ` (${e.location})` : ""}</li>)}</ul>
           </div>
@@ -101,7 +101,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         {o.payments[0] ? <p className="small">Ödeme: {PAYMENT_LABELS[o.payments[0].status]} ({o.payments[0].mode === "live" ? o.payments[0].provider : `${o.payments[0].provider} / test`})</p> : null}
         {o.invoices.length ? (
           <ul className="small">{o.invoices.filter((i) => i.status !== "CANCELLED" && i.status !== "FAILED").map((i) => (
-            <li key={i.id}>{i.kind === "IADE" ? "İade belgesi" : i.kind === "E_FATURA" ? "e-Fatura" : "e-Arşiv fatura"} · {i.status === "ISSUED" ? i.number : "hazırlanıyor"}{i.status === "ISSUED" ? <> · {i.isLegal ? (i.pdfUrl ? <a href={i.pdfUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a> : "Düzenlendi") : <strong>TEST — yasal belge değildir</strong>}</> : null}</li>
+            <li key={i.id}>{i.kind === "IADE" ? "İade belgesi" : i.kind === "E_FATURA" ? "e-Fatura" : "e-Arşiv fatura"} · {i.status === "ISSUED" ? i.number : "hazırlanıyor"}{i.status === "ISSUED" ? <> · {i.isLegal ? (i.pdfUrl ? <a href={i.pdfUrl} target="_blank" rel="noopener noreferrer">PDF ↗︎</a> : "Düzenlendi") : <strong>TEST — yasal belge değildir</strong>}</> : null}</li>
           ))}</ul>
         ) : <p className="small muted">Faturanız ödeme onayından sonra düzenlenir.</p>}
         {o.refunds.length ? <p className="small">İadeler: {o.refunds.map((r) => `${formatTRY(r.amountKurus)} (${r.status === "COMPLETED" ? "tamamlandı" : r.status === "REJECTED" ? "reddedildi" : "işleniyor"})`).join(", ")}</p> : null}

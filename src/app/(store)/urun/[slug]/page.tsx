@@ -103,7 +103,7 @@ export default async function ProductPage({ params, searchParams }: { params: P;
           <div className="lv-details">
             {p.description ? <details open><summary>Ürün açıklaması</summary><div style={{ marginTop: 10 }}><RichText source={p.description} /></div></details> : null}
             {p.careInfo ? <details><summary>Kullanım ve bakım</summary><p style={{ marginTop: 10, whiteSpace: "pre-line" }}>{p.careInfo}</p></details> : null}
-            <details><summary>Teslimat ve iade</summary><p style={{ marginTop: 10, whiteSpace: "pre-line" }}>{p.deliveryInfo ?? shipping.estimate}. <Link href="/sayfa/teslimat-ve-iade">Teslimat ve iade koşulları ↗</Link></p></details>
+            <details><summary>Teslimat ve iade</summary><p style={{ marginTop: 10, whiteSpace: "pre-line" }}>{p.deliveryInfo ?? shipping.estimate}. <Link href="/sayfa/teslimat-ve-iade">Teslimat ve iade koşulları ↗︎</Link></p></details>
           </div>
         </div>
       </div>

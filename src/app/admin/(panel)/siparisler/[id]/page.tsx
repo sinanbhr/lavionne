@@ -59,7 +59,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       {inv ? (
         <p>Değerlendirme daveti ({inv.to}): <strong className={inv.status === "SENT" ? undefined : "lv-late"}>{INVITE_STATE[inv.status] ?? inv.status}</strong>{inv.sentAt ? ` · ${tr(inv.sentAt)}` : ` · ${tr(inv.createdAt)}`}{inv.status === "FAILED" && inv.error ? <><br /><span className="small muted">{inv.error}</span></> : null}</p>
       ) : <p>Bu sipariş için henüz değerlendirme daveti oluşturulmamış.</p>}
-      <form action={resendReviewInvite} className="btnrow"><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="mini">{inv ? "Daveti yeniden gönder" : "Değerlendirme daveti gönder"}</button><a className="mini" href={`/admin/iletisim-onizleme?anahtar=delivered`} target="_blank" rel="noopener">E-postayı önizle ↗</a></form>
+      <form action={resendReviewInvite} className="btnrow"><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="mini">{inv ? "Daveti yeniden gönder" : "Değerlendirme daveti gönder"}</button><a className="mini" href={`/admin/iletisim-onizleme?anahtar=delivered`} target="_blank" rel="noopener">E-postayı önizle ↗︎</a></form>
       <p className="hint">Davet, “Siparişiniz teslim edildi” e-postasıdır; içindeki “Deneyiminizi paylaşın” düğmesi müşteriyi değerlendirme formuna götürür.</p>
     </div>
   );
@@ -87,7 +87,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       );
       case "SHIPPED": return (
         <div className="btnrow">
-          {lastShip?.trackingUrl ? <a className="mini" href={lastShip.trackingUrl} target="_blank" rel="noopener noreferrer">Kargoyu takip et ↗</a> : null}
+          {lastShip?.trackingUrl ? <a className="mini" href={lastShip.trackingUrl} target="_blank" rel="noopener noreferrer">Kargoyu takip et ↗︎</a> : null}
           {deliveredOk ? <form action={addShipmentEvent}><input type="hidden" name="_back" value={back} /><input type="hidden" name="shipmentId" value={lastShip!.id} /><input type="hidden" name="status" value="DELIVERED" /><button className="btn">Teslim edildi olarak işaretle</button></form> : null}
         </div>
       );
@@ -147,7 +147,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             {o.shipments.length ? o.shipments.map((s) => (
               <div key={s.id} className="review">
                 <strong>{carrierName(s.carrier)}</strong> · {s.trackingNo} · <Pill>{SHIPMENT_LABELS[s.status]}</Pill> {s.isReturn ? <Pill>İade gönderisi</Pill> : null} {s.mode === "manual" ? <small className="muted">manuel takip</small> : null}
-                {s.trackingUrl ? <> · <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗</a></> : null}
+                {s.trackingUrl ? <> · <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer">Takip ↗︎</a></> : null}
                 <ul className="small">{s.events.map((e) => <li key={e.id}>{tr(e.occurredAt)} · {SHIPMENT_LABELS[e.status as keyof typeof SHIPMENT_LABELS] ?? e.status} {e.message ?? ""} {e.location ?? ""}</li>)}</ul>
                 {SHIPMENT_TRANSITIONS[s.status].length ? (
                   <form className="vform" action={addShipmentEvent}>
@@ -221,7 +221,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <p className="lv-copy">{billing.type === "CORPORATE" ? <>Kurumsal · {billing.companyName}<br />{billing.taxOffice} VD · VKN {billing.vkn}</> : <>Bireysel · {billing.fullName}{billing.tckn ? <><br />TCKN {billing.tckn.slice(0, 3)}*****{billing.tckn.slice(-3)}</> : null}</>}<br />{billing.address}<br />{billing.district} / {billing.city}</p>
             {o.invoices.length ? o.invoices.map((i) => (
               <div key={i.id} className="lv-inv-row">
-                <p className="small" style={{ margin: "6px 0" }}>{i.kind === "IADE" ? "İade faturası" : "Fatura"} {i.number ?? ""} · {INV_STATUS[i.status] ?? i.status} {i.status === "ISSUED" ? (i.isLegal ? <Pill tone="ok">Yasal</Pill> : <Pill>TEST — yasal değil</Pill>) : i.status === "PENDING_MANUAL" ? <Pill tone="bad">Yüklenmeli</Pill> : null}{i.kind === "IADE" ? ` · ${formatTRY(i.totalKurus)}` : ""}{i.pdfUrl ? <> · <a href={i.pdfUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a></> : null}{i.error ? <><br /><span className="lv-late">{i.error}</span></> : null}</p>
+                <p className="small" style={{ margin: "6px 0" }}>{i.kind === "IADE" ? "İade faturası" : "Fatura"} {i.number ?? ""} · {INV_STATUS[i.status] ?? i.status} {i.status === "ISSUED" ? (i.isLegal ? <Pill tone="ok">Yasal</Pill> : <Pill>TEST — yasal değil</Pill>) : i.status === "PENDING_MANUAL" ? <Pill tone="bad">Yüklenmeli</Pill> : null}{i.kind === "IADE" ? ` · ${formatTRY(i.totalKurus)}` : ""}{i.pdfUrl ? <> · <a href={i.pdfUrl} target="_blank" rel="noopener noreferrer">PDF ↗︎</a></> : null}{i.error ? <><br /><span className="lv-late">{i.error}</span></> : null}</p>
                 {i.provider === "manual" && can(ctx.staff.role, ctx.staff.permissions, "finance") && i.status !== "CANCELLED" ? (
                   <details className="lv-adv" open={i.status === "PENDING_MANUAL"}><summary>{i.status === "ISSUED" ? "Faturayı değiştir" : i.kind === "IADE" ? "İade faturasını yükle" : "Faturayı yükle"}</summary>
                     <form className="vform" action={uploadInvoice} encType="multipart/form-data">

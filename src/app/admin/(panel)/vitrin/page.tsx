@@ -76,7 +76,7 @@ export default async function Showcase({ searchParams }: { searchParams: SP }) {
                   <label className="check"><input type="checkbox" name="where" value="*" defaultChecked={p.where.includes("*")} /> Tüm kategori sayfaları</label>
                   {cats.map((c) => <label key={c.slug} className="check"><input type="checkbox" name="where" value={c.slug} defaultChecked={p.where.includes(c.slug)} /> Yalnızca kategori: {c.name}</label>)}
                 </fieldset>
-                <div className="btnrow"><button className="btn">Kaydet</button><a className="mini" href="/urunler" target="_blank" rel="noopener noreferrer">Mağazada gör ↗</a></div>
+                <div className="btnrow"><button className="btn">Kaydet</button><a className="mini" href="/urunler" target="_blank" rel="noopener noreferrer">Mağazada gör ↗︎</a></div>
               </form>
             </details>
           );

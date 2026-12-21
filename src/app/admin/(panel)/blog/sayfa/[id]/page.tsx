@@ -16,7 +16,7 @@ export default async function EditPage({ params, searchParams }: { params: Promi
   return (
     <>
       <AdminHeader title={p.title} sp={sp} />
-      <p className="small" style={{ marginTop: 8 }}><Link href="/admin/blog">← İçerik</Link> · <a href={url} target="_blank" rel="noreferrer">{url} ↗</a></p>
+      <p className="small" style={{ marginTop: 8 }}><Link href="/admin/blog">← İçerik</Link> · <a href={url} target="_blank" rel="noreferrer">{url} ↗︎</a></p>
       {p.legalDraft ? <div className="admin-flash err" role="note">Bu metin hukuk onayı bekleyen TASLAKTIR. Avukat/KVKK danışmanı onayından sonra “taslak” işaretini kaldırıp yeni sürüm adı verin.</div> : null}
       <Panel title="Sayfa">
         <form className="vform" action={savePage}>

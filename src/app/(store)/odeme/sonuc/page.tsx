@@ -14,7 +14,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   const { siparis } = await searchParams;
   const c = await getCustomer();
   const o = siparis && c ? await db.order.findFirst({ where: { number: siparis, customerId: c.id }, include: { items: true } }) : null;
-  if (!o) return <div className="wrap lv-page"><h1>Sipariş bulunamadı.</h1><Link href="/hesabim/siparisler">Siparişlerim ↗</Link></div>;
+  if (!o) return <div className="wrap lv-page"><h1>Sipariş bulunamadı.</h1><Link href="/hesabim/siparisler">Siparişlerim ↗︎</Link></div>;
   const paid = ["PAID", "PREPARING", "SHIPPED", "DELIVERED"].includes(o.status);
   const seo = await getSetting("seo");
   await loadSecrets();
@@ -37,7 +37,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
         <><h1>Ödeme tamamlanamadı.</h1><p>Kartınızdan tahsilat yapılmadı. Tekrar deneyebilir veya farklı bir kart kullanabilirsiniz.</p></>
       )}
       <p style={{ marginTop: 20, display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <Link className="btn" href={`/hesabim/siparisler/${o.number}`}>Siparişi görüntüle ↗</Link>
+        <Link className="btn" href={`/hesabim/siparisler/${o.number}`}>Siparişi görüntüle ↗︎</Link>
         <Link className="btn light" href="/urunler">Alışverişe devam et</Link>
       </p>
     </div>

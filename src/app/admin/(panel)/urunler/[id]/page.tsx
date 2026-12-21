@@ -44,7 +44,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
         <Link className="mini" href="/admin/urunler">← Ürünler</Link>
         <Pill tone={p.status === "PUBLISHED" ? "ok" : undefined}>{({ DRAFT: "Taslak", PUBLISHED: "Yayında", SCHEDULED: "Zamanlandı", ARCHIVED: "Arşiv" } as const)[p.status]}</Pill>
         {p.isDemo ? <Pill>DEMO</Pill> : null}
-        <a className="mini" href={`/urun/${p.slug}`} target="_blank" rel="noreferrer">Mağazada gör ↗</a>
+        <a className="mini" href={`/urun/${p.slug}`} target="_blank" rel="noreferrer">Mağazada gör ↗︎</a>
         <form action={duplicateProduct}><Back to={back} /><input type="hidden" name="id" value={p.id} /><button className="mini">Kopyala</button></form>
       </div>
       <div className="lv-ordgrid" style={{ marginTop: 18 }}>
@@ -121,7 +121,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
             </form>
             <details className="lv-adv"><summary>Son stok hareketleri ({v.movements.length})</summary>
               <Table head={["Tarih", "Tür", "Miktar", "Açıklama"]} rows={v.movements.map((m) => [m.createdAt.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" }), MOVEMENT_LABELS[m.type] ?? m.type, m.quantity > 0 ? `+${m.quantity}` : m.quantity, m.reason ?? ""])} empty="Hareket yok." />
-              <Link className="small" href={`/admin/urunler/stok?q=${encodeURIComponent(v.sku)}`}>Tüm hareketler ↗</Link>
+              <Link className="small" href={`/admin/urunler/stok?q=${encodeURIComponent(v.sku)}`}>Tüm hareketler ↗︎</Link>
             </details>
           </div>
         ))}

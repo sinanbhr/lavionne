@@ -23,7 +23,7 @@ export default async function BlogIndex() {
                   <div className="eyebrow">{a.category ?? "Journal"} · {a.readMinutes} dk okuma</div>
                   <h2 style={{ fontSize: "inherit" }}>{a.title}</h2>
                   <p>{a.excerpt}</p>
-                  <span className="textlink">Yazıyı oku ↗</span>
+                  <span className="textlink">Yazıyı oku ↗︎</span>
                 </Link>
               </article>
             ))}

@@ -24,7 +24,7 @@ export default async function MfaSetup({ searchParams }: { searchParams: Promise
           <>
             <p className="small">Uygulamanıza aşağıdaki anahtarı ekleyin (veya bağlantıyı açın):</p>
             <p className="demoNote" style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{secret}</p>
-            <p className="small"><a href={uri!}>Doğrulama uygulamasında aç ↗</a></p>
+            <p className="small"><a href={uri!}>Doğrulama uygulamasında aç ↗︎</a></p>
             <form className="vform" action={confirmMfaSetup}>
               <label>Uygulamadaki 6 haneli kod<input name="code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" /></label>
               <button className="btn">Doğrula ve etkinleştir</button>

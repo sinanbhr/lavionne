@@ -35,7 +35,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
         <AdminHeader title={c.name} sp={sp} desc={`${CAMPAIGN_STATUS[c.status]} · ${AUDIENCES[c.audience]?.label} · Konu: ${c.subject}`} />
         <div className="btnrow" style={{ marginTop: 10 }}>
           <Link className="mini" href="/admin/bulten">← Kampanyalar</Link>
-          <a className="mini" href={`/admin/bulten-onizleme?id=${c.id}`} target="_blank" rel="noopener">E-postayı görüntüle ↗</a>
+          <a className="mini" href={`/admin/bulten-onizleme?id=${c.id}`} target="_blank" rel="noopener">E-postayı görüntüle ↗︎</a>
           <form action={duplicateCampaign}><input type="hidden" name="_back" value={back} /><input type="hidden" name="id" value={c.id} /><button className="mini">Kopyala ve yeniden kullan</button></form>
           {c.status === "SENDING" ? <Link className="mini" href={back}>↻ İlerlemeyi yenile</Link> : null}
         </div>
@@ -119,7 +119,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           {c ? (
             <>
               <section className="panel vpanel">
-                <div className="phead"><h3>Önizleme</h3><a className="mini" href={`/admin/bulten-onizleme?id=${c.id}`} target="_blank" rel="noopener">Tam ekran ↗</a></div>
+                <div className="phead"><h3>Önizleme</h3><a className="mini" href={`/admin/bulten-onizleme?id=${c.id}`} target="_blank" rel="noopener">Tam ekran ↗︎</a></div>
                 <iframe className="lv-mailframe" src={`/admin/bulten-onizleme?id=${c.id}&v=${c.updatedAt.getTime()}`} title="Kampanya önizlemesi" />
               </section>
               <section className="panel vpanel">

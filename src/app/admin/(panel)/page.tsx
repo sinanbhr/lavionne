@@ -187,7 +187,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
             <Link href="/admin/kuponlar">％ Kupon oluştur</Link>
             <Link href="/admin/siparisler?durum=PAID">▤ Sipariş kuyruğu</Link>
             <Link href="/admin/vitrin">◧ Vitrini düzenle</Link>
-            <Link href="/admin/reklam">↗ Reklam ve kârlılık</Link>
+            <Link href="/admin/reklam">↗︎ Reklam ve kârlılık</Link>
             <Link href="/" target="_blank">⌂ Mağazayı aç</Link>
           </div>
         </Panel>

@@ -26,5 +26,5 @@ export function AddToCart({ variantId, max, name, priceKurus, sku }: { variantId
 export function FavoriteButton({ productId }: { productId: string }) {
   const { favorites, toggleFavorite } = useStore();
   const saved = favorites.has(productId);
-  return <button className="add" aria-pressed={saved} onClick={() => toggleFavorite(productId)}>{saved ? "♥ Favorilerde" : "♡ Favorilere ekle"}</button>;
+  return <button className="add" aria-pressed={saved} onClick={() => toggleFavorite(productId)}>{saved ? "♥︎ Favorilerde" : "♡ Favorilere ekle"}</button>;
 }

@@ -6,7 +6,7 @@ export function AdminHeader({ title, sp, desc }: { title: string; sp?: Record<st
     <>
       <div className="adminbar">
         <div className="eyebrow">Yönetim stüdyosu / <span>{title}</span></div>
-        <Link className="textlink" href="/" target="_blank">Mağazayı aç ↗</Link>
+        <Link className="textlink" href="/" target="_blank">Mağazayı aç ↗︎</Link>
       </div>
       <h2>{title}</h2>
       {desc ? <p className="muted" style={{ marginTop: 10 }}>{desc}</p> : null}

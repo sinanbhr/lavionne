@@ -21,7 +21,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
   return (
     <>
       <AdminHeader title={p.title} sp={sp} />
-      <p className="small" style={{ marginTop: 8 }}><Link href="/admin/blog">← Yazılar</Link> · <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">Önizle ↗</a></p>
+      <p className="small" style={{ marginTop: 8 }}><Link href="/admin/blog">← Yazılar</Link> · <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">Önizle ↗︎</a></p>
       <Panel title="Yazı">
         <form className="vform" action={savePost}>
           <input type="hidden" name="_back" value={`/admin/blog/${p.id}`} /><input type="hidden" name="id" value={p.id} />

@@ -17,7 +17,7 @@ export default async function AccountHome() {
   return (
     <>
       <h1 style={{ marginTop: 0 }}>Merhaba, {c.name.split(" ")[0]}.</h1>
-      {!c.emailVerifiedAt ? <p className="demoNote">E-posta adresiniz doğrulanmadı. Sipariş verebilmek için <Link href="/hesabim/dogrulama">doğrulayın ↗</Link></p> : null}
+      {!c.emailVerifiedAt ? <p className="demoNote">E-posta adresiniz doğrulanmadı. Sipariş verebilmek için <Link href="/hesabim/dogrulama">doğrulayın ↗︎</Link></p> : null}
       {c.status === "PAUSED" ? <p className="demoNote">Hesabınız geçici olarak duraklatılmıştır; yeni sipariş verilemez. Geçmiş siparişleriniz ve faturalarınız erişilebilir.</p> : null}
       <div className="stats" style={{ marginTop: 18 }}>
         <div className="stat"><span>Dünya puanı</span><strong>{loyalty?.balance ?? 0}</strong></div>
@@ -33,7 +33,7 @@ export default async function AccountHome() {
               <tr key={o.id}><td><Link href={`/hesabim/siparisler/${o.number}`}>{o.number}</Link></td><td>{o.placedAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })}</td><td>{formatTRY(o.totalKurus)}</td><td><span className="pill">{ORDER_LABELS[o.status]}</span></td></tr>
             ))}</tbody>
           </table>
-        ) : <p className="muted">Henüz siparişiniz yok. <Link href="/urunler">Koleksiyonu keşfedin ↗</Link></p>}
+        ) : <p className="muted">Henüz siparişiniz yok. <Link href="/urunler">Koleksiyonu keşfedin ↗︎</Link></p>}
       </section>
       <section className="lv-card">
         <h2>Hesap bilgileri</h2>

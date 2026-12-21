@@ -30,7 +30,7 @@ export function NewsletterForm() {
     <form id="newsletter" onSubmit={submit}>
       <div className="emailrow">
         <input aria-label="E-posta adresiniz" name="email" placeholder="E-posta adresiniz" required type="email" autoComplete="email" />
-        <button type="submit" disabled={busy}>Bültene katıl ↗</button>
+        <button type="submit" disabled={busy}>Bültene katıl ↗︎</button>
       </div>
       <label className="consent"><input name="consent" required type="checkbox" /> Bülten ve kampanya e-postaları almak istiyorum. <Link href="/sayfa/kvkk-aydinlatma-metni">Kişisel verilerle ilgili bilgilendirmeyi</Link> okudum.</label>
       <p id="newsletterMsg" role="status" style={{ fontSize: 12 }}>{msg}</p>

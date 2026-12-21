@@ -87,7 +87,7 @@ export default async function StoryPage() {
       ) : null}
       {rest.map((s, i) => <Split key={i} s={s} img={img(i % 2)} alt="LA VIONNE" eyebrow={`${n(i + 3)} /`} title={titleOf(s, i + 3)} rev={i % 2 === 0} />)}
       <section className="lv-st-cta">
-        <div className="lv-st-in"><div className="eyebrow">{st.ctaEyebrow}</div><Title text={brand.tagline} /><p>{st.ctaText}</p><Link className="btn light" href={st.ctaHref}>{st.ctaLabel} <span>↗</span></Link></div>
+        <div className="lv-st-in"><div className="eyebrow">{st.ctaEyebrow}</div><Title text={brand.tagline} /><p>{st.ctaText}</p><Link className="btn light" href={st.ctaHref}>{st.ctaLabel} <span>↗︎</span></Link></div>
         <div className="lv-st-ph"><img src={ctaImage} srcSet={ctaImage === STORY_DEFAULTS.ctaImage ? "/media/site/hikayemiz-kapanis-900.webp 900w, /media/site/hikayemiz-kapanis.webp 1673w" : undefined} sizes="(max-width: 740px) 100vw, 62vw" alt="LA VIONNE dekoratif mumlar, geyik ve çam mumları, vazo ve şamdanlar" loading="lazy" /></div>
       </section>
     </div>

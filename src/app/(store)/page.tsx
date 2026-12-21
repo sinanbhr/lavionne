@@ -43,29 +43,29 @@ export default async function HomePage() {
               <p>Bir mumun ışığında, bir objenin formunda, bir mekânın ruhunda. Yaşam alanınıza sanat ve zarafet katan parçaları keşfedin.</p>
             </div>
             <div className="hero-bottom">
-              <Link className="btn" href="/urunler">Alışverişe başla <span>↗</span></Link>
+              <Link className="btn" href="/urunler">Alışverişe başla <span>↗︎</span></Link>
               <span className="eyebrow">FORM / IŞIK / DOKU</span>
             </div>
           </div>
           <div className="hero-photo">
             {theme?.hanging ? <HangingOrnaments motif={theme.motif} /> : null}
             <img alt="La Vionne el yapımı krem vazolar, çiçekler, burgu mumlar ve heykelsi dekoratif objeler" fetchPriority="high" width={1535} height={1024} src="/media/site/ana-gorsel.webp" srcSet="/media/site/ana-gorsel-900.webp 900w, /media/site/ana-gorsel.webp 1535w" sizes="(max-width: 740px) 100vw, 56vw" />
-            {hero.tagShow ? <div className="photo-tag"><span>{theme?.tag || hero.tag}</span><Link aria-label="Koleksiyona git" href="/urunler">↗</Link></div> : null}
+            {hero.tagShow ? <div className="photo-tag"><span>{theme?.tag || hero.tag}</span><Link aria-label="Koleksiyona git" href="/urunler">↗︎</Link></div> : null}
           </div>
         </section>
-        <div className="ticker"><span>{theme?.ticker || <>◇ &nbsp; Özenli paketleme</>}</span><span>○ &nbsp; Güvenli ödeme</span><span>↗ &nbsp; Sipariş ve kargo takibi</span></div>
+        <div className="ticker"><span>{theme?.ticker || <>◇ &nbsp; Özenli paketleme</>}</span><span>○ &nbsp; Güvenli ödeme</span><span>↗︎ &nbsp; Sipariş ve kargo takibi</span></div>
 
         {collections.length ? (
           <section className="section" id="koleksiyonlar">
             <div className="section-head">
               <div><div className="eyebrow">01 / Koleksiyonlar</div><h2>Koleksiyonları keşfet.</h2></div>
-              <Link className="textlink" href="/urunler">Tümünü keşfet ↗</Link>
+              <Link className="textlink" href="/urunler">Tümünü keşfet ↗︎</Link>
             </div>
             <div className="collections lv-row" style={{ "--lv-ratio": photoRatio(collections.map((c) => c.image)) } as React.CSSProperties}>
               {collections.map((c, i) => (
                 <Link className="collection" href={`/koleksiyonlar/${c.slug}`} key={c.id}>
                   <div className="photo">{c.image ? <img src={c.image.url} alt={c.image.alt ?? c.name} loading="lazy" width={1024} height={1024} /> : null}</div>
-                  <div className="labelrow"><h3>{c.name}</h3><span className="index">{String(i + 1).padStart(2, "0")} ↗</span></div>
+                  <div className="labelrow"><h3>{c.name}</h3><span className="index">{String(i + 1).padStart(2, "0")} ↗︎</span></div>
                 </Link>
               ))}
             </div>
@@ -76,7 +76,7 @@ export default async function HomePage() {
           <section className="section" id="featuredSection">
             <div className="section-head">
               <div><div className="eyebrow">02 / Editörün seçkisi</div><h2 id="featuredTitle">{home?.featuredTitle ?? "Öne çıkanlar."}</h2></div>
-              <Link className="textlink" href="/urunler">Tüm ürünler ↗</Link>
+              <Link className="textlink" href="/urunler">Tüm ürünler ↗︎</Link>
             </div>
             <div className="products" id="featuredGrid">{featured.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
           </section>
@@ -85,7 +85,7 @@ export default async function HomePage() {
         <section className="section shop" id="urunler">
           <div className="section-head">
             <div><div className="eyebrow">02 / Lavionne seçkisi</div><h2>Tüm ürünler.</h2></div>
-            <Link className="textlink" href="/urunler">Mağazaya git ↗</Link>
+            <Link className="textlink" href="/urunler">Mağazaya git ↗︎</Link>
           </div>
           <div aria-label="Ürün kategorileri" className="filters">
             <Link className="filter active" href="/urunler">Tümü</Link>
@@ -113,7 +113,7 @@ export default async function HomePage() {
           <div className="eyebrow">03 / LAVIONNE DÜNYASI</div>
           <h2>İyi tasarım.<br />Güzel <i>ayrıcalıklar.</i></h2>
           <p>Özel koleksiyonlara erken erişim, size özel ayrıcalıklar ve her alışverişte yeni bir avantaj. Lavionne dünyasının bir parçası olun.</p>
-          <Link className="btn light" href="/hesabim/kayit">Lavionne Dünyası&apos;na katıl <span>↗</span></Link>
+          <Link className="btn light" href="/hesabim/kayit">Lavionne Dünyası&apos;na katıl <span>↗︎</span></Link>
         </div>
       </section>
 
@@ -133,7 +133,7 @@ export default async function HomePage() {
           <section className="section" id="dergi">
             <div className="section-head">
               <div><div className="eyebrow">LAVIONNE JOURNAL / BLOG</div><h2>İlham veren notlar.</h2></div>
-              <Link className="textlink" href="/blog">Tüm yazılar ↗</Link>
+              <Link className="textlink" href="/blog">Tüm yazılar ↗︎</Link>
             </div>
             <div className="journal">
               {posts.map((a) => (
@@ -143,7 +143,7 @@ export default async function HomePage() {
                     <div className="eyebrow">{a.category ?? "Journal"} · {a.readMinutes} dk okuma</div>
                     <h3>{a.title}</h3>
                     <p>{a.excerpt}</p>
-                    <span className="textlink">Yazıyı oku ↗</span>
+                    <span className="textlink">Yazıyı oku ↗︎</span>
                   </Link>
                 </article>
               ))}

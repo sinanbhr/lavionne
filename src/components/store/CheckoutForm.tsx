@@ -155,7 +155,7 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
             ) : maxPts === 0 ? <p className="small muted">Bu sepette puan kullanılamıyor.</p> : null}
           </div>
         ) : null}
-        <button className="btn" type="submit" disabled={busy} style={{ width: "100%", marginTop: 16 }}>{busy ? "Yönlendiriliyor…" : "Siparişi onayla ve öde ↗"}</button>
+        <button className="btn" type="submit" disabled={busy} style={{ width: "100%", marginTop: 16 }}>{busy ? "Yönlendiriliyor…" : "Siparişi onayla ve öde ↗︎"}</button>
         <CrossSell />
       </aside>
     </form>

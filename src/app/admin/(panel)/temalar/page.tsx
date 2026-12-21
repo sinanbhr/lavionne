@@ -38,7 +38,7 @@ export default async function Themes({ searchParams }: { searchParams: SP }) {
       {st.preview && st.theme ? (
         <div className="lv-togglerow" style={{ marginTop: 16 }}>
           <span><b>Önizleme açık: {st.theme.name}</b><br /><small>Mağazayı yalnızca siz bu temayla görüyorsunuz (2 saat).</small></span>
-          <span className="btnrow"><a className="mini" href="/" target="_blank" rel="noreferrer">Mağazayı aç ↗</a><a className="mini" href="/admin/temalar/onizle?kapat=1">Önizlemeyi kapat</a></span>
+          <span className="btnrow"><a className="mini" href="/" target="_blank" rel="noreferrer">Mağazayı aç ↗︎</a><a className="mini" href="/admin/temalar/onizle?kapat=1">Önizlemeyi kapat</a></span>
         </div>
       ) : null}
 
@@ -53,7 +53,7 @@ export default async function Themes({ searchParams }: { searchParams: SP }) {
                 <div style={{ flex: 1 }}><h3>{t.name}</h3><small>{MOTIF_LABEL[t.motif]}</small></div>
                 <Pill tone={s.tone}>{s.label}</Pill>
                 <form action={toggleTheme}><input type="hidden" name="_back" value="/admin/temalar" /><input type="hidden" name="key" value={t.key} /><input type="hidden" name="on" value={t.active ? "0" : "1"} /><button className={`mini${t.active ? "" : " primary"}`}>{t.active ? "Kapat" : "Aç"}</button></form>
-                <a className="mini" href={`/admin/temalar/onizle?tema=${t.key}`}>Önizle ↗</a>
+                <a className="mini" href={`/admin/temalar/onizle?tema=${t.key}`}>Önizle ↗︎</a>
               </div>
               {s.note ? <p className="small" style={{ margin: "8px 0 0", color: "#6f6b63" }}>{s.note}</p> : null}
               <details className="lv-theme-edit">

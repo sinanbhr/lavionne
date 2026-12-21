@@ -10,7 +10,7 @@ export default function CartPage() {
       <div className="eyebrow">SEPETİM</div>
       <h1>Sepetiniz.</h1>
       <div className="lv-cartpage"><div className="drawer-content" style={{ padding: 0 }}><CartLines compact /></div></div>
-      <p style={{ marginTop: 20 }}><Link className="btn" href="/odeme">Ödemeye geç ↗</Link></p>
+      <p style={{ marginTop: 20 }}><Link className="btn" href="/odeme">Ödemeye geç ↗︎</Link></p>
     </div>
   );
 }

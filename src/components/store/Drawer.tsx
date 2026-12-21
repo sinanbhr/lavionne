@@ -139,7 +139,7 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
   if (!data.items.length) return (
     <>
       <p>Sepetiniz henüz boş.</p>
-      <Link className="btn" href="/urunler" onClick={closeDrawer}>Koleksiyonu keşfet ↗</Link>
+      <Link className="btn" href="/urunler" onClick={closeDrawer}>Koleksiyonu keşfet ↗︎</Link>
     </>
   );
   const p = data.pricing;
@@ -187,7 +187,7 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
         <button className="mini" type="submit">Uygula</button>
       </form>
       {data.couponError ? <p className="small" style={{ color: "#a33" }}>{data.couponError}</p> : null}
-      {!compact ? <Link className="btn" href="/odeme" onClick={closeDrawer}>Ödemeye geç ↗</Link> : null}
+      {!compact ? <Link className="btn" href="/odeme" onClick={closeDrawer}>Ödemeye geç ↗︎</Link> : null}
       {!compact ? <CrossSell /> : null}
     </>
   );
@@ -214,7 +214,7 @@ function SearchPanel() {
         {hits === null ? <p className="muted">Yükleniyor…</p> : hits.length === 0 ? <p className="muted">Sonuç bulunamadı.</p> : hits.map((h) => (
           <div className="lineitem" key={h.id}>
             {h.image ? <img src={h.image} alt={h.name} /> : <span />}
-            <div><h3>{h.name}</h3><p>{formatTRY(h.priceKurus)}</p><Link href={`/urun/${h.slug}`} onClick={closeDrawer}>İncele ↗</Link></div>
+            <div><h3>{h.name}</h3><p>{formatTRY(h.priceKurus)}</p><Link href={`/urun/${h.slug}`} onClick={closeDrawer}>İncele ↗︎</Link></div>
           </div>
         ))}
       </div>
@@ -268,10 +268,10 @@ function AccountPanel() {
       <p style={{ fontSize: 22, fontFamily: "Georgia, serif" }}>Merhaba, {me.customer.name}</p>
       <p className="small muted">Lavionne Dünyası puanınız: {me.customer.loyalty}</p>
       <div style={{ display: "grid", gap: 14, margin: "20px 0", fontSize: 18 }}>
-        <Link href="/hesabim" onClick={closeDrawer}>Hesabım ↗</Link>
-        <Link href="/hesabim/siparisler" onClick={closeDrawer}>Siparişlerim ve faturalarım ↗</Link>
-        <Link href="/hesabim/adresler" onClick={closeDrawer}>Adreslerim ↗</Link>
-        <Link href="/hesabim/izinler" onClick={closeDrawer}>İletişim izinlerim ↗</Link>
+        <Link href="/hesabim" onClick={closeDrawer}>Hesabım ↗︎</Link>
+        <Link href="/hesabim/siparisler" onClick={closeDrawer}>Siparişlerim ve faturalarım ↗︎</Link>
+        <Link href="/hesabim/adresler" onClick={closeDrawer}>Adreslerim ↗︎</Link>
+        <Link href="/hesabim/izinler" onClick={closeDrawer}>İletişim izinlerim ↗︎</Link>
       </div>
       <button className="add" onClick={logout}>Çıkış yap</button>
     </>
@@ -286,7 +286,7 @@ function AccountPanel() {
       <p className="small" style={{ marginTop: 16 }}><Link href="/hesabim/sifre-sifirlama" onClick={closeDrawer}>Şifremi unuttum</Link></p>
       <hr />
       <p className="small muted">Lavionne Dünyası üyeliğiyle siparişlerinizi takip edin, puan kazanın ve ayrıcalıklardan yararlanın.</p>
-      <Link className="btn light" href="/hesabim/kayit" onClick={closeDrawer} style={{ marginTop: 12 }}>Hesap oluştur ↗</Link>
+      <Link className="btn light" href="/hesabim/kayit" onClick={closeDrawer} style={{ marginTop: 12 }}>Hesap oluştur ↗︎</Link>
     </>
   );
 }
@@ -341,7 +341,7 @@ export function TrackForm() {
               <p key={i} className="small">
                 {s.carrier} {s.trackingNo ? `· Takip no: ${s.trackingNo}` : ""} · {s.status}
                 {s.manual ? <><br /><span className="muted">Kargo durumu ekibimiz tarafından manuel güncellenmektedir.</span></> : null}
-                {s.url ? <> · <a href={s.url} target="_blank" rel="noopener noreferrer">Kargo firmasında izle ↗</a></> : null}
+                {s.url ? <> · <a href={s.url} target="_blank" rel="noopener noreferrer">Kargo firmasında izle ↗︎</a></> : null}
               </p>
             ))}
             <ul className="small" style={{ marginTop: 12, paddingLeft: 18 }}>
@@ -359,12 +359,12 @@ function MenuPanel() {
   const { closeDrawer, openDrawer } = useStore();
   return (
     <div style={{ display: "grid", gap: 24, fontSize: 20 }}>
-      <Link href="/#koleksiyonlar" onClick={closeDrawer}>Koleksiyonlar ↗</Link>
-      <Link href="/urunler" onClick={closeDrawer}>Mağaza ↗</Link>
-      <Link href="/blog" onClick={closeDrawer}>Journal ↗</Link>
-      <Link href="/hikayemiz" onClick={closeDrawer}>Hikâyemiz ↗</Link>
-      <Link href="/#bulten" onClick={closeDrawer}>Haber bülteni ↗</Link>
-      <button style={{ textAlign: "left", padding: 0 }} onClick={() => openDrawer("track")}>Sipariş takibi ↗</button>
+      <Link href="/#koleksiyonlar" onClick={closeDrawer}>Koleksiyonlar ↗︎</Link>
+      <Link href="/urunler" onClick={closeDrawer}>Mağaza ↗︎</Link>
+      <Link href="/blog" onClick={closeDrawer}>Journal ↗︎</Link>
+      <Link href="/hikayemiz" onClick={closeDrawer}>Hikâyemiz ↗︎</Link>
+      <Link href="/#bulten" onClick={closeDrawer}>Haber bülteni ↗︎</Link>
+      <button style={{ textAlign: "left", padding: 0 }} onClick={() => openDrawer("track")}>Sipariş takibi ↗︎</button>
     </div>
   );
 }
@@ -373,12 +373,12 @@ function PoliciesPanel() {
   const { closeDrawer } = useStore();
   return (
     <div style={{ display: "grid", gap: 16, fontSize: 18 }}>
-      <Link href="/sayfa/teslimat-ve-iade" onClick={closeDrawer}>Teslimat ve iade ↗</Link>
-      <Link href="/sayfa/kvkk-aydinlatma-metni" onClick={closeDrawer}>KVKK aydınlatma metni ↗</Link>
-      <Link href="/sayfa/gizlilik-politikasi" onClick={closeDrawer}>Gizlilik politikası ↗</Link>
-      <Link href="/sayfa/cerez-politikasi" onClick={closeDrawer}>Çerez politikası ↗</Link>
-      <Link href="/sayfa/mesafeli-satis-sozlesmesi" onClick={closeDrawer}>Mesafeli satış sözleşmesi ↗</Link>
-      <Link href="/sayfa/on-bilgilendirme-formu" onClick={closeDrawer}>Ön bilgilendirme formu ↗</Link>
+      <Link href="/sayfa/teslimat-ve-iade" onClick={closeDrawer}>Teslimat ve iade ↗︎</Link>
+      <Link href="/sayfa/kvkk-aydinlatma-metni" onClick={closeDrawer}>KVKK aydınlatma metni ↗︎</Link>
+      <Link href="/sayfa/gizlilik-politikasi" onClick={closeDrawer}>Gizlilik politikası ↗︎</Link>
+      <Link href="/sayfa/cerez-politikasi" onClick={closeDrawer}>Çerez politikası ↗︎</Link>
+      <Link href="/sayfa/mesafeli-satis-sozlesmesi" onClick={closeDrawer}>Mesafeli satış sözleşmesi ↗︎</Link>
+      <Link href="/sayfa/on-bilgilendirme-formu" onClick={closeDrawer}>Ön bilgilendirme formu ↗︎</Link>
     </div>
   );
 }

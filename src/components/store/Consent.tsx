@@ -87,7 +87,7 @@ export function ConsentAndWelcome({ version, reconsentDays, welcome, ga4Id, gtmI
             <div><div className="eyebrow">GİZLİLİK &amp; TERCİHLER</div><h3>Deneyiminiz, sizin kontrolünüzde.</h3></div>
           </div>
           <p>Mağazanın çalışması için gerekli teknolojileri kullanıyoruz. Analitik ve pazarlama gibi isteğe bağlı çerezleri ancak tercihinize göre etkinleştiririz. Reddetseniz de alışverişe devam edebilirsiniz.</p>
-          <Link className="v6-text" href="/sayfa/cerez-politikasi">Çerez politikasını incele ↗</Link>
+          <Link className="v6-text" href="/sayfa/cerez-politikasi">Çerez politikasını incele ↗︎</Link>
           <div className="v6-actions">
             <button className="v6-action" onClick={() => choose(false, false, false)}>Tümünü reddet</button>
             <button className="v6-action" onClick={() => setPrefsOpen(true)}>Tercihler</button>
@@ -108,12 +108,12 @@ export function ConsentAndWelcome({ version, reconsentDays, welcome, ga4Id, gtmI
             {([["functional", "İşlevsel", "İsteğe bağlı kişiselleştirme ve deneyim tercihleri."], ["analytics", "Analitik", "Ziyaret ve performans ölçümü."], ["marketing", "Pazarlama", "Reklam ölçümü ve kişiselleştirme."]] as const).map(([k, t, d]) => (
               <label className="v6-pref" key={k}><div><strong>{t}</strong><small>{d}</small></div><input type="checkbox" checked={prefs[k]} onChange={(e) => setPrefs((p) => ({ ...p, [k]: e.target.checked }))} /></label>
             ))}
-            <button className="btn" onClick={() => choose(prefs.functional, prefs.analytics, prefs.marketing)}>Seçimlerimi kaydet ↗</button>
+            <button className="btn" onClick={() => choose(prefs.functional, prefs.analytics, prefs.marketing)}>Seçimlerimi kaydet ↗︎</button>
             <div className="v6-actions" style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}>
               <button className="v6-action" onClick={() => choose(false, false, false)}>Tümünü reddet</button>
               <button className="v6-action" onClick={() => choose(true, true, true)}>Tümünü kabul et</button>
             </div>
-            <Link className="v6-text" href="/sayfa/cerez-politikasi">Çerez politikası ↗</Link>
+            <Link className="v6-text" href="/sayfa/cerez-politikasi">Çerez politikası ↗︎</Link>
           </div>
         ) : welcomeOpen ? (
           <div className="v6-welcome-grid">
@@ -123,7 +123,7 @@ export function ConsentAndWelcome({ version, reconsentDays, welcome, ga4Id, gtmI
               <div className="eyebrow">{welcome.eyebrow}</div>
               <h2 id="v6DialogTitle">{welcome.title}</h2>
               <p>{welcome.text}</p>
-              <Link className="btn" href={safeHref} onClick={closeWelcome}>{welcome.cta} <span>↗</span></Link>
+              <Link className="btn" href={safeHref} onClick={closeWelcome}>{welcome.cta} <span>↗︎</span></Link>
               <button className="v6-text" onClick={closeWelcome}>Kapat</button>
             </div>
           </div>
