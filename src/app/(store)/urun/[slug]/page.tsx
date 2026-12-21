@@ -1,3 +1,5 @@
+import { ProductGallery } from "@/components/store/ProductGallery";
+import { RichText } from "@/components/store/RichText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -73,12 +75,7 @@ export default async function ProductPage({ params, searchParams }: { params: P;
       <TrackOnce name="view_item" params={{ currency: "TRY", value: price.current / 100, items: [{ item_id: variant?.sku, item_name: p.name, item_category: p.category?.name, price: price.current / 100 }] }} />
       <Breadcrumb items={crumbs.map((c, i) => ({ name: c.name, href: i < crumbs.length - 1 ? c.path : undefined }))} />
       <div className="lv-pdp" style={{ marginTop: 18 }}>
-        <div className="lv-pdp-gallery">
-          {p.images[0] ? <img src={p.images[0].media.url} alt={p.images[0].alt} width={1024} height={1024} fetchPriority="high" /> : null}
-          {p.images.length > 1 ? (
-            <div className="lv-pdp-thumbs">{p.images.slice(1).map((im) => <img key={im.id} src={im.media.url} alt={im.alt} width={512} height={512} loading="lazy" />)}</div>
-          ) : null}
-        </div>
+        <ProductGallery name={p.name} images={p.images.map((im) => ({ id: im.id, url: im.media.url, alt: im.alt ?? p.name }))} />
         <div className="lv-pdp-info">
           <div className="eyebrow">{p.category?.name ?? "LAVIONNE"}</div>
           <h1 style={{ margin: 0 }}>{p.name}</h1>
@@ -104,7 +101,7 @@ export default async function ProductPage({ params, searchParams }: { params: P;
           <FavoriteButton productId={p.id} />
           <p className="small">{shipping.estimate}. {formatTRY(shipping.freeOverKurus)} ve üzeri siparişlerde kargo ücretsiz.</p>
           <div className="lv-details">
-            {p.description ? <details open><summary>Ürün açıklaması</summary><div className="lv-prose" style={{ marginTop: 10, whiteSpace: "pre-line" }}>{p.description}</div></details> : null}
+            {p.description ? <details open><summary>Ürün açıklaması</summary><div style={{ marginTop: 10 }}><RichText source={p.description} /></div></details> : null}
             {p.careInfo ? <details><summary>Kullanım ve bakım</summary><p style={{ marginTop: 10, whiteSpace: "pre-line" }}>{p.careInfo}</p></details> : null}
             <details><summary>Teslimat ve iade</summary><p style={{ marginTop: 10, whiteSpace: "pre-line" }}>{p.deliveryInfo ?? shipping.estimate}. <Link href="/sayfa/teslimat-ve-iade">Teslimat ve iade koşulları ↗</Link></p></details>
           </div>

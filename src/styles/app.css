@@ -596,3 +596,26 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-st-cta .lv-st-in{padding:clamp(26px,3.6vw,56px)}
 .lv-st-cta h2{font-size:clamp(32px,3.9vw,60px)}}
 @media(max-width:740px){.lv-st-cta .lv-st-ph{aspect-ratio:1673/940;min-height:0}}
+
+/* Ürün galerisi + tam ekran büyütme */
+.lv-gal-main{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:18px;overflow:hidden}
+.lv-gal-main img{display:block}
+.lv-gal-zoom{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:#faf9f6e6;display:grid;place-items:center;font-size:18px;box-shadow:0 2px 10px #0001}
+.lv-gal-count{position:absolute;left:14px;bottom:14px;background:#faf9f6e6;border-radius:100px;padding:6px 11px;font-size:12px;font-weight:600}
+.lv-gal-thumb{padding:0;border:2px solid transparent;border-radius:14px;overflow:hidden;background:none;cursor:pointer;opacity:.75;transition:opacity .2s,border-color .2s}
+.lv-gal-thumb img{border-radius:11px!important}
+.lv-gal-thumb:hover,.lv-gal-thumb.on{opacity:1}
+.lv-gal-thumb.on{border-color:var(--ink)}
+.lv-pdp-thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:740px){.lv-pdp-thumbs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:22%;overflow-x:auto;scrollbar-width:none}.lv-pdp-thumbs::-webkit-scrollbar{display:none}}
+.lv-lightbox{position:fixed;inset:0;z-index:1000;background:#141512f2;display:grid;place-items:center;padding:clamp(12px,4vw,56px);cursor:zoom-out}
+.lv-lightbox img{max-width:calc(100vw - 2 * clamp(12px,4vw,56px));max-height:calc(100dvh - 2 * clamp(12px,4vw,56px));width:auto;height:auto;object-fit:contain;border-radius:10px;cursor:default}
+.lv-lb-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;background:#faf9f6;color:#22221f;font-size:28px;line-height:1;border:0;cursor:pointer}
+.lv-lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:#faf9f6d9;color:#22221f;font-size:32px;line-height:1;border:0;cursor:pointer}
+.lv-lb-nav.prev{left:14px}.lv-lb-nav.next{right:14px}
+.lv-lb-count{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#faf9f6;font-size:13px;letter-spacing:.08em}
+@media(max-width:740px){.lv-lb-nav{width:42px;height:42px;font-size:26px}}
+
+.lv-tema-garland{transition:opacity .35s ease,transform .35s ease}
+.lv-tema-garland.away{opacity:0;transform:translateY(-14px)}
+@media(prefers-reduced-motion:reduce){.lv-tema-garland{transition:none}}

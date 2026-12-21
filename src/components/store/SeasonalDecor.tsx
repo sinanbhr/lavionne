@@ -13,6 +13,13 @@ export function Garland({ motif }: { motif: ThemeMotif }) {
     const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth)));
     ro.observe(el); return () => ro.disconnect();
   }, []);
+  // Sayfa kaydırılınca girland gizlenir; içeriğin (başlık, sepete ekle) üstünü kapatmasın
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const on = () => setAway(window.scrollY > 40);
+    on(); window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const mobile = w > 0 && w < 740;
   const span = mobile ? 130 : 240, sag = mobile ? 18 : 30, y0 = 2, H = mobile ? 80 : 110;
   const cols = MOTIF_COLORS[motif];
@@ -24,7 +31,7 @@ export function Garland({ motif }: { motif: ThemeMotif }) {
   const pts: { x: number; y: number; i: number }[] = [];
   arcs.forEach(({ x }, a) => { for (let k = 1; k < per; k++) { const t = k / per; const px = x + span * t; const py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0; pts.push({ x: px, y: py, i: a * per + k }); } });
   return (
-    <div ref={ref} className="lv-tema-garland" aria-hidden="true">
+    <div ref={ref} className={`lv-tema-garland${away ? " away" : ""}`} aria-hidden="true">
       {w ? (
         <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
           <Gradients id="gl" />
