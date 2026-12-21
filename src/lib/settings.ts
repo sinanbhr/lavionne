@@ -25,7 +25,7 @@ export const DEFAULTS = {
   invoice: { provider: "mock", issueOn: "PAID" as "PAID" | "SHIPPED" },
   welcome: {
     active: true, eyebrow: "LAVIONNE / HOŞ GELDİNİZ", title: "Her detay bir sanat.",
-    text: "Yeni koleksiyonları ve Circle ayrıcalıklarını ilk siz keşfedin.", cta: "Koleksiyonu keşfet", href: "/urunler",
+    text: "Yeni koleksiyonları ve Lavionne Dünyası ayrıcalıklarını ilk siz keşfedin.", cta: "Koleksiyonu keşfet", href: "/urunler",
     image: "/media/demo/urun-3.webp", delaySec: 2, frequencyDays: 7, startsAt: null as string | null, endsAt: null as string | null,
   },
   cookie: { version: "2026-12-v1", reconsentDays: 365 },

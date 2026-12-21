@@ -177,7 +177,7 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
       <div className="small" style={{ display: "grid", gap: 6, marginTop: 18 }}>
         <span>Ara toplam: {formatTRY(p.subtotalKurus)}</span>
         {p.discountKurus - (p.loyaltyKurus ?? 0) > 0 ? <span>İndirim: −{formatTRY(p.discountKurus - (p.loyaltyKurus ?? 0))}</span> : null}
-        {p.loyaltyKurus > 0 ? <span className="lv-loyalty-line">Circle puanı ({p.loyaltyPointsUsed.toLocaleString("tr-TR")} puan): −{formatTRY(p.loyaltyKurus)}</span> : null}
+        {p.loyaltyKurus > 0 ? <span className="lv-loyalty-line">Dünya puanı ({p.loyaltyPointsUsed.toLocaleString("tr-TR")} puan): −{formatTRY(p.loyaltyKurus)}</span> : null}
         <span>Kargo: {p.shippingKurus === 0 ? "Ücretsiz" : formatTRY(p.shippingKurus)}</span>
         <span className="muted">KDV dahil · KDV tutarı {formatTRY(p.taxKurus)}</span>
       </div>
@@ -266,7 +266,7 @@ function AccountPanel() {
   if (me.customer) return (
     <>
       <p style={{ fontSize: 22, fontFamily: "Georgia, serif" }}>Merhaba, {me.customer.name}</p>
-      <p className="small muted">Lavionne Circle puanınız: {me.customer.loyalty}</p>
+      <p className="small muted">Lavionne Dünyası puanınız: {me.customer.loyalty}</p>
       <div style={{ display: "grid", gap: 14, margin: "20px 0", fontSize: 18 }}>
         <Link href="/hesabim" onClick={closeDrawer}>Hesabım ↗</Link>
         <Link href="/hesabim/siparisler" onClick={closeDrawer}>Siparişlerim ve faturalarım ↗</Link>
@@ -285,7 +285,7 @@ function AccountPanel() {
       </form>
       <p className="small" style={{ marginTop: 16 }}><Link href="/hesabim/sifre-sifirlama" onClick={closeDrawer}>Şifremi unuttum</Link></p>
       <hr />
-      <p className="small muted">Lavionne Circle üyeliğiyle siparişlerinizi takip edin, puan kazanın ve ayrıcalıklardan yararlanın.</p>
+      <p className="small muted">Lavionne Dünyası üyeliğiyle siparişlerinizi takip edin, puan kazanın ve ayrıcalıklardan yararlanın.</p>
       <Link className="btn light" href="/hesabim/kayit" onClick={closeDrawer} style={{ marginTop: 12 }}>Hesap oluştur ↗</Link>
     </>
   );

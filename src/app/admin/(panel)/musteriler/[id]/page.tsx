@@ -32,7 +32,7 @@ export default async function CustomerCard({ params, searchParams }: { params: P
         <Stat label="Durum" value={STATUS_LABEL[c.status]} />
         <Stat label="Sipariş / harcama" value={`${paid.length} · ${formatTRY(spent)}`} />
         <Stat label="Ortalama sepet" value={paid.length ? formatTRY(Math.round(spent / paid.length)) : "—"} />
-        <Stat label="Circle puanı" value={c.loyaltyAccount?.balance ?? 0} />
+        <Stat label="Dünya puanı" value={c.loyaltyAccount?.balance ?? 0} />
       </div>
       <div className="grid2">
         <Panel title="Hesap durumu">

@@ -5,6 +5,7 @@
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/crypto";
 import { DEFAULT_TEMPLATES } from "../src/lib/services/templates";
+import { circleToDunya } from "../src/lib/dunya";
 
 const db = new PrismaClient();
 const env = process.env.APP_ENV ?? "development";
@@ -33,10 +34,23 @@ async function base() {
   await db.orderCounter.upsert({ where: { id: 1 }, create: { id: 1, value: 100000 }, update: {} });
   if ((await db.loyaltyTier.count()) === 0) {
     await db.loyaltyTier.createMany({ data: [
-      { name: "Circle", minSpendKurus: 0, earnRateBps: 100, perks: "Her 1 ₺ için 1 puan (örnek oran — panelden değiştirin)", sortOrder: 0 },
-      { name: "Circle Gold", minSpendKurus: 1000000, earnRateBps: 200, perks: "2 kat puan, erken erişim (örnek)", sortOrder: 1 },
+      { name: "Dünya", minSpendKurus: 0, earnRateBps: 100, perks: "Her 1 ₺ için 1 puan (örnek oran — panelden değiştirin)", sortOrder: 0 },
+      { name: "Dünya Gold", minSpendKurus: 1000000, earnRateBps: 200, perks: "2 kat puan, erken erişim (örnek)", sortOrder: 1 },
     ] });
   }
+}
+
+/** "Circle" → "Dünya" adı: kayıtlı şablon, seviye ve ayar metinlerinde bir kez dönüştürülür (idempotent). */
+async function circleRename() {
+  for (const t of await db.loyaltyTier.findMany({ where: { name: { contains: "Circle" } } })) await db.loyaltyTier.update({ where: { id: t.id }, data: { name: circleToDunya(t.name), perks: t.perks ? circleToDunya(t.perks) : t.perks } });
+  for (const t of await db.messageTemplate.findMany({ where: { OR: [{ body: { contains: "Circle" } }, { subject: { contains: "Circle" } }, { name: { contains: "Circle" } }] } }))
+    await db.messageTemplate.update({ where: { id: t.id }, data: { body: circleToDunya(t.body), subject: t.subject ? circleToDunya(t.subject) : t.subject, name: circleToDunya(t.name) } });
+  for (const st of await db.setting.findMany({ where: { key: { not: "integrations_enc" } } })) {
+    const raw = JSON.stringify(st.value);
+    if (raw.includes("Circle")) await db.setting.update({ where: { key: st.key }, data: { value: JSON.parse(circleToDunya(raw)) } });
+  }
+  const home = await db.homeSettings.findUnique({ where: { id: 1 } });
+  if (home?.blocks && JSON.stringify(home.blocks).includes("Circle")) await db.homeSettings.update({ where: { id: 1 }, data: { blocks: JSON.parse(circleToDunya(JSON.stringify(home.blocks))) } });
 }
 
 async function demoData() {
@@ -86,6 +100,7 @@ async function demoData() {
 
 async function main() {
   await base();
+  await circleRename();
   if (demo) await demoData();
   else console.log(`APP_ENV=${env}: demo veriler eklenmedi.`);
   console.log("Seed tamamlandı.");

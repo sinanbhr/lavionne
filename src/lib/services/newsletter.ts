@@ -8,7 +8,7 @@ import { renderCampaign, type CampaignContent, type CampaignProduct } from "./em
 
 export const AUDIENCES: Record<string, { label: string; hint: string }> = {
   ALL: { label: "Tüm onaylı aboneler", hint: "Bülten aboneliğini e-postayla onaylamış herkes" },
-  CIRCLE: { label: "Circle üyeleri", hint: "Onaylı aboneler içinden mağazada hesabı olanlar" },
+  CIRCLE: { label: "Dünya üyeleri", hint: "Onaylı aboneler içinden mağazada hesabı olanlar" },
   BUYERS: { label: "Daha önce alışveriş yapanlar", hint: "Onaylı aboneler içinden en az bir ödenmiş siparişi olanlar" },
   NON_BUYERS: { label: "Henüz alışveriş yapmayanlar", hint: "Onaylı aboneler içinden hiç siparişi olmayanlar (ilk alışveriş kampanyaları için)" },
 };

@@ -138,7 +138,7 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
           <div className="lv-circle">
             <div className="lv-circle-head">
               <div>
-                <span className="eyebrow">LAVIONNE CIRCLE</span>
+                <span className="eyebrow">LAVIONNE DÜNYASI</span>
                 <p className="small"><strong>{loyalty.balance.toLocaleString("tr-TR")} puan</strong> <span className="muted">= {formatTRY(loyalty.balance * pv)}</span></p>
               </div>
               <label className="lv-switch"><input type="checkbox" checked={draft > 0} disabled={maxPts === 0} onChange={(e) => choosePoints(e.target.checked ? maxPts : 0, true)} /><span>Puanımı kullan</span></label>

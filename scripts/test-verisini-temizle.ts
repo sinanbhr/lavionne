@@ -1,6 +1,6 @@
 /**
  * Canlıya geçişten önce TEST siparişlerini (isTest=true) ve bağlı kayıtları siler; stok, rezervasyon,
- * kupon kullanımı ve Circle puanlarını geri alır. Ürünler, kategoriler, müşteriler ve ayarlar korunur.
+ * kupon kullanımı ve Dünya puanlarını geri alır. Ürünler, kategoriler, müşteriler ve ayarlar korunur.
  * Kullanım: npx tsx scripts/test-verisini-temizle.ts          (yalnızca rapor)
  *           npx tsx scripts/test-verisini-temizle.ts --onay   (siler)
  */

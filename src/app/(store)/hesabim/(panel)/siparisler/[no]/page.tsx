@@ -64,7 +64,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         <div className="kv" style={{ marginTop: 14 }}>
           <span className="muted">Ara toplam</span><span>{formatTRY(o.subtotalKurus)}</span>
           {o.discountKurus ? <><span className="muted">İndirim</span><span>−{formatTRY(o.discountKurus)}{o.couponCode ? ` (${o.couponCode})` : ""}</span></> : null}
-          {o.loyaltyKurus ? <><span className="muted">Circle puanı</span><span>−{formatTRY(o.loyaltyKurus)}</span></> : null}
+          {o.loyaltyKurus ? <><span className="muted">Dünya puanı</span><span>−{formatTRY(o.loyaltyKurus)}</span></> : null}
           <span className="muted">Kargo</span><span>{o.shippingKurus ? formatTRY(o.shippingKurus) : "Ücretsiz"}</span>
           <span className="muted">KDV (dahil)</span><span>{formatTRY(o.taxKurus)}</span>
           <strong>Toplam</strong><strong>{formatTRY(o.totalKurus)}</strong>

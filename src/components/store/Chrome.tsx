@@ -67,7 +67,7 @@ export function Footer({ brand }: { brand: Brand }) {
           </div>
           <div>
             <h3>Lavionne dünyası</h3>
-            <button onClick={() => openDrawer("account")}>Lavionne Circle</button>
+            <button onClick={() => openDrawer("account")}>Lavionne Dünyası</button>
             <Link href="/hikayemiz">Hikâyemiz</Link>
             <Link href="/sayfa/kvkk-aydinlatma-metni">Gizlilik ve KVKK</Link>
             <Link href="/sayfa/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</Link>

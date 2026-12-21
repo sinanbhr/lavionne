@@ -20,7 +20,7 @@ export default async function Loyalty({ searchParams }: { searchParams: SP }) {
   const st = s ?? { enabled: true, pointValueKurus: 1, expiryDays: 365, maxRedeemBps: 2000 };
   return (
     <>
-      <AdminHeader title="Müşteri sadakati (Circle)" sp={sp} desc="Puanlar sipariş teslim edildiğinde kazanılır; iade ve iptalde geri alınır." />
+      <AdminHeader title="Müşteri sadakati (Lavionne Dünyası)" sp={sp} desc="Puanlar sipariş teslim edildiğinde kazanılır; iade ve iptalde geri alınır." />
       <div className="stats"><Stat label="Üye hesap" value={agg._count} /><Stat label="Dolaşımdaki puan" value={agg._sum.balance ?? 0} /><Stat label="Puan karşılığı" value={formatTRY((agg._sum.balance ?? 0) * st.pointValueKurus)} /><Stat label="Durum" value={st.enabled ? "Açık" : "Kapalı"} /></div>
       <Panel title="Program ayarları">
         <form className="vform" action={saveLoyaltySettings}>

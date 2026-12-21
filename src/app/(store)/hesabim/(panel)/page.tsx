@@ -20,7 +20,7 @@ export default async function AccountHome() {
       {!c.emailVerifiedAt ? <p className="demoNote">E-posta adresiniz doğrulanmadı. Sipariş verebilmek için <Link href="/hesabim/dogrulama">doğrulayın ↗</Link></p> : null}
       {c.status === "PAUSED" ? <p className="demoNote">Hesabınız geçici olarak duraklatılmıştır; yeni sipariş verilemez. Geçmiş siparişleriniz ve faturalarınız erişilebilir.</p> : null}
       <div className="stats" style={{ marginTop: 18 }}>
-        <div className="stat"><span>Circle puanı</span><strong>{loyalty?.balance ?? 0}</strong></div>
+        <div className="stat"><span>Dünya puanı</span><strong>{loyalty?.balance ?? 0}</strong></div>
         <div className="stat"><span>Seviye</span><strong>{tier?.name ?? "—"}</strong></div>
         <div className="stat"><span>Sipariş</span><strong>{orders.length}</strong></div>
       </div>

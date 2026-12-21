@@ -108,12 +108,12 @@ export default async function HomePage() {
       </div>
 
       <section className="feature" id="circle">
-        <div className="feature-photo lv-fit-circle"><img alt="La Vionne Circle yılbaşı mum koleksiyonu: geyik, çam ağacı ve burgu mumlar" width={855} height={717} loading="lazy" src="/media/site/circle.webp" /></div>
+        <div className="feature-photo lv-fit-circle"><img alt="La Vionne yılbaşı mum koleksiyonu: geyik, çam ağacı ve burgu mumlar" width={855} height={717} loading="lazy" src="/media/site/circle.webp" /></div>
         <div className="feature-copy">
-          <div className="eyebrow">03 / Lavionne Circle</div>
+          <div className="eyebrow">03 / Lavionne Dünyası</div>
           <h2>İyi tasarım.<br />Güzel <i>ayrıcalıklar.</i></h2>
           <p>Özel koleksiyonlara erken erişim, size özel ayrıcalıklar ve her alışverişte yeni bir avantaj. Lavionne dünyasının bir parçası olun.</p>
-          <Link className="btn light" href="/hesabim/kayit">Circle&apos;a katıl <span>↗</span></Link>
+          <Link className="btn light" href="/hesabim/kayit">Dünyaya katıl <span>↗</span></Link>
         </div>
       </section>
 
