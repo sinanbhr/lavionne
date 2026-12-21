@@ -3,14 +3,18 @@
  * kupon kullanımı ve Dünya puanlarını geri alır. Ürünler, kategoriler, müşteriler ve ayarlar korunur.
  * Kullanım: npx tsx scripts/test-verisini-temizle.ts          (yalnızca rapor)
  *           npx tsx scripts/test-verisini-temizle.ts --onay   (siler)
+ *           --tumu ile: isTest işaretine bakmadan TÜM siparişleri (demo hariç), iadeleri, faturaları ve
+ *           gönderilemeyen e-posta/SMS kayıtlarını siler; sipariş numarası sayacı başa (LV-100001) döner.
+ *           Yalnızca gerçek satışa başlamadan önce kullanılır.
  */
 import { PrismaClient } from "@prisma/client";
 
-export async function cleanTestData(db: PrismaClient, apply: boolean) {
-  const orders = await db.order.findMany({ where: { isTest: true }, select: { id: true, number: true } });
+export async function cleanTestData(db: PrismaClient, apply: boolean, all = false) {
+  const orders = await db.order.findMany({ where: all ? { isDemo: false } : { isTest: true }, select: { id: true, number: true } });
   const ids = orders.map((o) => o.id);
-  const report = { siparis: ids.length, stokHareketi: 0, rezervasyon: 0, kupon: 0, puan: 0, kampanyaSayaci: 0 };
+  const report = { siparis: ids.length, stokHareketi: 0, rezervasyon: 0, kupon: 0, puan: 0, kampanyaSayaci: 0, hataliMesaj: all ? await db.outboundMessage.count({ where: { status: "FAILED" } }) : 0 };
   if (!ids.length && !apply) return report;
+  if (all) report.kampanyaSayaci = await db.promoStat.count();
   const [moves, resv, coupons, loyalty] = await Promise.all([
     db.stockMovement.findMany({ where: { orderId: { in: ids } } }),
     db.stockReservation.findMany({ where: { orderId: { in: ids }, status: "ACTIVE" } }),
@@ -40,7 +44,11 @@ export async function cleanTestData(db: PrismaClient, apply: boolean) {
     await tx.order.deleteMany({ where: { id: { in: ids } } }); // ödeme, fatura, kargo, iade, olaylar cascade
     await tx.promoStat.deleteMany({});
     await tx.rateLimit.deleteMany({});
-    await tx.auditLog.create({ data: { actorType: "system", action: "go-live.clean-test-data", entity: "Order", after: report } });
+    if (all) {
+      await tx.outboundMessage.deleteMany({ where: { status: "FAILED" } });
+      await tx.orderCounter.upsert({ where: { id: 1 }, create: { id: 1, value: 100000 }, update: { value: 100000 } });
+    }
+    await tx.auditLog.create({ data: { actorType: "system", action: all ? "go-live.reset-orders" : "go-live.clean-test-data", entity: "Order", after: report } });
   });
   return report;
 }
@@ -48,7 +56,7 @@ export async function cleanTestData(db: PrismaClient, apply: boolean) {
 if (process.argv[1]?.includes("test-verisini-temizle")) {
   const db = new PrismaClient();
   const apply = process.argv.includes("--onay");
-  cleanTestData(db, apply)
+  cleanTestData(db, apply, process.argv.includes("--tumu"))
     .then((r) => { console.log(apply ? "Silindi / geri alındı:" : "Silinecek (önizleme, --onay ile uygulanır):", JSON.stringify(r)); })
     .catch((e) => { console.error(e); process.exitCode = 1; })
     .finally(() => db.$disconnect());
