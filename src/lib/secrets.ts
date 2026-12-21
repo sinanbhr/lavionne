@@ -55,6 +55,8 @@ export const INTEGRATION_GROUPS: IntegrationGroup[] = [
       { name: "NETGSM_USERCODE", label: "Kullanıcı kodu", kind: "text", required: true, placeholder: "850xxxxxxx" },
       { name: "NETGSM_PASSWORD", label: "API parolası", kind: "secret", required: true },
       { name: "NETGSM_HEADER", label: "Mesaj başlığı", kind: "text", required: true, placeholder: "LAVIONNE" },
+      { name: "NETGSM_ADMIN_PHONE_1", label: "Yeni sipariş SMS'i · 1. telefon", kind: "text", placeholder: "05xx xxx xx xx", help: "Her yeni (ödenmiş) siparişte bu numaraya \"yeni sipariş\" SMS'i gider. Boş bırakılırsa gönderilmez." },
+      { name: "NETGSM_ADMIN_PHONE_2", label: "Yeni sipariş SMS'i · 2. telefon", kind: "text", placeholder: "05xx xxx xx xx" },
     ],
   },
   {

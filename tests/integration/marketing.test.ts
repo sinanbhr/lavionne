@@ -27,13 +27,25 @@ describe("reklam kaynağı, doğrulanmış satış ve kârlılık", () => {
     await setSetting("company", { email: "magaza@lavionne.test", orderNotifyEmail: "" });
   });
 
+  it("yeni siparişte yönetici telefonlarına SMS kuyruğa alınır (en fazla 2, tekrarsız)", async () => {
+    process.env.NETGSM_ADMIN_PHONE_1 = "0532 111 22 33"; process.env.NETGSM_ADMIN_PHONE_2 = "05321112233";
+    try {
+      const o = await paid({});
+      const sms = await db.outboundMessage.findMany({ where: { templateKey: "admin_new_order", channel: "SMS" } });
+      expect(sms).toHaveLength(1);
+      expect(sms[0]!.to).toBe("05321112233");
+      expect(sms[0]!.body).toContain(o.number);
+      expect(sms[0]!.body).toContain("TL");
+    } finally { delete process.env.NETGSM_ADMIN_PHONE_1; delete process.env.NETGSM_ADMIN_PHONE_2; }
+  });
+
   it("sipariş kaynağı ve sipariş anındaki maliyet kaydedilir; mağaza sahibine bildirim kuyruğa alınır", async () => {
     const o = await paid({ source: "google", medium: "cpc", campaign: "kis", gclid: "Cj0TEST" }, { cost: 20000 });
     expect(o).toMatchObject({ trafficSource: "google", trafficMedium: "cpc", trafficCampaign: "kis", trafficChannel: "Google Ads", gclid: "Cj0TEST", status: "PAID" });
     expect(o.items[0]!.unitCostKurus).toBe(20000);
     // Ürün maliyeti sonradan değişse de rapor sipariş anındaki maliyeti kullanır
     await db.productVariant.update({ where: { id: o.items[0]!.variantId }, data: { costKurus: 99999 } });
-    const msg = await db.outboundMessage.findFirstOrThrow({ where: { templateKey: "admin_new_order" } });
+    const msg = await db.outboundMessage.findFirstOrThrow({ where: { templateKey: "admin_new_order", channel: "EMAIL" } });
     expect(msg.to).toBe("magaza@lavionne.test");
     expect(msg.subject).toContain(o.number);
     const rep = await marketingReport(new Date(Date.now() - 864e5), new Date(Date.now() + 864e5), false);

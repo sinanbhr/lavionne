@@ -8,6 +8,7 @@ import { siteUrl } from "../env";
 import { getSetting } from "../settings";
 import { canTransition, ORDER_TRANSITIONS, ORDER_LABELS } from "../commerce/state";
 import { queueMessage } from "./notify";
+import { cfg, loadSecrets } from "../secrets";
 import { channelOf, type Attribution } from "../attribution";
 import type { CartView } from "./cart";
 
@@ -166,6 +167,14 @@ export async function confirmPayment(paymentId: string, info: { providerPayId?: 
     const notifyTo = (company.orderNotifyEmail || company.email).trim();
     if (notifyTo && !order.isDemo) {
       await queueMessage({ channel: "EMAIL", templateKey: "admin_new_order", to: notifyTo, vars: { ad: order.customer.name, siparisNo: order.number, tutar: formatTRY(order.totalKurus), link: `${siteUrl()}/admin/siparisler/${order.id}` }, dedupeKey: `adminpaid:${order.id}` }, tx);
+    }
+    // Yöneticilere yeni sipariş SMS'i (Entegrasyon bilgileri → SMS (Netgsm) → yeni sipariş telefonları)
+    if (!order.isDemo) {
+      await loadSecrets();
+      const phones = [...new Set(["NETGSM_ADMIN_PHONE_1", "NETGSM_ADMIN_PHONE_2"].map((k) => (cfg(k) ?? "").replace(/\D/g, "")).filter((p) => p.length >= 10))];
+      for (const [i, phone] of phones.entries()) {
+        await queueMessage({ channel: "SMS", templateKey: "admin_new_order", to: phone, vars: { ad: order.customer.name, siparisNo: order.number, tutar: formatTRY(order.totalKurus).replace("₺", "TL") }, dedupeKey: `adminsms:${order.id}:${i}` }, tx);
+      }
     }
     // Doğrulanmış satış: GA4 sunucu taraflı purchase (yapılandırılmamışsa iş atlanır)
     if (order.gaClientId && !order.isDemo) await enqueue("analytics.purchase", { orderId: order.id }, { dedupeKey: `ga4:${order.id}` }, tx);
