@@ -58,6 +58,9 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const salesSeries = x.curDaily.map((d) => d.total);
   const avgSeries = x.curDaily.map((d) => (d.orders ? d.total / d.orders : 0));
   const empty = cur.count === 0;
+  const catalogHasCost = (await db.productVariant.count({ where: { costKurus: { gt: 0 }, product: { isDemo: false } } })) > 0;
+  const profitValue = cur.hasCostData ? formatTRY(cur.grossProfit) : empty ? formatTRY(0) : catalogHasCost ? "Maliyet yok" : "Maliyet girilmedi";
+  const profitNote = cur.hasCostData ? null : empty ? "Bu dönemde satış yok" : catalogHasCost ? "Bu dönemde satılan ürünlerde maliyet kayıtlı değildi" : "Ürünlere maliyet girin";
   const maxProd = Math.max(1, ...x.topProducts.map((p) => p.revenue));
   const mix = x.mixCur;
 
@@ -106,7 +109,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           <Kpi label="Müşteri" value={mix.buyers.toLocaleString("tr-TR")} delta={<Delta cur={mix.buyers} prev={x.mixPrev.buyers} />} hint={<>{mix.fresh} yeni · {mix.returning} tekrar eden{mix.buyers ? ` (%${Math.round((mix.returning / mix.buyers) * 100)} sadık)` : ""}</>} href="/admin/musteriler" />
         </div>
         <div className="x-kpis small">
-          <Kpi label="Brüt kâr (KDV hariç)" value={cur.hasCostData ? formatTRY(cur.grossProfit) : "Maliyet girilmedi"} delta={cur.hasCostData ? <Delta cur={cur.grossProfit} prev={prev.grossProfit} /> : <span className="x-delta flat">Ürünlere maliyet girin</span>} hint={x.margin !== null ? `Kâr marjı %${x.margin.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}` : undefined} href={cur.hasCostData ? "/admin/reklam" : "/admin/urunler"} />
+          <Kpi label="Brüt kâr (KDV hariç)" value={profitValue} delta={cur.hasCostData ? <Delta cur={cur.grossProfit} prev={prev.grossProfit} /> : <span className="x-delta flat">{profitNote}</span>} hint={x.margin !== null ? `Kâr marjı %${x.margin.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}` : undefined} href={cur.hasCostData || catalogHasCost ? "/admin/reklam" : "/admin/urunler"} />
           <Kpi label="İade oranı" value={`%${x.refundRate.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`} delta={<Delta cur={x.refundRate} prev={x.prevRefundRate} inverse unit="puan" />} hint={`${cur.refundCount} iade kaydı`} href="/admin/kargo" />
           <Kpi label="Reklam harcaması" value={formatTRY(x.adSpend)} hint={x.adSpend ? `ROAS ${(cur.gross / x.adSpend).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} · her 1 ₺ reklam ${(cur.gross / x.adSpend).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺ satış` : "Harcama girilmedi"} href="/admin/reklam" />
           <Kpi label="Kargoya hazırlanacak" value={cur.pendingShip} hint={todo.late ? `${todo.late} sipariş 24 saati geçti` : "Gecikme yok"} href="/admin/siparisler?durum=PAID" />
