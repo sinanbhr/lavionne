@@ -163,17 +163,17 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
             </div>
             <p className="cart-line-total">Ara toplam: <strong>{formatTRY(i.unitKurus * i.quantity)}</strong></p>
           </div>
+          {confirm?.variantId === i.variantId ? (
+            <div className="lv-cart-confirm" role="alertdialog" aria-label="Ürünü kaldır">
+              <p><TrashIcon /> <span>Bu ürünü sepetten kaldırmak istiyor musunuz?{i.variantName !== "Standart" ? <> <strong>({i.variantName})</strong></> : null}</span></p>
+              <div>
+                <button type="button" className="lv-cc-yes" autoFocus disabled={busy} onClick={() => { void update(i.variantId, 0); setConfirm(null); }}>Evet, kaldır</button>
+                <button type="button" className="lv-cc-no" onClick={() => setConfirm(null)}>Vazgeç</button>
+              </div>
+            </div>
+          ) : null}
         </div>
       ))}
-      {confirm ? (
-        <div className="demoNote" role="alertdialog" aria-label="Ürünü kaldır">
-          <p><strong>{confirm.name}</strong> sepetten kaldırılsın mı?</p>
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <button className="mini primary" onClick={() => { void update(confirm.variantId, 0); setConfirm(null); }}>Kaldır</button>
-            <button className="mini" onClick={() => setConfirm(null)}>Vazgeç</button>
-          </div>
-        </div>
-      ) : null}
       <div className="small" style={{ display: "grid", gap: 6, marginTop: 18 }}>
         <span>Ara toplam: {formatTRY(p.subtotalKurus)}</span>
         {p.discountKurus - (p.loyaltyKurus ?? 0) > 0 ? <span>İndirim: −{formatTRY(p.discountKurus - (p.loyaltyKurus ?? 0))}</span> : null}

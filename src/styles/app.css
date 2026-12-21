@@ -627,3 +627,14 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-wm::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:url(/media/brand/logo.png) center/42% auto no-repeat;opacity:.16}
 .lv-lb-img.lv-wm::after{background-size:30% auto;opacity:.18}
 .product-photo.lv-wm button,.lv-gal-zoom,.lv-gal-count{z-index:2}
+/* Sepet: kaldırma onayı, ilgili ürünün hemen altında belirgin kutu */
+.drawer .lineitem,.lv-cartpage .lineitem{flex-wrap:wrap}
+.lineitem .lv-cart-confirm{flex:1 0 100%;display:grid;gap:10px;margin-top:4px;padding:14px;border:1.5px solid #b4533c;background:#fbeee9;border-radius:12px;animation:lvCcIn .18s ease-out}
+.lv-cart-confirm p{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;color:#6e2a1b;line-height:1.4}
+.lv-cart-confirm p svg{flex:none;width:18px;height:18px;margin-top:1px}
+.lineitem .lv-cart-confirm>div{display:flex;gap:8px;flex:none}
+.lv-cart-confirm button{flex:1;min-height:44px;border-radius:100px;font-weight:600;font-size:13px}
+.lv-cart-confirm .lv-cc-yes{background:#b4533c;color:#fff}
+.lv-cart-confirm .lv-cc-yes:hover{background:#963f2b}
+.lv-cart-confirm .lv-cc-no{border:1px solid #c7c5bd;background:#fff}
+@keyframes lvCcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}

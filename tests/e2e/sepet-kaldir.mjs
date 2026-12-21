@@ -1,0 +1,27 @@
+// Sepet: aynı ürünün iki varyantı eklenir, "Kaldır" onayıyla biri kaldırılır.
+import { chromium } from "playwright-core";
+import { PrismaClient } from "@prisma/client";
+const B = "http://localhost:3000";
+const db = new PrismaClient();
+const prod = await db.product.findFirst({ where: { status: "PUBLISHED" }, include: { variants: true } });
+const base = prod.variants[0];
+const extra = await db.productVariant.create({ data: { productId: prod.id, sku: `TEST-KALDIR-${Date.now()}`, name: "Büyük Boy", priceKurus: base.priceKurus + 10000, stock: 10 } });
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const logs = []; p.on("console", (m) => logs.push(m.text())); p.on("response", async (r) => { if (r.url().includes("/api/cart") && r.request().method() === "POST") logs.push(`${r.status()} ${await r.text().catch(() => "")}`.slice(0, 200)); });
+await p.goto(`${B}/urun/${prod.slug}`); await p.locator("text=Tümünü reddet").first().click({ timeout: 4000 }).catch(() => {});
+for (const v of [base, extra]) await p.evaluate(async (id) => { await fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ variantId: id, quantity: 1, mode: "add" }) }); }, v.id);
+await p.reload();
+await p.locator("[aria-label*='Sepet'], button:has-text('Sepet')").first().click();
+await p.locator(".lineitem").first().waitFor();
+const before = await p.locator(".lineitem").count();
+await p.locator(".cart-remove").first().click();
+await p.locator(".lv-cart-confirm").waitFor(); await p.waitForTimeout(500); await p.screenshot({ path: "/tmp/sepet-onay.png" }); const inside = await p.locator(".lineitem").first().locator(".lv-cart-confirm").count(); if (!inside) process.exit(2);
+await p.locator(".lv-cc-yes").click();
+await p.waitForTimeout(1500);
+const after = await p.locator(".lineitem").count();
+await p.screenshot({ path: "/tmp/sepet.png" });
+console.log(JSON.stringify({ before, after, logs: logs.slice(-6) }));
+await db.cartItem.deleteMany({ where: { variantId: extra.id } }); await db.productVariant.delete({ where: { id: extra.id } });
+await b.close(); await db.$disconnect();
+if (after !== before - 1) process.exit(1);
