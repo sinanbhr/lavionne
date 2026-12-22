@@ -41,7 +41,7 @@ export function Header({ brand, garland }: { brand: Brand; garland?: ThemeMotif 
   );
 }
 
-export type FooterContact = { legalName: string; address: string; phone: string; email: string; taxOffice: string; taxNo: string; mersis: string };
+export type FooterContact = { address: string; phone: string; email: string };
 
 export function Footer({ brand, contact }: { brand: Brand; contact?: FooterContact }) {
   const { openDrawer } = useStore();
@@ -52,14 +52,11 @@ export function Footer({ brand, contact }: { brand: Brand; contact?: FooterConta
           <div>
             <Link className="wordmark" href="/" aria-label={brand.logoAlt}><img className="v7-brand-img" src={brand.logoFooter} alt={brand.logoAlt} width={253} height={61} loading="lazy" /></Link>
             <p className="muted" style={{ lineHeight: 1.7, marginTop: 16, fontSize: 12 }}><span data-brand-tag="">{brand.tagline}</span></p>
-            {contact && (contact.legalName || contact.address || contact.phone || contact.email) ? (
+            {contact && (contact.address || contact.phone || contact.email) ? (
               <address className="lv-footer-contact">
-                {contact.legalName ? <strong>{contact.legalName}</strong> : null}
-                {contact.address ? <span>{contact.address}</span> : null}
-                {contact.phone ? <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>Tel: {contact.phone}</a> : null}
                 {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
-                {contact.taxNo ? <span>{contact.taxOffice ? `${contact.taxOffice} V.D. · ` : ""}VKN: {contact.taxNo}</span> : null}
-                {contact.mersis ? <span>MERSİS: {contact.mersis}</span> : null}
+                {contact.phone ? <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>{contact.phone}</a> : null}
+                {contact.address ? <span>{contact.address}</span> : null}
               </address>
             ) : null}
           </div>

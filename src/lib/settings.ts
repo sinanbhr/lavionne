@@ -51,7 +51,7 @@ export const DEFAULTS = {
   },
   themes: { list: THEME_PRESETS as SeasonalTheme[] },
   shopPromos: PROMO_DEFAULTS as ShopPromos,
-  company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "", orderNotifyEmail: "" },
+  company: { legalName: "", mersis: "", taxOffice: "", taxNo: "", address: "", phone: "", email: "", kep: "", orderNotifyEmail: "", showAddress: true },
 };
 
 export type SettingKey = keyof typeof DEFAULTS;

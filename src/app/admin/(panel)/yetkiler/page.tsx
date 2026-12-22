@@ -88,6 +88,7 @@ export default async function Settings({ searchParams }: { searchParams: SP }) {
             <div className="row2"><label>Vergi dairesi<input name="taxOffice" defaultValue={company.taxOffice} /></label><label>VKN / TCKN<input name="taxNo" defaultValue={company.taxNo} inputMode="numeric" /></label></div>
             <div className="row2"><label>MERSİS no<input name="mersis" defaultValue={company.mersis} /></label><label>KEP adresi<input name="kep" defaultValue={company.kep} /></label></div>
             <label>Adres<textarea name="address" defaultValue={company.address} /></label>
+            <label className="check"><input type="checkbox" name="showAddress" defaultChecked={company.showAddress !== false} /> Adresi sitenin alt kısmında ve İletişim sayfasında göster (yasal metinlerde her zaman yer alır)</label>
             <div className="row2"><label>Telefon<input name="phone" defaultValue={company.phone} /></label><label>E-posta<input name="email" type="email" defaultValue={company.email} /></label></div>
             <label>Yeni sipariş bildirim e-postası (boşsa yukarıdaki e-posta)<input name="orderNotifyEmail" type="email" defaultValue={company.orderNotifyEmail} /></label>
             <button className="mini primary">Kaydet</button>

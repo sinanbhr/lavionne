@@ -72,7 +72,7 @@ export const updateStaff = adminAction("settings", async (fd, { staff }) => {
 });
 
 export const saveCompany = adminAction("settings", async (fd, { staff }) => {
-  const data = { legalName: str(fd, "legalName"), mersis: str(fd, "mersis"), taxOffice: str(fd, "taxOffice"), taxNo: str(fd, "taxNo"), address: str(fd, "address"), phone: str(fd, "phone"), email: str(fd, "email"), kep: str(fd, "kep"), orderNotifyEmail: str(fd, "orderNotifyEmail") };
+  const data = { legalName: str(fd, "legalName"), mersis: str(fd, "mersis"), taxOffice: str(fd, "taxOffice"), taxNo: str(fd, "taxNo"), address: str(fd, "address"), phone: str(fd, "phone"), email: str(fd, "email"), kep: str(fd, "kep"), orderNotifyEmail: str(fd, "orderNotifyEmail"), showAddress: fd.get("showAddress") === "on" };
   if (data.orderNotifyEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.orderNotifyEmail)) throw new UserError("Sipariş bildirim e-postası geçersiz");
   if (data.taxNo && !/^\d{10,11}$/.test(data.taxNo)) throw new UserError("Vergi numarası 10 (VKN) veya 11 (TCKN) haneli olmalı");
   await setSetting("company", data);

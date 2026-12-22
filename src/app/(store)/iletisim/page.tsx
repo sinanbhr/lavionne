@@ -10,7 +10,7 @@ export default async function ContactPage() {
   const c = await getSetting("company");
   const rows: [string, React.ReactNode][] = [];
   if (c.legalName) rows.push(["Ünvan", c.legalName]);
-  if (c.address) rows.push(["Adres", c.address]);
+  if (c.address && c.showAddress !== false) rows.push(["Adres", c.address]);
   if (c.phone) rows.push(["Telefon", <a key="t" href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{c.phone}</a>]);
   if (c.email) rows.push(["E-posta", <a key="e" href={`mailto:${c.email}`}>{c.email}</a>]);
   if (c.kep) rows.push(["KEP", c.kep]);
