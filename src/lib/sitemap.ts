@@ -30,7 +30,7 @@ export async function sitemapEntries(kind: SitemapKind): Promise<Entry[]> {
     return [{ loc: "/blog" }, ...bs.map((b) => ({ loc: `/blog/${b.slug}`, lastmod: b.updatedAt, images: b.cover ? [{ loc: b.cover.url, title: b.title }] : [] }))];
   }
   const pages = await db.page.findMany({ where: { status: "PUBLISHED", noindex: false, legalDraft: false }, select: { key: true, slug: true, updatedAt: true } });
-  return [{ loc: "/" }, ...pages.map((p) => ({ loc: p.key === "hikayemiz" ? "/hikayemiz" : `/sayfa/${p.slug}`, lastmod: p.updatedAt }))];
+  return [{ loc: "/" }, { loc: "/iletisim" }, ...pages.map((p) => ({ loc: p.key === "hikayemiz" ? "/hikayemiz" : `/sayfa/${p.slug}`, lastmod: p.updatedAt }))];
 }
 
 export { esc as xmlEscape };

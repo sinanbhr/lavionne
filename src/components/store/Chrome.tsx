@@ -41,7 +41,9 @@ export function Header({ brand, garland }: { brand: Brand; garland?: ThemeMotif 
   );
 }
 
-export function Footer({ brand }: { brand: Brand }) {
+export type FooterContact = { legalName: string; address: string; phone: string; email: string; taxOffice: string; taxNo: string; mersis: string };
+
+export function Footer({ brand, contact }: { brand: Brand; contact?: FooterContact }) {
   const { openDrawer } = useStore();
   return (
     <footer className="footer">
@@ -50,6 +52,16 @@ export function Footer({ brand }: { brand: Brand }) {
           <div>
             <Link className="wordmark" href="/" aria-label={brand.logoAlt}><img className="v7-brand-img" src={brand.logoFooter} alt={brand.logoAlt} width={253} height={61} loading="lazy" /></Link>
             <p className="muted" style={{ lineHeight: 1.7, marginTop: 16, fontSize: 12 }}><span data-brand-tag="">{brand.tagline}</span></p>
+            {contact && (contact.legalName || contact.address || contact.phone || contact.email) ? (
+              <address className="lv-footer-contact">
+                {contact.legalName ? <strong>{contact.legalName}</strong> : null}
+                {contact.address ? <span>{contact.address}</span> : null}
+                {contact.phone ? <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>Tel: {contact.phone}</a> : null}
+                {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+                {contact.taxNo ? <span>{contact.taxOffice ? `${contact.taxOffice} V.D. · ` : ""}VKN: {contact.taxNo}</span> : null}
+                {contact.mersis ? <span>MERSİS: {contact.mersis}</span> : null}
+              </address>
+            ) : null}
           </div>
           <div>
             <h3>Keşfet</h3>
@@ -63,6 +75,7 @@ export function Footer({ brand }: { brand: Brand }) {
             <Link href="/siparis-takibi">Sipariş takibi</Link>
             <button onClick={() => openDrawer("track")}>Kargo takibi</button>
             <Link href="/sayfa/teslimat-ve-iade">Teslimat ve iade</Link>
+            <Link href="/iletisim">İletişim</Link>
             <Link href="/hesabim">Hesabım</Link>
           </div>
           <div>

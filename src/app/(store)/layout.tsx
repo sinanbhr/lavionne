@@ -28,7 +28,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <Announce brand={brand} text={theme?.announce} />
         <Header brand={brand} garland={theme?.garland ? theme.motif : undefined} />
         <main id="icerik">{children}</main>
-        <Footer brand={brand} />
+        <Footer brand={brand} contact={{ legalName: company.legalName, address: company.address, phone: company.phone, email: company.email, taxOffice: company.taxOffice, taxNo: company.taxNo, mersis: company.mersis }} />
         <BottomNav />
       </div>
       {theme?.particles ? <Particles motif={theme.motif} density={theme.density} /> : null}

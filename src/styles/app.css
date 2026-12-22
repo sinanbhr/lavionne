@@ -640,3 +640,10 @@ a.x-kpi:hover{border-color:#8a624c}
 .lv-cart-confirm .lv-cc-no{border:1px solid #c7c5bd;background:#fff}
 @keyframes lvCcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 body{font-variant-emoji:text}
+/* Alt bilgi: şirket ve iletişim bilgileri */
+.lv-footer-contact{font-style:normal;display:grid;gap:4px;margin-top:16px;font-size:12px;line-height:1.55;color:#62675e}
+.lv-footer-contact strong{color:var(--ink);font-weight:600}
+.footer .lv-footer-contact a{margin:0;display:inline}
+.lv-contact-card{display:grid;gap:10px;max-width:640px;margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:14px;background:#fff;font-style:normal;line-height:1.6}
+.lv-contact-card dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#77786e}
+.lv-contact-card dd{margin:0 0 6px}
