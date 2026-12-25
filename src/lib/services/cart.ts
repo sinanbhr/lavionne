@@ -134,7 +134,7 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
       variantId: i.variantId, productId: i.variant.productId, slug: i.variant.product.slug, name: i.variant.product.name,
       variantName: i.variant.name, sku: i.variant.sku, image: i.variant.product.images[0]?.media.url ?? null,
       imageAlt: i.variant.product.images[0]?.alt ?? i.variant.product.name,
-      unitKurus: i.variant.salePriceKurus ?? i.variant.priceKurus, quantity: Math.min(i.quantity, available(i.variant)), max: Math.min(20, available(i.variant)),
+      unitKurus: i.variant.salePriceKurus ?? i.variant.priceKurus, listKurus: i.variant.salePriceKurus != null && i.variant.salePriceKurus < i.variant.priceKurus ? i.variant.priceKurus : null, quantity: Math.min(i.quantity, available(i.variant)), max: Math.min(20, available(i.variant)),
     })),
     pricing, warnings,
     freeShipping: freeShippingProgress(shipping.freeOverKurus, pricing),

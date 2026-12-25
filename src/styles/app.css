@@ -655,3 +655,7 @@ body{font-variant-emoji:text}
 .lv-freeship-bar i{display:block;height:100%;border-radius:6px;background:#8a624c;transition:width .35s ease}
 .lv-freeship.done{background:#eef3ea;border-color:#cfdcc6}
 .lv-freeship.done .lv-freeship-bar i{background:#4f7a46}
+/* Sepet: indirim kazancı */
+.lv-cart-list{color:#9a9b92;font-size:.9em;margin-right:2px}
+.lv-cart-save{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0;padding:9px 12px;border-radius:10px;background:#eef3ea;border:1px solid #cfdcc6;color:#2f5a2a;font-size:13px}
+.lv-cart-save strong{font-weight:700}

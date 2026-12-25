@@ -63,7 +63,7 @@ export function Drawer() {
   );
 }
 
-type CartItem = { variantId: string; slug: string; name: string; variantName: string; image: string | null; imageAlt: string; unitKurus: number; quantity: number; max: number };
+type CartItem = { variantId: string; slug: string; name: string; variantName: string; image: string | null; imageAlt: string; unitKurus: number; listKurus?: number | null; quantity: number; max: number };
 type CartData = {
   items: CartItem[]; count: number; couponCode: string | null; couponError: string | null; warnings: string[];
   pricing: { subtotalKurus: number; discountKurus: number; shippingKurus: number; taxKurus: number; totalKurus: number; appliedCoupon: string | null; loyaltyKurus: number; loyaltyPointsUsed: number };
@@ -161,7 +161,7 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
           <div>
             <h3><Link href={`/urun/${i.slug}`} onClick={closeDrawer}>{i.name}</Link></h3>
             {i.variantName !== "Standart" ? <p className="small muted">{i.variantName}</p> : null}
-            <p>{formatTRY(i.unitKurus)}</p>
+            <p>{i.listKurus ? <><s className="lv-cart-list">{formatTRY(i.listKurus)}</s> </> : null}{formatTRY(i.unitKurus)}</p>
             <div className="cart-actions">
               <div className="cart-stepper" role="group" aria-label="Ürün adedi">
                 <button type="button" aria-label="Adedi azalt" disabled={busy || i.quantity <= 1} onClick={() => update(i.variantId, i.quantity - 1)}>−</button>
@@ -185,6 +185,11 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
       ))}
       <div className="small" style={{ display: "grid", gap: 6, marginTop: 18 }}>
         <span>Ara toplam: {formatTRY(p.subtotalKurus)}</span>
+        {(() => {
+          const productSave = data.items.reduce((a, i) => a + (i.listKurus ? (i.listKurus - i.unitKurus) * i.quantity : 0), 0);
+          const save = productSave + p.discountKurus - (p.loyaltyKurus ?? 0);
+          return save > 0 ? <span className="lv-cart-save"><span>Kazancınız</span><strong>{formatTRY(save)}</strong></span> : null;
+        })()}
         {p.discountKurus - (p.loyaltyKurus ?? 0) > 0 ? <span>İndirim: −{formatTRY(p.discountKurus - (p.loyaltyKurus ?? 0))}</span> : null}
         {p.loyaltyKurus > 0 ? <span className="lv-loyalty-line">Dünya puanı ({p.loyaltyPointsUsed.toLocaleString("tr-TR")} puan): −{formatTRY(p.loyaltyKurus)}</span> : null}
         <span>Kargo: {p.shippingKurus === 0 ? "Ücretsiz" : formatTRY(p.shippingKurus)}</span>
