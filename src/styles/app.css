@@ -561,12 +561,13 @@ a.x-kpi:hover{border-color:#8a624c}
 
 /* Ana sayfa fotoğrafları kırpılmasın: kutu, fotoğrafın kendi oranında */
 @media(min-width:741px){
-.hero.lv-hero-fit{height:auto;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
-.hero.lv-hero-fit .hero-photo{height:auto;aspect-ratio:1535/1024}
+.hero.lv-hero-fit{height:auto;grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr)}
+.hero.lv-hero-fit .hero-photo{height:auto;aspect-ratio:1672/941}
 .hero.lv-hero-fit .hero-copy{padding-block:clamp(28px,3.4vw,56px)}
-.hero.lv-hero-fit h1{font-size:clamp(50px,6.2vw,96px)}}
-@media(min-width:741px) and (max-width:1100px){.hero.lv-hero-fit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero.lv-hero-fit .hero-photo{aspect-ratio:auto;min-height:100%}}
-@media(max-width:740px){.hero.lv-hero-fit .hero-photo{aspect-ratio:1535/1024}}
+.hero.lv-hero-fit h1{font-size:clamp(44px,4.5vw,72px)}
+.hero.lv-hero-fit .hero-copy{gap:clamp(16px,1.6vw,28px)}}
+@media(min-width:741px) and (max-width:1200px){.hero.lv-hero-fit{grid-template-columns:minmax(0,1fr)}.hero.lv-hero-fit .hero-copy{gap:22px}.hero.lv-hero-fit .hero-copy p{max-width:520px}}
+@media(max-width:740px){.hero.lv-hero-fit .hero-photo{aspect-ratio:1672/941}}
 .feature-photo.lv-fit-circle{aspect-ratio:855/717}
 @media(max-width:740px){.feature-photo.lv-fit-circle{aspect-ratio:855/717}}
 
