@@ -68,6 +68,7 @@ type CartData = {
   items: CartItem[]; count: number; couponCode: string | null; couponError: string | null; warnings: string[];
   pricing: { subtotalKurus: number; discountKurus: number; shippingKurus: number; taxKurus: number; totalKurus: number; appliedCoupon: string | null; loyaltyKurus: number; loyaltyPointsUsed: number };
   loyalty: { balance: number; pointValueKurus: number; maxRedeemBps: number; maxUsablePoints: number } | null;
+  freeShipping?: { thresholdKurus: number; remainingKurus: number; percent: number } | null;
 };
 export type { CartData };
 
@@ -146,6 +147,14 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
   return (
     <>
       {data.warnings.map((w) => <p key={w} className="demoNote">{w}</p>)}
+      {data.freeShipping ? (
+        <div className={`lv-freeship${data.freeShipping.remainingKurus === 0 ? " done" : ""}`} role="status">
+          <p>{data.freeShipping.remainingKurus === 0
+            ? <><strong>Kargo ücretsiz!</strong> Siparişiniz ücretsiz kargo kapsamında.</>
+            : <>Ücretsiz kargo için <strong>{formatTRY(data.freeShipping.remainingKurus)}</strong> daha ürün ekleyin.</>}</p>
+          <span className="lv-freeship-bar" aria-hidden="true"><i style={{ width: `${data.freeShipping.percent}%` }} /></span>
+        </div>
+      ) : null}
       {data.items.map((i) => (
         <div className="lineitem" key={i.variantId}>
           {i.image ? <img src={i.image} alt={i.imageAlt} /> : <span />}

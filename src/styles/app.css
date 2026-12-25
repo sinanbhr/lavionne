@@ -648,3 +648,10 @@ body{font-variant-emoji:text}
 .lv-contact-card{display:grid;gap:10px;max-width:640px;margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:14px;background:#fff;font-style:normal;line-height:1.6}
 .lv-contact-card dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#77786e}
 .lv-contact-card dd{margin:0 0 6px}
+/* Sepet: ücretsiz kargo ilerlemesi */
+.lv-freeship{display:grid;gap:8px;margin:0 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f3efe7}
+.lv-freeship p{font-size:13px;line-height:1.45;color:#3d3f37}
+.lv-freeship-bar{display:block;height:6px;border-radius:6px;background:#e2ddd2;overflow:hidden}
+.lv-freeship-bar i{display:block;height:100%;border-radius:6px;background:#8a624c;transition:width .35s ease}
+.lv-freeship.done{background:#eef3ea;border-color:#cfdcc6}
+.lv-freeship.done .lv-freeship-bar i{background:#4f7a46}

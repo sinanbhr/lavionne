@@ -137,10 +137,19 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
       unitKurus: i.variant.salePriceKurus ?? i.variant.priceKurus, quantity: Math.min(i.quantity, available(i.variant)), max: Math.min(20, available(i.variant)),
     })),
     pricing, warnings,
+    freeShipping: freeShippingProgress(shipping.freeOverKurus, pricing),
     count: valid.reduce((a, i) => a + i.quantity, 0),
     loyaltyBalance: loyaltyAcc?.balance ?? 0,
     loyalty: L ? { balance: L.balance, pointValueKurus: L.pointValueKurus, maxRedeemBps: L.maxRedeemBps, maxUsablePoints: maxPricing?.loyaltyPointsUsed ?? 0 } : null,
   };
+}
+
+/** Ücretsiz kargo eşiğine kalan tutar (kupon/personel indirimi düşülmüş ürün toplamı üzerinden; puan indirimi eşiği etkilemez). */
+export function freeShippingProgress(thresholdKurus: number, p: { subtotalKurus: number; discountKurus: number; loyaltyKurus: number; shippingKurus: number }) {
+  if (!thresholdKurus || thresholdKurus <= 0 || p.subtotalKurus <= 0) return null;
+  const base = p.subtotalKurus - (p.discountKurus - (p.loyaltyKurus ?? 0));
+  const remainingKurus = p.shippingKurus === 0 ? 0 : Math.max(0, thresholdKurus - base);
+  return { thresholdKurus, remainingKurus, percent: remainingKurus === 0 ? 100 : Math.min(99, Math.round((base / thresholdKurus) * 100)) };
 }
 
 export type CartView = Awaited<ReturnType<typeof cartView>>;
