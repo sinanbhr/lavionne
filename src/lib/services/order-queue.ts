@@ -27,7 +27,7 @@ export function queueWhere(sp: Record<string, string | undefined>): Prisma.Order
   const q = sp.q?.trim();
   return {
     ...(tab.statuses.length ? { status: { in: [...tab.statuses] } } : {}),
-    ...(sp.test === "0" ? { isTest: false } : sp.test === "1" ? { isTest: true } : {}),
+    isTest: false, // Siparişler ekranı yalnızca gerçek siparişleri gösterir (test/sandbox ödemeleri hiçbir sekmede yok)
     ...(q ? { OR: [
       { number: { contains: q, mode: "insensitive" } },
       { customer: { email: { contains: q, mode: "insensitive" } } },
@@ -44,8 +44,8 @@ export function queueOrder(sp: Record<string, string | undefined>): Prisma.Order
   return ["bekleyen", "yeni", "hazirlaniyor"].includes(k) ? [{ paidAt: "asc" }, { placedAt: "asc" }] : [{ placedAt: "desc" }];
 }
 
-export async function tabCounts(test: string | undefined) {
-  const base: Prisma.OrderWhereInput = test === "0" ? { isTest: false } : test === "1" ? { isTest: true } : {};
+export async function tabCounts() {
+  const base: Prisma.OrderWhereInput = { isTest: false };
   const rows = await db.order.groupBy({ by: ["status"], where: base, _count: { _all: true } });
   const by = new Map(rows.map((r) => [r.status, r._count._all]));
   return Object.fromEntries(ORDER_TABS.map((t) => [t.key, t.statuses.length ? t.statuses.reduce((s, st) => s + (by.get(st) ?? 0), 0) : rows.reduce((s, r) => s + r._count._all, 0)])) as Record<OrderTabKey, number>;
@@ -63,11 +63,11 @@ export function waiting(since: Date | null, now: number): { text: string; late: 
 export async function newOrdersSince(since: Date) {
   const [orders, newCount] = await Promise.all([
     db.order.findMany({
-      where: { paidAt: { gt: since }, status: { in: ["PAID", "PREPARING", "SHIPPED", "DELIVERED"] } },
+      where: { paidAt: { gt: since }, isTest: false, status: { in: ["PAID", "PREPARING", "SHIPPED", "DELIVERED"] } },
       orderBy: { paidAt: "asc" }, take: 20,
       select: { id: true, number: true, totalKurus: true, paidAt: true, isTest: true, customer: { select: { name: true } }, _count: { select: { items: true } } },
     }),
-    db.order.count({ where: { status: "PAID" } }),
+    db.order.count({ where: { status: "PAID", isTest: false } }),
   ]);
   return {
     newCount,

@@ -27,15 +27,15 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
       where, orderBy: queueOrder(sp), skip: (page - 1) * PER, take: PER,
       include: { customer: { select: { name: true, email: true } }, items: { select: { productName: true, variantName: true, quantity: true, imageUrl: true } }, shipments: { where: { isReturn: false }, orderBy: { createdAt: "desc" }, take: 1 } },
     }),
-    tabCounts(sp.test),
+    tabCounts(),
   ]);
   const now = nowMs();
   const late = list.filter((o) => ["PAID", "PREPARING"].includes(o.status) && waiting(o.paidAt, now).late).length;
   const keep = (extra: Record<string, string | undefined>) => {
-    const u = new URLSearchParams(Object.entries({ sekme: tab.key, q: sp.q, test: sp.test, ...extra }).filter(([, v]) => v) as [string, string][]);
+    const u = new URLSearchParams(Object.entries({ sekme: tab.key, q: sp.q, ...extra }).filter(([, v]) => v) as [string, string][]);
     return `/admin/siparisler?${u}`;
   };
-  const qs = new URLSearchParams(Object.entries({ q: sp.q, test: sp.test }).filter(([, v]) => v) as [string, string][]).toString();
+  const qs = new URLSearchParams(Object.entries({ q: sp.q }).filter(([, v]) => v) as [string, string][]).toString();
   const back = keep({ sayfa: page > 1 ? String(page) : undefined });
 
   return (
@@ -60,7 +60,6 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
         <form className="lv-ordtools" method="get">
           <input type="hidden" name="sekme" value={tab.key} />
           <input name="q" defaultValue={sp.q} placeholder="Sipariş no, müşteri, e-posta, telefon veya takip no" aria-label="Sipariş ara" />
-          <select name="test" defaultValue={sp.test ?? ""} aria-label="Sipariş türü"><option value="">Gerçek + test</option><option value="0">Yalnızca gerçek</option><option value="1">Yalnızca test</option></select>
           <button className="mini primary">Ara</button>
         </form>
         {late ? <div className="admin-flash err" role="note">{late} sipariş {SLA_HOURS} saatten uzun süredir hazırlanmayı bekliyor.</div> : null}
@@ -79,7 +78,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
                   return (
                     <tr key={o.id} className={o.status === "PAID" ? "lv-new" : undefined}>
                       <td className="c-sel"><input type="checkbox" name="ids" value={o.id} form="toplu" aria-label={`${o.number} seç`} /></td>
-                      <td className="c-no"><Link className="lv-cardlink" href={`/admin/siparisler/${o.id}`}><strong>{o.number}</strong></Link>{o.isTest ? <> <Pill>TEST</Pill></> : null}<br /><small>{tr(o.placedAt)}</small></td>
+                      <td className="c-no"><Link className="lv-cardlink" href={`/admin/siparisler/${o.id}`}><strong>{o.number}</strong></Link><br /><small>{tr(o.placedAt)}</small></td>
                       <td className="c-cust">{o.customer.name}<br /><small>{city || o.customer.email}</small></td>
                       <td className="c-items">
                         <div className="tableproduct">
@@ -111,7 +110,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
         ) : <div className="empty">{sp.q ? "Aramanızla eşleşen sipariş yok." : `"${tab.label}" durumunda sipariş yok.`}</div>}
         {list.some((o) => o.status === "PAID") ? <div className="btnrow lv-desk" style={{ marginTop: 12 }}><button className="mini" form="toplu">Seçilen yeni siparişleri hazırlamaya al</button></div> : null}
         {list.length ? <div className="lv-selbar" role="group" aria-label="Seçilen siparişler"><PrintLabels label="Kargo etiketi" /><PrintSelected label="Paketleme fişi" />{list.some((o) => o.status === "PAID") ? <button className="mini primary" form="toplu">Hazırlamaya al</button> : null}</div> : null}
-        <Pager base="/admin/siparisler" page={page} pages={Math.ceil(total / PER)} params={{ sekme: tab.key, q: sp.q, test: sp.test }} />
+        <Pager base="/admin/siparisler" page={page} pages={Math.ceil(total / PER)} params={{ sekme: tab.key, q: sp.q }} />
         <p className="small muted">Yeni siparişler, ödemesi ödeme kuruluşu tarafından onaylandıktan sonra burada görünür. İşlem bekleyen siparişlerde en eski sipariş en üsttedir. İptal edilen siparişlerin stokları geri eklenir; kargoya geçişte takip numarası gerekir.</p>
       </Panel>
     </>

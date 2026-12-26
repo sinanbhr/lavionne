@@ -11,7 +11,7 @@ import { OrderAlerts } from "@/components/admin/OrderAlerts";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireStaffPage();
-  const [brand, newOrders, lastPaid] = await Promise.all([getSetting("brand"), db.order.count({ where: { status: "PAID" } }), db.order.findFirst({ where: { paidAt: { not: null } }, orderBy: { paidAt: "desc" }, select: { paidAt: true } })]);
+  const [brand, newOrders, lastPaid] = await Promise.all([getSetting("brand"), db.order.count({ where: { status: "PAID", isTest: false } }), db.order.findFirst({ where: { paidAt: { not: null }, isTest: false }, orderBy: { paidAt: "desc" }, select: { paidAt: true } })]);
   const canOrders = can(ctx.staff.role, ctx.staff.permissions, "orders");
   const modules = ADMIN_MODULES.filter((m) => can(ctx.staff.role, ctx.staff.permissions, m.perm)).map((m) => ({ key: m.key, label: m.label, group: m.group }));
   return (
