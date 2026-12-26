@@ -10,13 +10,14 @@ export function Panel({ title, actions, children }: { title: string; actions?: R
   );
 }
 
-export function Table({ head, rows, empty = "Henüz kayıt yok." }: { head: string[]; rows: ReactNode[][]; empty?: string }) {
+/** Masaüstünde tablo; telefonda her satır, sütun adları etiket olacak şekilde karta dönüşür (app.css → "telefon düzeni"). */
+export function Table({ head, rows, empty = "Henüz kayıt yok.", compact }: { head: string[]; rows: ReactNode[][]; empty?: string; /** Telefonda etiketsiz, tek-iki satırlık kart */ compact?: boolean }) {
   if (!rows.length) return <div className="empty">{empty}</div>;
   return (
     <div className="tablewrap">
-      <table className="vtable">
+      <table className={`vtable lv-cards${compact ? " lv-compact" : ""}`}>
         <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={head[j] && !/^İşlem(ler)?$/.test(head[j]) ? head[j] : undefined}>{c === null || c === undefined || c === "" || c === false ? null : <div className="lv-v">{c}</div>}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );

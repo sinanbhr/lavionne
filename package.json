@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "mkdir -p test-results && node tests/e2e/admin.mjs && node tests/e2e/flow.mjs && node tests/e2e/resp.mjs && node tests/e2e/a11y.mjs",
+    "test:e2e": "mkdir -p test-results && node tests/e2e/admin.mjs && node tests/e2e/mobil-panel.mjs && node tests/e2e/flow.mjs && node tests/e2e/resp.mjs && node tests/e2e/a11y.mjs",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",

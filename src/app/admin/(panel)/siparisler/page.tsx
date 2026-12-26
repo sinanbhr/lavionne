@@ -41,7 +41,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <AdminHeader title="Siparişler" sp={sp} />
-      <div className="stats">
+      <div className="stats lv-tabbed">
         <Link className="stat lv-statlink" href={keep({ sekme: "yeni", sayfa: undefined })}><span>Yeni (hazırlanmayı bekliyor)</span><strong>{counts.yeni}</strong></Link>
         <Link className="stat lv-statlink" href={keep({ sekme: "hazirlaniyor", sayfa: undefined })}><span>Hazırlanıyor</span><strong>{counts.hazirlaniyor}</strong></Link>
         <Link className="stat lv-statlink" href={keep({ sekme: "kargoda", sayfa: undefined })}><span>Kargoda</span><strong>{counts.kargoda}</strong></Link>
@@ -56,7 +56,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
         ))}
       </nav>
 
-      <Panel title={tab.label} actions={<><PrintLabels /><PrintSelected /><a className="mini" href={`/admin/export/siparisler?${qs}`}>CSV dışa aktar</a></>}>
+      <Panel title={tab.label} actions={<><span className="lv-desk"><PrintLabels /><PrintSelected /></span><a className="mini" href={`/admin/export/siparisler?${qs}`}>CSV dışa aktar</a></>}>
         <form className="lv-ordtools" method="get">
           <input type="hidden" name="sekme" value={tab.key} />
           <input name="q" defaultValue={sp.q} placeholder="Sipariş no, müşteri, e-posta, telefon veya takip no" aria-label="Sipariş ara" />
@@ -67,7 +67,7 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
         <form id="toplu" action={bulkPrepare}><input type="hidden" name="_back" value={back} /></form>
         {list.length ? (
           <div className="tablewrap">
-            <table className="vtable lv-ordtable">
+            <table className="vtable lv-ordtable lv-ordcards">
               <thead><tr><th><SelectAll /></th><th>Sipariş</th><th>Müşteri</th><th>Ürünler</th><th>Tutar</th><th>Durum</th><th>İşlem</th></tr></thead>
               <tbody>
                 {list.map((o) => {
@@ -78,22 +78,22 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
                   const ship = o.shipments[0];
                   return (
                     <tr key={o.id} className={o.status === "PAID" ? "lv-new" : undefined}>
-                      <td><input type="checkbox" name="ids" value={o.id} form="toplu" aria-label={`${o.number} seç`} /></td>
-                      <td><Link href={`/admin/siparisler/${o.id}`}><strong>{o.number}</strong></Link>{o.isTest ? <> <Pill>TEST</Pill></> : null}<br /><small>{tr(o.placedAt)}</small></td>
-                      <td>{o.customer.name}<br /><small>{city || o.customer.email}</small></td>
-                      <td>
+                      <td className="c-sel"><input type="checkbox" name="ids" value={o.id} form="toplu" aria-label={`${o.number} seç`} /></td>
+                      <td className="c-no"><Link className="lv-cardlink" href={`/admin/siparisler/${o.id}`}><strong>{o.number}</strong></Link>{o.isTest ? <> <Pill>TEST</Pill></> : null}<br /><small>{tr(o.placedAt)}</small></td>
+                      <td className="c-cust">{o.customer.name}<br /><small>{city || o.customer.email}</small></td>
+                      <td className="c-items">
                         <div className="tableproduct">
                           {first?.imageUrl ? <img src={first.imageUrl} alt="" /> : null}
                           <div>{first ? <>{first.productName}{first.variantName !== "Standart" ? ` · ${first.variantName}` : ""} × {first.quantity}</> : "—"}<br /><small>{o.items.length > 1 ? `+${o.items.length - 1} ürün · ` : ""}{qty} adet</small></div>
                         </div>
                       </td>
-                      <td>{formatTRY(o.totalKurus)}</td>
-                      <td>
+                      <td className="c-total">{formatTRY(o.totalKurus)}</td>
+                      <td className="c-state">
                         <Pill tone={tone(o.status)}>{ORDER_LABELS[o.status]}</Pill>
                         {w.text ? <><br /><small className={w.late ? "lv-late" : "muted"}>{w.text} bekliyor</small></> : null}
                         {ship ? <><br /><small>{carrierName(ship.carrier)} · {ship.trackingNo}</small></> : null}
                       </td>
-                      <td>
+                      <td className="c-act">
                         {o.status === "PAID" ? (
                           <form action={prepare}><input type="hidden" name="_back" value={back} /><input type="hidden" name="orderId" value={o.id} /><button className="mini primary">Hazırlamaya al</button></form>
                         ) : o.status === "PREPARING" ? (
@@ -109,7 +109,8 @@ export default async function Orders({ searchParams }: { searchParams: SP }) {
             </table>
           </div>
         ) : <div className="empty">{sp.q ? "Aramanızla eşleşen sipariş yok." : `"${tab.label}" durumunda sipariş yok.`}</div>}
-        {list.some((o) => o.status === "PAID") ? <div className="btnrow" style={{ marginTop: 12 }}><button className="mini" form="toplu">Seçilen yeni siparişleri hazırlamaya al</button></div> : null}
+        {list.some((o) => o.status === "PAID") ? <div className="btnrow lv-desk" style={{ marginTop: 12 }}><button className="mini" form="toplu">Seçilen yeni siparişleri hazırlamaya al</button></div> : null}
+        {list.length ? <div className="lv-selbar" role="group" aria-label="Seçilen siparişler"><PrintLabels label="Kargo etiketi" /><PrintSelected label="Paketleme fişi" />{list.some((o) => o.status === "PAID") ? <button className="mini primary" form="toplu">Hazırlamaya al</button> : null}</div> : null}
         <Pager base="/admin/siparisler" page={page} pages={Math.ceil(total / PER)} params={{ sekme: tab.key, q: sp.q, test: sp.test }} />
         <p className="small muted">Yeni siparişler, ödemesi ödeme kuruluşu tarafından onaylandıktan sonra burada görünür. İşlem bekleyen siparişlerde en eski sipariş en üsttedir. İptal edilen siparişlerin stokları geri eklenir; kargoya geçişte takip numarası gerekir.</p>
       </Panel>

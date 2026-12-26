@@ -118,16 +118,16 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         <li className={o.status === "CANCELLED" || o.status === "REFUNDED" || o.status === "PARTIALLY_REFUNDED" ? "current" : ""}>{o.status === "CANCELLED" ? "İptal edildi" : o.status === "REFUNDED" ? "İade edildi" : o.status === "PARTIALLY_REFUNDED" ? "Kısmi iade" : "İptal / iade yok"}{o.cancelledAt ? <small>{tr(o.cancelledAt)}</small> : null}</li>
       </ol>
 
-      <div className="lv-ordgrid">
+      <div className="lv-ordgrid lv-orddetail">
         <div>
-          <section className="panel vpanel lv-next"><div className="phead"><h3>Sıradaki adım</h3></div>{nextStep}</section>
+          <section className="panel vpanel lv-next" id={o.status === "PREPARING" ? "kargo" : undefined}><div className="phead"><h3>Sıradaki adım</h3></div>{nextStep}</section>
 
           <Panel title={`Ürünler (${o.items.reduce((s, i) => s + i.quantity, 0)} adet)`}>
-            <div className="tablewrap"><table className="vtable"><thead><tr><th>Ürün</th><th>Adet</th><th>Birim</th><th>Tutar</th></tr></thead><tbody>
+            <div className="tablewrap"><table className="vtable lv-itemcards"><thead><tr><th>Ürün</th><th>Adet</th><th>Birim</th><th>Tutar</th></tr></thead><tbody>
               {o.items.map((i) => (
                 <tr key={i.id}>
                   <td><div className="tableproduct">{i.imageUrl ? <img src={i.imageUrl} alt="" /> : null}<div><strong>{i.productName}</strong>{i.variantName !== "Standart" ? ` · ${i.variantName}` : ""}<br /><small>{i.sku}{i.refundedQty ? ` · ${i.refundedQty} adet iade` : ""}</small></div></div></td>
-                  <td>{i.quantity}</td><td>{formatTRY(i.unitPriceKurus)}{i.discountKurus ? <><br /><small>−{formatTRY(i.discountKurus)}</small></> : null}</td><td>{formatTRY(i.lineTotalKurus)}</td>
+                  <td data-label="Adet">{i.quantity}</td><td data-label="Birim">{formatTRY(i.unitPriceKurus)}{i.discountKurus ? <><br /><small>−{formatTRY(i.discountKurus)}</small></> : null}</td><td data-label="Tutar">{formatTRY(i.lineTotalKurus)}</td>
                 </tr>
               ))}
             </tbody></table></div>
@@ -143,7 +143,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           </Panel>
 
           <Panel title="Kargo">
-            <div id="kargo" />
+            {o.status === "PREPARING" ? null : <div id="kargo" />}
             {o.shipments.length ? o.shipments.map((s) => (
               <div key={s.id} className="review">
                 <strong>{carrierName(s.carrier)}</strong> · {s.trackingNo} · <Pill>{SHIPMENT_LABELS[s.status]}</Pill> {s.isReturn ? <Pill>İade gönderisi</Pill> : null} {s.mode === "manual" ? <small className="muted">manuel takip</small> : null}

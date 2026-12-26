@@ -5,6 +5,7 @@ import { getSetting } from "@/lib/settings";
 import { db } from "@/lib/db";
 import { staffLogout } from "../actions-auth";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { MobileNav } from "@/components/admin/MobileNav";
 import { appEnv } from "@/lib/env";
 import { OrderAlerts } from "@/components/admin/OrderAlerts";
 
@@ -21,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link className="sidebar-link" href="/">← Mağazaya dön</Link>
         <form action={staffLogout}><button type="submit">Çıkış yap ({ctx.staff.name})</button></form>
       </aside>
+      <MobileNav modules={modules} newOrders={newOrders} logo={brand.logoAdmin} logoAlt={brand.logoAlt} footer={<><Link href="/">← Mağazaya dön</Link><form action={staffLogout}><button type="submit">Çıkış yap ({ctx.staff.name})</button></form></>} />
       <main className="adminmain">
         {appEnv() !== "production" ? <p className="demoNote" style={{ marginTop: 0 }}><strong>{appEnv().toUpperCase()}</strong> ortamı · Ödeme, fatura ve mesaj sağlayıcıları test/sandbox modunda olabilir.</p> : null}
         {canOrders ? <OrderAlerts since={(lastPaid?.paidAt ?? new Date(0)).toISOString()} /> : null}
