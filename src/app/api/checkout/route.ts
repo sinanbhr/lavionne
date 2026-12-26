@@ -6,9 +6,6 @@ import { HttpError } from "@/lib/admin-auth";
 import { cartView } from "@/lib/services/cart";
 import { createOrderFromCart } from "@/lib/services/orders";
 import { activeProvider, resumePayment, startPayment } from "@/lib/services/payments";
-import { queueMessage } from "@/lib/services/notify";
-import { formatTRY } from "@/lib/money";
-import { siteUrl } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { ATTR_COOKIE, gaClientIdFromCookie, parseAttributionCookie } from "@/lib/attribution";
@@ -69,7 +66,7 @@ export const POST = route(async (req) => {
   // Sepeti boşalt (sipariş rezervasyonu stoğu tutuyor)
   if (cart.cartId) await db.cartItem.deleteMany({ where: { cartId: cart.cartId } });
   await db.cart.updateMany({ where: { id: cart.cartId ?? "" }, data: { couponCode: null } });
-  await queueMessage({ channel: "EMAIL", templateKey: "order", to: c.email, vars: { ad: c.name, siparisNo: order.number, tutar: formatTRY(order.totalKurus), link: `${siteUrl()}/hesabim/siparisler/${order.number}` }, dedupeKey: `order:${order.id}` });
+  // "Siparişiniz alındı" e-postası ödeme ONAYLANDIKTAN sonra gider (confirmPayment → payment_success); kart hatasında müşteriye sipariş onayı gitmez.
   const pay = await startPayment(order.id, ip);
   if (!pay.ok) throw new HttpError(502, `Ödeme başlatılamadı: ${pay.error}. Siparişiniz kaydedildi; hesabınızdan tekrar deneyebilirsiniz.`);
   return ok({ orderNumber: order.number, redirectUrl: pay.redirectUrl ?? `/odeme/sonuc?siparis=${order.number}` });

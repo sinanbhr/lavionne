@@ -80,6 +80,12 @@ describe("sipariş ve ödeme", () => {
     await expireReservation(order.id);
     expect((await db.productVariant.findUniqueOrThrow({ where: { id: variant.id } })).reserved).toBe(0);
     expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe("CANCELLED");
+    // Müşteriye: ödeme başarısız + iptal e-postası; "siparişiniz alındı / ödeme onaylandı" e-postası GİTMEZ
+    const keys = (await db.outboundMessage.findMany({ where: { channel: "EMAIL" } })).map((m) => m.templateKey).sort();
+    expect(keys).toContain("payment_failed");
+    expect(keys).toContain("cancel");
+    expect(keys).not.toContain("order");
+    expect(keys).not.toContain("payment_success");
   });
 
   it("ödenmiş sipariş iptali stoğu ve kupon kullanımını geri alır", async () => {

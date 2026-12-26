@@ -217,13 +217,14 @@ export async function releaseReservations(orderId: string, tx: Tx, reason: strin
 
 export async function expireReservation(orderId: string) {
   await db.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { id: orderId } });
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { customer: true } });
     if (!order || !["PENDING_PAYMENT", "PAYMENT_FAILED"].includes(order.status)) return;
     const pending = await tx.payment.findFirst({ where: { orderId, status: "SUCCEEDED" } });
     if (pending) return;
     await releaseReservations(orderId, tx, "Ödeme süresi doldu");
     await tx.order.update({ where: { id: orderId }, data: { status: "CANCELLED", cancelledAt: new Date() } });
     await tx.orderEvent.create({ data: { orderId, kind: "status", from: order.status, to: "CANCELLED", message: "Ödeme süresi dolduğu için rezervasyon bırakıldı", actor: "system" } });
+    await queueMessage({ channel: "EMAIL", templateKey: "cancel", to: order.customer.email, vars: { ad: order.customer.name, siparisNo: order.number }, dedupeKey: `cancel:${orderId}` }, tx);
   });
 }
 

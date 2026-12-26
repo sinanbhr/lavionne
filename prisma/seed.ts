@@ -25,6 +25,8 @@ async function base() {
   for (const t of DEFAULT_TEMPLATES) {
     await db.messageTemplate.upsert({ where: { key_channel: { key: t.key, channel: t.channel } }, create: { key: t.key, channel: t.channel, name: t.name, subject: t.subject, body: t.body, marketing: !!t.marketing }, update: {} });
   }
+  // Eski varsayılan konu satırı (panelden değiştirilmemişse) yenisiyle güncellenir
+  await db.messageTemplate.updateMany({ where: { key: "payment_success", channel: "EMAIL", subject: "Ödemeniz onaylandı · {{siparisNo}}" }, data: { subject: "Siparişiniz alındı, ödemeniz onaylandı · {{siparisNo}}" } });
   for (const p of LEGAL) {
     await db.page.upsert({ where: { key: p.key }, create: { ...p, status: "PUBLISHED", legalDraft: true, version: "taslak-2026-12", noindex: true }, update: {} });
   }
