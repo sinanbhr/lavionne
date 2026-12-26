@@ -7,7 +7,7 @@ await p.goto(`${B}/admin/giris`);
 await p.fill("input[type=email], input[name=email]", "admin@lavionne.test"); await p.fill("input[type=password]", "Lavionne-dev-2026");
 await Promise.all([p.waitForURL((u) => !/admin\/giris/.test(u.toString())), p.click("button[type=submit], form button")]);
 await p.goto(`${B}/admin/urunler`);
-const bx = await p.locator(".lv-qstock .mini").first().boundingBox();
+const bx = await p.locator(".lv-qstock .mini:not(.lv-step)").first().boundingBox();
 await p.locator(".lv-qstock").first().scrollIntoViewIfNeeded(); await p.screenshot({ path: "/tmp/hizli-stok.png" });
 await p.goto(`${B}/`); const home = await p.content();
 console.log(JSON.stringify({ ekle: bx, circleHome: (home.match(/Circle/g) || []).length }));

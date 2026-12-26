@@ -45,7 +45,7 @@ export default async function Settings({ searchParams }: { searchParams: SP }) {
     <>
       <AdminHeader title="Yetkiler ve ayarlar" sp={sp} desc={`Ortam: ${appEnv()}. Entegrasyon bilgileri "Entegrasyon bilgileri" ekranından girilir ve şifreli saklanır.`} />
       <Panel title="Entegrasyon durumu" actions={<Link className="mini primary" href="/admin/yetkiler/entegrasyonlar">Bilgileri gir / düzenle</Link>}>
-        <Table head={["Entegrasyon", "Durum", "Gerekenler", ""]} rows={integrations.map(([k, ok, n, id]) => [k, <Pill key="s" tone={ok ? "ok" : "bad"}>{ok ? "Tanımlı" : "Eksik"}</Pill>, n, id ? <Link key="l" className="mini" href={`/admin/yetkiler/entegrasyonlar#${id}`}>{ok ? "Düzenle" : "Gir"}</Link> : ""])} />
+        <Table compact head={["Entegrasyon", "Durum", "Gerekenler", ""]} rows={integrations.map(([k, ok, n, id]) => [k, <Pill key="s" tone={ok ? "ok" : "bad"}>{ok ? "Tanımlı" : "Eksik"}</Pill>, n, id ? <Link key="l" className="mini" href={`/admin/yetkiler/entegrasyonlar#${id}`}>{ok ? "Düzenle" : "Gir"}</Link> : ""])} />
       </Panel>
       <Panel title="Ödeme sağlayıcısı">
         <form className="btnrow" action={savePaymentProvider}>
@@ -78,7 +78,7 @@ export default async function Settings({ searchParams }: { searchParams: SP }) {
           </form>
         </details>
         <h4 style={{ marginTop: 18 }}>Rol yetkileri</h4>
-        <Table head={["Rol", "Erişebildiği modüller"]} rows={Object.entries(ROLE_PERMISSIONS).map(([r, perms]) => [ROLE_LABELS[r as keyof typeof ROLE_LABELS], ADMIN_MODULES.filter((m) => perms.includes(m.perm)).map((m) => m.label).join(", ")])} />
+        <Table compact head={["Rol", "Erişebildiği modüller"]} rows={Object.entries(ROLE_PERMISSIONS).map(([r, perms]) => [ROLE_LABELS[r as keyof typeof ROLE_LABELS], ADMIN_MODULES.filter((m) => perms.includes(m.perm)).map((m) => m.label).join(", ")])} />
       </Panel>
       <div className="grid2">
         <Panel title="Şirket bilgileri (yasal metinler ve faturada kullanılır)">

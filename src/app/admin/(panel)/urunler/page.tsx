@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/admin-auth";
 import { formatTRY } from "@/lib/money";
 import { EXTRA_SORTS, PRODUCT_TABS, SORTS, marginOf, productCounts, productTabOf, productWhere, soldByProduct } from "@/lib/services/product-admin";
+import { StockStep } from "@/components/admin/StockStep";
 import { AdminHeader } from "@/components/admin/Header";
 import { Pager, Panel, Pill, Stat, type SP } from "@/components/admin/ui";
 import { SelectAll } from "@/components/admin/OrderBulk";
@@ -41,7 +42,7 @@ export default async function Products({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <AdminHeader title="Ürünler ve stok" sp={sp} />
-      <div className="stats">
+      <div className="stats lv-tabbed">
         <Link className="stat lv-statlink" href={keep({ sekme: "yayinda", sayfa: undefined })}><span>Yayında</span><strong>{counts.yayinda}</strong></Link>
         <Link className="stat lv-statlink" href={keep({ sekme: "kritik", sayfa: undefined })}><span>Kritik stok</span><strong className={counts.kritik ? "lv-late" : undefined}>{counts.kritik}</strong></Link>
         <Link className="stat lv-statlink" href={keep({ sekme: "tukendi", sayfa: undefined })}><span>Tükendi</span><strong className={counts.tukendi ? "lv-late" : undefined}>{counts.tukendi}</strong></Link>
@@ -66,7 +67,7 @@ export default async function Products({ searchParams }: { searchParams: SP }) {
         <form id="toplu-urun" action={bulkProducts}><input type="hidden" name="_back" value={back} /></form>
         {list.length ? (
           <div className="tablewrap">
-            <table className="vtable lv-ordtable">
+            <table className="vtable lv-ordtable lv-prodcards">
               <thead><tr><th><SelectAll form="toplu-urun" /></th><th>Ürün</th><th>Fiyat</th><th>Marj</th><th>Stok (satılabilir)</th><th>30 gün satış</th><th>Durum</th><th>Hızlı stok</th></tr></thead>
               <tbody>
                 {list.map((p) => {
@@ -79,26 +80,26 @@ export default async function Products({ searchParams }: { searchParams: SP }) {
                   const m = v0 ? marginOf(v0.salePriceKurus ?? v0.priceKurus, v0.costKurus, p.taxRateBps) : null;
                   return (
                     <tr key={p.id}>
-                      <td><input type="checkbox" name="ids" value={p.id} form="toplu-urun" aria-label={`${p.name} seç`} /></td>
-                      <td>
+                      <td className="c-sel"><input type="checkbox" name="ids" value={p.id} form="toplu-urun" aria-label={`${p.name} seç`} /></td>
+                      <td className="c-prod">
                         <div className="tableproduct">{p.images[0] ? <img src={p.images[0].media.url} alt="" /> : <span className="lv-noimg" aria-hidden>—</span>}
-                          <div><Link href={`/admin/urunler/${p.id}`}><strong>{p.name}</strong></Link>{p.featured ? <> <Pill>Öne çıkan</Pill></> : null}{p.isDemo ? <> <Pill>DEMO</Pill></> : null}<br /><small>{p.category?.name ?? "Kategorisiz"} · {p.variants.length > 1 ? `${p.variants.length} varyant` : v0?.sku}</small></div>
+                          <div><Link className="lv-cardlink" href={`/admin/urunler/${p.id}`}><strong>{p.name}</strong></Link>{p.featured ? <> <Pill>Öne çıkan</Pill></> : null}{p.isDemo ? <> <Pill>DEMO</Pill></> : null}<br /><small>{p.category?.name ?? "Kategorisiz"} · {p.variants.length > 1 ? `${p.variants.length} varyant` : v0?.sku}</small></div>
                         </div>
                       </td>
-                      <td>{prices.length ? (min === max ? formatTRY(min) : `${formatTRY(min)} – ${formatTRY(max)}`) : "—"}{v0?.salePriceKurus ? <><br /><small><s>{formatTRY(v0.priceKurus)}</s></small></> : null}</td>
-                      <td>{p.variants.length > 1 && m != null ? <small>{pct(m)}*</small> : pct(m)}</td>
-                      <td>
+                      <td className="c-price">{prices.length ? (min === max ? formatTRY(min) : `${formatTRY(min)} – ${formatTRY(max)}`) : "—"}{v0?.salePriceKurus ? <><br /><small><s>{formatTRY(v0.priceKurus)}</s></small></> : null}</td>
+                      <td className="c-margin" data-label="Marj">{p.variants.length > 1 && m != null ? <small>{pct(m)}*</small> : pct(m)}</td>
+                      <td className="c-stock" data-label="Stok">
                         <Pill tone={avail <= 0 ? "bad" : low ? "bad" : "ok"}>{avail <= 0 ? "Tükendi" : avail}</Pill>
                         {low && avail > 0 ? <><br /><small className="lv-late">Kritik</small></> : null}
                         {p.variants.length > 1 ? <><br /><small className="muted">{act.map((v) => `${v.name}: ${v.stock - v.reserved}`).join(" · ")}</small></> : null}
                       </td>
-                      <td>{sold.get(p.id) ?? 0}</td>
-                      <td><Pill tone={p.status === "PUBLISHED" ? "ok" : undefined}>{STATUS_LABEL[p.status]}</Pill></td>
-                      <td>
+                      <td className="c-sold" data-label="30 gün satış">{sold.get(p.id) ?? 0}</td>
+                      <td className="c-state"><Pill tone={p.status === "PUBLISHED" ? "ok" : undefined}>{STATUS_LABEL[p.status]}</Pill></td>
+                      <td className="c-act">
                         {p.variants.length === 1 && v0 ? (
                           <form action={quickStock} className="lv-qstock">
                             <input type="hidden" name="_back" value={back} /><input type="hidden" name="variantId" value={v0.id} />
-                            <input name="delta" type="number" placeholder="+/−" aria-label={`${p.name} stok değişimi`} required />
+                            <StockStep by={-1} /><input name="delta" type="number" placeholder="+/−" aria-label={`${p.name} stok değişimi`} required /><StockStep by={1} />
                             <button className="mini">Ekle</button>
                           </form>
                         ) : <Link className="mini" href={`/admin/urunler/${p.id}#varyantlar`}>Varyantlar</Link>}

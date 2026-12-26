@@ -40,7 +40,7 @@ export default async function Messaging({ searchParams }: { searchParams: SP }) 
       {!emailConfigured() ? <div className="admin-flash err" role="note">SMTP tanımlı olmadığı için e-postalar gerçekten gönderilmez; geliştirme/staging ortamında “Test kaydı” olarak işaretlenir.</div> : null}
       <div className="grid2">
         <Panel title="Şablonlar">
-          <Table head={["Şablon", "Kanal", "Durum"]} rows={templates.map((t) => [
+          <Table compact head={["Şablon", "Kanal", "Durum"]} rows={templates.map((t) => [
             <a key="n" href={`/admin/iletisim?sablon=${t.key}:${t.channel}`}>{t.name}</a>, t.channel === "EMAIL" ? "E-posta" : "SMS",
             <span key="s"><Pill tone={t.active ? "ok" : "bad"}>{t.active ? "Aktif" : "Pasif"}</Pill>{t.marketing ? <> <Pill>Ticari</Pill></> : null}{t.customized ? <> <Pill>Düzenlendi</Pill></> : null}</span>,
           ])} />

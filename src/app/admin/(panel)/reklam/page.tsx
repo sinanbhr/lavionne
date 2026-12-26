@@ -103,7 +103,7 @@ export default async function AdsReport({ searchParams }: { searchParams: SP }) 
       </Panel>
 
       <Panel title="Dönüşüm takibi durumu" actions={<a className="mini" href="/admin/export/ads-donusumleri">Google Ads dönüşüm dosyası (CSV)</a>}>
-        <Table head={["Bileşen", "Durum", "Ayrıntı"]} rows={status.map(([n, okk, d]) => [n, <Pill key="s" tone={okk ? "ok" : "bad"}>{okk ? "Hazır" : "Bağlı değil"}</Pill>, d])} />
+        <Table compact head={["Bileşen", "Durum", "Ayrıntı"]} rows={status.map(([n, okk, d]) => [n, <Pill key="s" tone={okk ? "ok" : "bad"}>{okk ? "Hazır" : "Bağlı değil"}</Pill>, d])} />
         <p className="small muted">Çevrimdışı dönüşüm dosyası, PayTR tarafından doğrulanmış ve gclid ile gelen gerçek (test olmayan) siparişleri içerir; değerler iadeler düşülerek gönderilir. Google Ads → Hedefler → Dönüşümler → Yükleme ekranından elle veya zamanlanmış olarak içe aktarılır.</p>
       </Panel>
     </>

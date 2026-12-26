@@ -63,7 +63,7 @@ export default async function Seo({ searchParams }: { searchParams: SP }) {
       <AdminHeader title="SEO yönetimi" sp={sp} desc={`Ortam: ${env}. ${indexingAllowed() ? "Site indekslemeye açık." : "Bu ortam arama motorlarına kapalı (noindex + robots Disallow)."}`} />
       <div className="stats"><Stat label="İndekslenebilir ürün" value={products.filter((p) => !p.noindex).length} /><Stat label="Yayındaki yazı" value={posts.length} /><Stat label="Aktif 301" value={redirects.length} /><Stat label="SEO uyarısı" value={issues.length} /></div>
       <Panel title="Yayına hazırlık kontrol listesi">
-        <Table head={["Kontrol", "Durum", "Not"]} rows={checklist.map(([k, ok, n]) => [k, k === "Search Console doğrulama"
+        <Table compact head={["Kontrol", "Durum", "Not"]} rows={checklist.map(([k, ok, n]) => [k, k === "Search Console doğrulama"
           ? <Pill key="s" tone={g.tone === "ok" ? "ok" : g.tone === "bad" ? "bad" : undefined}>{g.tone === "ok" ? "Doğrulandı (API)" : g.tone === "info" ? "Bildirildi" : g.tone === "warn" ? "Kontrol edin" : "Eksik"}</Pill>
           : <Pill key="s" tone={ok ? "ok" : "bad"}>{ok ? "Hazır" : "Eksik"}</Pill>, n])} />
       </Panel>
