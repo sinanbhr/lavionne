@@ -21,7 +21,7 @@ export default async function Finance({ searchParams }: { searchParams: SP }) {
   const page = Math.max(1, Number(sp.sayfa ?? 1) || 1);
   const where: Prisma.InvoiceWhereInput = sp.durum && L[sp.durum] ? { status: sp.durum } : {};
   const [inv, tax, m30, total, list, refunds, provider, pending] = await Promise.all([
-    getSetting("invoice"), getSetting("tax"), (() => { const r = resolveRange({ donem: "30" }); return dashboard(r.from, r.to, sp.test === "1"); })(),
+    getSetting("invoice"), getSetting("tax"), (() => { const r = resolveRange({ donem: "30" }); return dashboard(r.from, r.to, false); })(),
     db.invoice.count({ where }),
     db.invoice.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER, take: PER, include: { order: true } }),
     db.refund.findMany({ orderBy: { createdAt: "desc" }, take: 15, include: { order: true } }),
@@ -39,7 +39,7 @@ export default async function Finance({ searchParams }: { searchParams: SP }) {
         <Stat label="Net satış" value={formatTRY(m30.net)} />
         <Stat label="Brüt kâr (maliyet girilmiş ürünler)" value={formatTRY(m30.grossProfit)} />
       </div>
-      <p className="small muted">{sp.test === "1" ? <Link href="/admin/finans">Test siparişlerini hariç tut</Link> : <Link href="/admin/finans?test=1">Test siparişlerini dahil et</Link>} · Demo kayıtlar her zaman hariçtir.</p>
+      <p className="small muted">Yalnızca gerçek siparişler gösterilir.</p>
       <Panel title="Faturalar" actions={<>{Object.entries(L).map(([k, v]) => <a key={k} className="mini" href={`/admin/finans?durum=${k}`}>{v}</a>)}</>}>
         <Table head={["Tarih", "Sipariş", "Tür", "No", "Tutar", "Mod", "Durum", ""]} rows={list.map((i) => [
           i.createdAt.toLocaleString("tr-TR"), <Link key="o" href={`/admin/siparisler/${i.orderId}`}>{i.order.number}</Link>, i.kind, i.number ?? "—", formatTRY(i.totalKurus),

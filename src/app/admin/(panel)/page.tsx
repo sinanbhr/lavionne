@@ -42,7 +42,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const { staff } = await requireStaffPage("dashboard");
   const sp = await searchParams;
   const r = resolveRange(sp);
-  const includeTest = sp.test === "1";
+  const includeTest = false; // Panel yalnızca gerçek siparişleri gösterir (test seçeneği kaldırıldı)
   const t = includeTest ? "&test=1" : "";
   const keep = r.key === "ozel" ? `bas=${r.bas}&bit=${r.bit}` : `donem=${r.key}`;
   const [x, recent] = await Promise.all([
@@ -73,19 +73,17 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           {PRESETS.map(([k, l]) => <Link key={k} className={`x-chip${k === r.key ? " on" : ""}`} href={`/admin?donem=${k}${t}`} aria-current={k === r.key ? "true" : undefined}>{l}</Link>)}
         </nav>
         <div className="x-period-tools">
-          <Link className={`x-chip${includeTest ? " on" : ""}`} href={`/admin?${keep}${includeTest ? "" : "&test=1"}`}>{includeTest ? "✓ Test siparişleri dahil" : "Test siparişlerini dahil et"}</Link>
           <details className="x-custom" open={r.key === "ozel"}>
             <summary className={r.key === "ozel" ? "on" : undefined}>Özel tarih</summary>
             <form method="get" action="/admin">
               <label>Başlangıç <input type="date" name="bas" defaultValue={r.bas} max={r.bit} required /></label>
               <label>Bitiş <input type="date" name="bit" defaultValue={r.bit} required /></label>
-              {includeTest ? <input type="hidden" name="test" value="1" /> : null}
               <button className="mini primary">Uygula</button>
             </form>
           </details>
         </div>
       </div>
-      <p className="muted small" style={{ margin: "8px 0 0" }}>Gösterilen dönem: <strong>{r.label}</strong>{includeTest ? " · test siparişleri dahil" : " · test siparişleri hariç"}</p>
+      <p className="muted small" style={{ margin: "8px 0 0" }}>Gösterilen dönem: <strong>{r.label}</strong></p>
 
       <section className="x-section">
         <h3 className="x-h">{openTodos ? `Bugün ilgilenmeniz gerekenler` : "Bugün her şey yolunda"}</h3>
@@ -101,7 +99,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
 
       <section className="x-section">
         <h3 className="x-h">Dönemin özeti</h3>
-        {empty ? <p className="x-empty">Bu dönemde ödenmiş sipariş yok.{includeTest ? "" : " Test siparişlerini görmek için “Test siparişlerini dahil et”e basın."}</p> : null}
+        {empty ? <p className="x-empty">Bu dönemde ödenmiş sipariş yok.</p> : null}
         <div className="x-kpis">
           <Kpi label="Net satış" value={formatTRY(cur.net)} delta={<Delta cur={cur.net} prev={prev.net} />} spark={<Sparkline values={salesSeries} label="Günlük satış eğilimi" />} hint={`Brüt ${formatTRY(cur.gross)} · iade ${formatTRY(cur.refunded)}`} href="/admin/finans" />
           <Kpi label="Ödenen sipariş" value={cur.count.toLocaleString("tr-TR")} delta={<Delta cur={cur.count} prev={prev.count} />} spark={<Sparkline values={ordersSeries} label="Günlük sipariş eğilimi" />} hint={cur.cancelled ? `${cur.cancelled} ödeme sonrası iptal` : "Ödeme sonrası iptal yok"} href="/admin/siparisler" />

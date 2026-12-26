@@ -30,7 +30,7 @@ export default async function AdsReport({ searchParams }: { searchParams: SP }) 
   await loadSecrets();
   const sp = await searchParams;
   const { custom, days, to, from, today } = range(sp);
-  const includeTest = sp.test === "1";
+  const includeTest = false; // yalnızca gerçek siparişler
   const [rep, seo, company, spends, tracked] = await Promise.all([
     marketingReport(from, new Date(to), includeTest), getSetting("seo"), getSetting("company"),
     db.adSpend.findMany({ where: { day: spendDayRange(from, new Date(to)) }, orderBy: [{ day: "desc" }, { createdAt: "desc" }], take: 100 }),
@@ -51,11 +51,9 @@ export default async function AdsReport({ searchParams }: { searchParams: SP }) 
       <div className="small" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
         {RANGES.map((d) => <Link key={d} className={`mini${!custom && d === days ? " primary" : ""}`} href={q({ gun: String(d) })}>Son {d} gün</Link>)}
         <form method="get" action="/admin/reklam" style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-          {includeTest ? <input type="hidden" name="test" value="1" /> : null}
           <input type="date" name="bas" defaultValue={isoDay(from)} aria-label="Başlangıç" /> – <input type="date" name="bit" defaultValue={isoDay(new Date(to - 1))} aria-label="Bitiş" />
           <button className="mini">Uygula</button>
         </form>
-        {includeTest ? <Link href="/admin/reklam">Test siparişlerini hariç tut</Link> : <Link href={`/admin/reklam?test=1`}>Test siparişlerini dahil et</Link>}
       </div>
       <div className="stats">
         <Stat label="Ödenen sipariş" value={`${t.orders} (${tracked} kaynaklı)`} />
