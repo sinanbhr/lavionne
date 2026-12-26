@@ -4,7 +4,7 @@ import { abs, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { Breadcrumb } from "@/components/store/Listing";
 import { JsonLd } from "@/components/store/JsonLd";
 import { RichText } from "@/components/store/RichText";
-import { ProductCard } from "@/components/store/ProductCard";
+import { TrackedCards } from "@/components/store/ItemList";
 import { productCardInclude, publishedWhere, withRatings } from "@/lib/services/catalog";
 import { toCard } from "@/lib/services/cards";
 
@@ -41,7 +41,7 @@ export default async function BlogPostPage({ params }: { params: P }) {
       {related.length ? (
         <section className="section">
           <div className="section-head"><div><div className="eyebrow">YAZIDAKİ PARÇALAR</div><h2>İlgili ürünler.</h2></div></div>
-          <div className="products">{related.map((r) => <ProductCard key={r.id} p={toCard(r)} />)}</div>
+          <div className="products"><TrackedCards list={{ id: "blog-urunler", name: "Blog · Ürünler" }} items={related.map(toCard)} /></div>
         </section>
       ) : null}
     </div>

@@ -4,6 +4,7 @@ import { getCustomer } from "@/lib/session";
 import { formatTRY } from "@/lib/money";
 import { pageMeta } from "@/lib/seo";
 import { AdsConversionOnce, TrackOnce } from "@/components/store/Analytics";
+import { gaItem } from "@/components/store/ga";
 import { getSetting } from "@/lib/settings";
 import { ga4ServerReady } from "@/lib/services/conversions";
 import { loadSecrets } from "@/lib/secrets";
@@ -18,12 +19,20 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   const paid = ["PAID", "PREPARING", "SHIPPED", "DELIVERED"].includes(o.status);
   const seo = await getSetting("seo");
   await loadSecrets();
+  // Dönüşüm yalnızca: PayTR'nin imzalı bildirimiyle ÖDENMİŞ (PAID ve sonrası), test ödemesi olmayan, canlı ortamdaki
+  // ve daha önce basılmamış siparişte bir kez basılır. Yenileme / tekrar ziyaret / başarısız / iptal → dönüşüm yok.
+  // LV_DONUSUM_TEST=1 yalnızca yerel tarayıcı testinde kullanılır; sunucuda tanımlı değildir
+  const live = (process.env.APP_ENV ?? "development") === "production" || process.env.LV_DONUSUM_TEST === "1";
+  const claim = paid && live && !o.isTest && !o.isDemo
+    ? (await db.order.updateMany({ where: { id: o.id, webConversionAt: null }, data: { webConversionAt: new Date() } })).count === 1
+    : false;
   // Sunucu taraflı (doğrulanmış) GA4 gönderimi açıksa tarayıcıdan purchase gönderilmez; çift sayım önlenir
-  const clientPurchase = paid && !(o.gaClientId && ga4ServerReady(seo.ga4Id));
+  const clientPurchase = claim && !(o.gaClientId && ga4ServerReady(seo.ga4Id));
+  const adsSendTo = /^AW-\d+$/.test(seo.adsId ?? "") && seo.adsLabel ? `${seo.adsId}/${seo.adsLabel}` : "";
   return (
     <div className="wrap lv-page" style={{ maxWidth: 720 }}>
-      {paid && seo.adsId && seo.adsLabel ? <AdsConversionOnce sendTo={`${seo.adsId}/${seo.adsLabel}`} value={o.totalKurus / 100} transactionId={o.number} /> : null}
-      {clientPurchase ? <TrackOnce name="purchase" params={{ transaction_id: o.number, currency: "TRY", value: o.totalKurus / 100, tax: o.taxKurus / 100, shipping: o.shippingKurus / 100, items: o.items.map((i) => ({ item_id: i.sku, item_name: i.productName, price: i.unitPriceKurus / 100, quantity: i.quantity })) }} /> : null}
+      {claim && adsSendTo ? <AdsConversionOnce sendTo={adsSendTo} value={o.totalKurus / 100} transactionId={o.number} /> : null}
+      {clientPurchase ? <TrackOnce name="purchase" params={{ transaction_id: o.number, currency: "TRY", value: o.totalKurus / 100, tax: o.taxKurus / 100, shipping: o.shippingKurus / 100, ...(o.couponCode ? { coupon: o.couponCode } : {}), items: o.items.map((i) => gaItem({ sku: i.sku, name: i.productName, variant: i.variantName, priceKurus: i.unitPriceKurus, quantity: i.quantity })) }} /> : null}
       <div className="eyebrow">{o.number}</div>
       {paid ? (
         <>

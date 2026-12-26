@@ -93,7 +93,12 @@ describe("reklam kaynağı, doğrulanmış satış ve kârlılık", () => {
     expect(await sendGa4Purchase(o.id, fetcher as unknown as typeof fetch)).toBe("skipped");
     await setSetting("seo", { ga4Id: "G-TEST1234" });
     process.env.GA4_API_SECRET = "gizli-test";
+    const prevEnv = process.env.APP_ENV;
     try {
+      // Canlı olmayan ortam gerçek GA4 mülküne satın alma göndermez
+      process.env.APP_ENV = "staging";
+      expect(await sendGa4Purchase(o.id, fetcher as unknown as typeof fetch)).toBe("skipped");
+      process.env.APP_ENV = "production";
       expect(await sendGa4Purchase(o.id, fetcher as unknown as typeof fetch)).toBe("sent");
       expect(await sendGa4Purchase(o.id, fetcher as unknown as typeof fetch)).toBe("skipped"); // ikinci kez gönderilmez
       expect(fetcher).toHaveBeenCalledTimes(1);
@@ -102,7 +107,7 @@ describe("reklam kaynağı, doğrulanmış satış ve kârlılık", () => {
       const body = JSON.parse(String(init.body));
       expect(body.client_id).toBe("123.456");
       expect(body.events[0]).toMatchObject({ name: "purchase", params: { transaction_id: o.number, currency: "TRY", value: o.totalKurus / 100 } });
-    } finally { delete process.env.GA4_API_SECRET; }
+    } finally { delete process.env.GA4_API_SECRET; if (prevEnv === undefined) delete process.env.APP_ENV; else process.env.APP_ENV = prevEnv; }
   });
 
   it("rızası olmayan (client_id'siz) siparişte GA4 işi oluşturulmaz", async () => {

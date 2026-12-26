@@ -15,6 +15,8 @@ export async function sendGa4Purchase(orderId: string, fetcher: typeof fetch = f
   const order = await db.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!order || order.ga4SentAt || order.isDemo || !order.paidAt || !order.gaClientId) return "skipped";
   if (order.isTest && process.env.GA4_SEND_TEST !== "1") return "skipped";
+  // Canlı olmayan ortam (geliştirme/staging) gerçek GA4 mülküne satın alma göndermez
+  if ((process.env.APP_ENV ?? "development") !== "production" && process.env.GA4_SEND_TEST !== "1") return "skipped";
   const seo = await getSetting("seo");
   await loadSecrets();
   if (!ga4ServerReady(seo.ga4Id)) return "skipped";
@@ -27,7 +29,7 @@ export async function sendGa4Purchase(orderId: string, fetcher: typeof fetch = f
       params: {
         transaction_id: order.number, currency: order.currency, value: order.totalKurus / 100,
         tax: order.taxKurus / 100, shipping: order.shippingKurus / 100, coupon: order.couponCode ?? undefined,
-        items: order.items.map((i) => ({ item_id: i.sku, item_name: i.productName, item_variant: i.variantName, price: i.unitPriceKurus / 100, quantity: i.quantity })),
+        items: order.items.map((i) => ({ item_id: i.sku, item_name: i.productName, item_brand: "LA VIONNE", item_variant: i.variantName, price: i.unitPriceKurus / 100, quantity: i.quantity })),
       },
     }],
   };

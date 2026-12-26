@@ -1,9 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useStore } from "./StoreProvider";
-import { trackEvent } from "./Consent";
 
-export function AddToCart({ variantId, max, name, priceKurus, sku }: { variantId: string; max: number; name: string; priceKurus: number; sku: string }) {
+export function AddToCart({ variantId, max }: { variantId: string; max: number; name?: string; priceKurus?: number; sku?: string }) {
   const { addToCart, openDrawer } = useStore();
   const [qty, setQty] = useState(1);
   if (max <= 0) return <button className="btn" disabled aria-disabled="true">Tükendi</button>;
@@ -16,7 +15,6 @@ export function AddToCart({ variantId, max, name, priceKurus, sku }: { variantId
       </div>
       <button className="btn" onClick={async () => {
         await addToCart(variantId, qty);
-        trackEvent("add_to_cart", { currency: "TRY", value: (priceKurus * qty) / 100, items: [{ item_id: sku, item_name: name, price: priceKurus / 100, quantity: qty }] });
         openDrawer("cart");
       }}>Sepete ekle +</button>
     </div>

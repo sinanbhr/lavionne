@@ -85,7 +85,7 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
   const items = cart
     ? await db.cartItem.findMany({
         where: { cartId: cart.id },
-        include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1, include: { media: true } } } } } } },
+        include: { variant: { include: { product: { include: { category: { select: { name: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, include: { media: true } } } } } } },
         orderBy: { id: "asc" },
       })
     : [];
@@ -132,7 +132,7 @@ export async function cartView(opts: { loyaltyPoints?: number } = {}) {
     couponError: couponError ?? (cart?.couponCode && !pricing.appliedCoupon ? pricing.messages[0] ?? null : null),
     items: valid.map((i) => ({
       variantId: i.variantId, productId: i.variant.productId, slug: i.variant.product.slug, name: i.variant.product.name,
-      variantName: i.variant.name, sku: i.variant.sku, image: i.variant.product.images[0]?.media.url ?? null,
+      variantName: i.variant.name, sku: i.variant.sku, category: i.variant.product.category?.name ?? null, image: i.variant.product.images[0]?.media.url ?? null,
       imageAlt: i.variant.product.images[0]?.alt ?? i.variant.product.name,
       unitKurus: i.variant.salePriceKurus ?? i.variant.priceKurus, listKurus: i.variant.salePriceKurus != null && i.variant.salePriceKurus < i.variant.priceKurus ? i.variant.priceKurus : null, quantity: Math.min(i.quantity, available(i.variant)), max: Math.min(20, available(i.variant)),
     })),

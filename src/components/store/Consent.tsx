@@ -19,7 +19,7 @@ function readConsent(version: string, reconsentDays: number): Consent | null {
   } catch { return null; }
 }
 
-declare global { interface Window { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void; __lvGtm?: boolean; __lvGtag?: boolean } }
+declare global { interface Window { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void; __lvGtm?: boolean; __lvGa4?: string; __lvAds?: string; __lvTagsReady?: boolean; __lvQ?: [string, Record<string, unknown>][]; __lvFlush?: () => void } }
 
 /** Çerez bandı + tercih diyaloğu + karşılama pop-up'ı (aynı anda açılmaz) + izne bağlı analitik. */
 export function ConsentAndWelcome({ version, reconsentDays, welcome, ga4Id, gtmId, adsId = "" }: { version: string; reconsentDays: number; welcome: WelcomeConfig; ga4Id: string; gtmId: string; adsId?: string }) {
@@ -130,30 +130,58 @@ export function ConsentAndWelcome({ version, reconsentDays, welcome, ga4Id, gtmI
         ) : null}
       </dialog>
 
-      {/* Analitik/pazarlama etiketleri yalnızca açık rıza ile yüklenir. GA4 analitik rızasıyla, Google Ads pazarlama rızasıyla. */}
+      {/* Google etiketleri: yalnızca açık rıza ile ve TEK betik içinde sırayla yüklenir:
+          1) Consent Mode v2 varsayılanları  2) gtag('js') + GA4/Ads yapılandırması  3) gtag.js (bir kez)  4) GTM  5) bekleyen olaylar.
+          Böylece yapılandırma her zaman olaylardan önce çalışır; olaylar kuyruktan sırayla gönderilir (ertelenen isabet olmaz). */}
       {consent && (consent.analytics || consent.marketing) && (ga4Id || adsId || gtmId) ? (
-        <Script id="lv-consent-default" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=window.gtag||gtag;gtag('consent','default',{analytics_storage:'${consent.analytics ? "granted" : "denied"}',ad_storage:'${consent.marketing ? "granted" : "denied"}',ad_user_data:'${consent.marketing ? "granted" : "denied"}',ad_personalization:'${consent.marketing ? "granted" : "denied"}'});gtag('js',new Date());window.__lvGtag=${(consent.analytics && ga4Id) || (consent.marketing && adsId) ? "true" : "false"};${consent.analytics && ga4Id ? `gtag('config',${JSON.stringify(ga4Id)},{anonymize_ip:true});` : ""}${consent.marketing && adsId ? `gtag('config',${JSON.stringify(adsId)});` : ""}`}</Script>
-      ) : null}
-      {(consent?.analytics && ga4Id) || (consent?.marketing && adsId) ? (
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(consent?.analytics && ga4Id ? ga4Id : adsId)}`} strategy="afterInteractive" />
-      ) : null}
-      {consent?.analytics && gtmId ? (
-        <Script id="gtm" strategy="afterInteractive">{`window.__lvGtm=true;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`}</Script>
+        <Script id="lv-google-tags" strategy="afterInteractive">{tagLoader(consent, ga4Id, adsId, gtmId)}</Script>
       ) : null}
     </>
   );
 }
 
-/** GA4 e-ticaret olayı — yalnızca gtag yüklüyse (rıza verilmişse) gönderilir. PII gönderilmez. */
-export function trackEvent(name: "view_item" | "add_to_cart" | "begin_checkout" | "purchase" | "refund", params: Record<string, unknown>) {
-  if (typeof window === "undefined") return;
-  // Her olay TEK kez gönderilir: sitenin kendi GA4/Ads etiketi (gtag.js) yüklüyse gtag ile (GTM de bu olayı görür);
-  // yalnızca GTM varsa standart GA4 e-ticaret dataLayer biçimiyle. İkisi birden gönderilirse olay iki kez sayılır.
-  if (window.__lvGtag && window.gtag) window.gtag("event", name, params);
+export type GaEvent = "view_item_list" | "select_item" | "view_item" | "add_to_cart" | "remove_from_cart" | "view_cart" | "begin_checkout" | "add_shipping_info" | "add_payment_info" | "purchase" | "refund";
+
+function send(name: GaEvent, params: Record<string, unknown>) {
+  // Her olay TEK yoldan gider: sitenin GA4 etiketi varsa gtag (yalnızca GA4 hedefine, Ads'e e-ticaret olayı gitmez);
+  // yalnızca GTM kuruluysa standart GA4 e-ticaret dataLayer biçimi. İkisi birden gönderilmez (mükerrer sayım olmaz).
+  if (window.__lvGa4 && window.gtag) window.gtag("event", name, { ...params, send_to: window.__lvGa4 });
   else if (window.__lvGtm && window.dataLayer) { window.dataLayer.push({ ecommerce: null }); window.dataLayer.push({ event: name, ecommerce: params }); }
+}
+
+/** GA4 e-ticaret olayı — yalnızca analitik rızası varsa. Etiketler henüz yüklenmediyse kuyruğa alınır ve yapılandırmadan sonra gönderilir. PII gönderilmez. */
+export function trackEvent(name: GaEvent, params: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  if (window.__lvTagsReady) { send(name, params); return; }
+  const q = (window.__lvQ ??= []);
+  if (q.length < 30) q.push([name, params]);
+}
+
+if (typeof window !== "undefined") {
+  window.__lvFlush = () => { const q = window.__lvQ ?? []; window.__lvQ = []; for (const [n, p] of q) send(n as GaEvent, p); };
+}
+
+function tagLoader(c: Consent, ga4Id: string, adsId: string, gtmId: string) {
+  const ga = c.analytics && /^G-[A-Z0-9]+$/i.test(ga4Id) ? ga4Id : "";
+  const ads = c.marketing && /^AW-\d+$/i.test(adsId) ? adsId : "";
+  const gtm = c.analytics && /^GTM-[A-Z0-9]+$/i.test(gtmId) ? gtmId : "";
+  const v = (b: boolean) => (b ? "'granted'" : "'denied'");
+  return [
+    "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;",
+    `gtag('consent','default',{analytics_storage:${v(c.analytics)},ad_storage:${v(c.marketing)},ad_user_data:${v(c.marketing)},ad_personalization:${v(c.marketing)}});`,
+    c.marketing ? "" : "gtag('set','ads_data_redaction',true);",
+    "gtag('js',new Date());",
+    ga ? `gtag('config',${JSON.stringify(ga)},{anonymize_ip:true});window.__lvGa4=${JSON.stringify(ga)};` : "",
+    ads ? `gtag('config',${JSON.stringify(ads)});window.__lvAds=${JSON.stringify(ads)};` : "",
+    ga || ads ? `(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${JSON.stringify(ga || ads)});document.head.appendChild(s)})();` : "",
+    gtm ? `window.__lvGtm=true;(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer',${JSON.stringify(gtm)});` : "",
+    "window.__lvTagsReady=true;if(window.__lvFlush)window.__lvFlush();window.dispatchEvent(new Event('lv:tags-ready'));",
+  ].join("");
 }
 
 /** Google Ads satın alma dönüşümü (tarayıcı) — yalnızca pazarlama rızası ve dönüşüm kimliği/etiketi varsa. */
 export function trackAdsConversion(sendTo: string, params: { value: number; currency: string; transaction_id: string }) {
-  if (typeof window !== "undefined" && window.gtag && sendTo) window.gtag("event", "conversion", { send_to: sendTo, ...params });
+  if (typeof window === "undefined" || !sendTo) return;
+  const fire = () => { if (window.__lvAds && window.gtag) window.gtag("event", "conversion", { send_to: sendTo, ...params }); };
+  if (window.__lvTagsReady) fire(); else window.addEventListener("lv:tags-ready", fire, { once: true });
 }

@@ -455,6 +455,7 @@ model Order {
   gclid           String?
   gaClientId      String?
   ga4SentAt       DateTime?
+  webConversionAt DateTime? // tarayıcı purchase + Google Ads dönüşümü bir kez basıldı (yenileme/tekrar ziyarette tekrar gönderilmez)
   placedAt        DateTime           @default(now())
   paidAt          DateTime?
   deliveredAt     DateTime?

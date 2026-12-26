@@ -21,18 +21,19 @@ const env = () => process.env.APP_ENV ?? "development";
 
 function csp(path = "") {
   const dev = process.env.NODE_ENV !== "production";
-  // Google'ın "CSP ile Google etiketi" kılavuzundaki alan adları + Tag Assistant önizleme modu
-  const ga = "https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://tagassistant.google.com";
-  // Google Ads dönüşüm etiketi (yalnızca pazarlama çerez onayıyla yüklenir) — Google'ın CSP kılavuzundaki alan adları
-  const ads = "https://www.googleadservices.com https://*.g.doubleclick.net https://*.doubleclick.net https://www.google.com https://google.com https://*.google.com https://www.google.com.tr https://pagead2.googlesyndication.com https://www.gstatic.com";
+  // Kaynak: https://developers.google.com/tag-platform/security/guides/csp
+  // GA4 (Ads özellikleriyle) + Google Ads dönüşüm/yeniden pazarlama + Tag Manager önizleme modu. Türkiye TLD'si: google.com.tr
+  const gScript = "https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://tagmanager.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://googleads.g.doubleclick.net https://google.com https://pagead2.googlesyndication.com";
+  const gConnect = "https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.google.com.tr https://*.g.doubleclick.net https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.com.tr https://ad.doubleclick.net https://*.analytics.google.com https://google.com";
+  // (Önceki izinler korunur: *.analytics.google.com GA4 bölgesel toplama uç noktası, google.com)
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} ${ga} ${ads}`,
-    "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://fonts.googleapis.com",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} ${gScript}`,
+    "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com",
     `img-src 'self' data: blob: https:`,
     "font-src 'self' data: https://fonts.gstatic.com",
-    `connect-src 'self' ${ga} ${ads}${dev ? " ws:" : ""}`,
-    "frame-src 'self' https://www.paytr.com https://*.iyzipay.com https://td.doubleclick.net https://*.doubleclick.net https://*.googletagmanager.com https://tagassistant.google.com https://www.google.com",
+    `connect-src 'self' ${gConnect}${dev ? " ws:" : ""}`,
+    "frame-src 'self' https://www.paytr.com https://*.iyzipay.com https://td.doubleclick.net https://www.googletagmanager.com",
     "form-action 'self' https://*.iyzipay.com https://www.paytr.com",
     // E-posta önizlemeleri yalnızca kendi yönetim panelimizde çerçeve içinde gösterilebilir
     path.endsWith("-onizleme") ? "frame-ancestors 'self'" : "frame-ancestors 'none'",

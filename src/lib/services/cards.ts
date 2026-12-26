@@ -7,7 +7,7 @@ export function toCard(p: ProductCardData): CardProduct {
   return {
     id: p.id, slug: p.slug, name: p.name, category: p.category?.name ?? null,
     image: p.images[0]?.media.url ?? null, imageAlt: p.images[0]?.alt ?? p.name,
-    priceKurus: price.current, originalKurus: price.original, variantId: v?.id ?? null,
+    priceKurus: price.current, originalKurus: price.original, variantId: v?.id ?? null, sku: v?.sku ?? null, variantName: v?.name ?? null,
     inStock: p.variants.some((x) => available(x) > 0), rating: p.rating,
   };
 }

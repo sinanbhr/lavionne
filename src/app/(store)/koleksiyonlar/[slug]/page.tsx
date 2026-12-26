@@ -37,7 +37,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
       <Breadcrumb items={[{ name: "Ana sayfa", href: "/" }, { name: "Ürünler", href: "/urunler" }, { name: c.name }]} />
       <section className="section shop" style={{ paddingTop: 12 }}>
         <div className="section-head"><div><div className="eyebrow">KOLEKSİYON</div><h1>{c.name}</h1>{c.description ? <p className="muted" style={{ maxWidth: 620 }}>{c.description}</p> : null}</div></div>
-        <Listing basePath={path} items={res.items} page={res.page} pages={res.pages} total={res.total} sort={sp.sirala ?? ""} categories={categories} activeCategory={c.slug} promos={promos} />
+        <Listing basePath={path} items={res.items} page={res.page} pages={res.pages} total={res.total} sort={sp.sirala ?? ""} categories={categories} activeCategory={c.slug} promos={promos} list={{ id: `koleksiyon-${c.slug}`, name: c.name }} />
       </section>
     </div>
   );

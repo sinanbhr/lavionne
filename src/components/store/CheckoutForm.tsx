@@ -6,6 +6,7 @@ import { api } from "./api";
 import { useStore } from "./StoreProvider";
 import { CartLines, CrossSell, type CartData } from "./Drawer";
 import { trackEvent } from "./Consent";
+import { cartGaItem, tl } from "./ga";
 
 type Addr = { id: string; title: string; fullName: string; phone: string; city: string; district: string; line: string; postalCode: string };
 
@@ -39,7 +40,10 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
     if (timer.current) clearTimeout(timer.current);
     if (now) setPoints(v); else timer.current = setTimeout(() => setPoints(v), 250);
   }
+  const cartRef = useRef<CartData | null>(null);
+  const infoSent = useRef(false);
   function onCart(d: CartData) {
+    cartRef.current = d;
     setLoyalty(d.loyalty);
     setUsedPts(d.pricing.loyaltyPointsUsed ?? 0);
     const cap = d.loyalty?.maxUsablePoints ?? 0;
@@ -66,7 +70,14 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
     if (Object.keys(errs).length) { toast(Object.values(errs)[0]!, "warning"); return; }
     setBusy(true);
     try {
-      trackEvent("begin_checkout", { currency: "TRY" });
+      // begin_checkout ödeme sayfası açılınca bir kez gider (CartLines). Gönderimde teslimat + ödeme bilgisi, sayfa başına bir kez.
+      const cd = cartRef.current;
+      if (cd && cd.items.length && !infoSent.current) {
+        infoSent.current = true;
+        const base = { currency: "TRY", value: tl(cd.pricing.subtotalKurus - cd.pricing.discountKurus), ...(cd.pricing.appliedCoupon ? { coupon: cd.pricing.appliedCoupon } : {}), items: cd.items.map((l) => cartGaItem(l, l.quantity, cd.pricing.appliedCoupon)) };
+        trackEvent("add_shipping_info", { ...base, shipping_tier: "Standart kargo" });
+        trackEvent("add_payment_info", { ...base, payment_type: "Kredi / banka kartı" });
+      }
       const r = await api<{ redirectUrl?: string; orderNumber: string }>("/api/checkout", {
         body: { idempotencyKey: idem, shippingAddress: shipping, saveAddress: !chosen && f.get("saveAddress") === "on", billing, loyaltyPoints: usedPts, note: g("note"), agree: true },
       });
@@ -133,7 +144,7 @@ export function CheckoutForm({ customer, addresses, legal, loyaltyBalance }: { c
       </div>
       <aside className="lv-summary lv-card">
         <h2>Sipariş özeti</h2>
-        <div className="drawer-content" style={{ padding: 0 }}><CartLines compact points={points} onChange={onCart} /></div>
+        <div className="drawer-content" style={{ padding: 0 }}><CartLines compact points={points} onChange={onCart} track="begin_checkout" /></div>
         {loyaltyBalance > 0 && loyalty ? (
           <div className="lv-circle">
             <div className="lv-circle-head">

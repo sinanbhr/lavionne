@@ -1,4 +1,7 @@
 "use client";
+import { trackEvent } from "./Consent";
+import { cartGaItem, tl } from "./ga";
+import type { CartData } from "./Drawer";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DrawerType, ToastKind } from "./types";
 import { api } from "./api";
@@ -50,8 +53,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(async (variantId: string, qty = 1) => {
     try {
-      const r = await api<{ count: number }>("/api/cart", { body: { variantId, quantity: qty, mode: "add" } });
+      const r = await api<CartData>("/api/cart", { body: { variantId, quantity: qty, mode: "add", full: true } });
       setCartCount(r.count);
+      // add_to_cart: yalnızca sunucu ekledikten sonra, sunucudaki gerçek ürün/fiyat bilgisiyle ve eklenen adet kadar
+      const line = r.items.find((i) => i.variantId === variantId);
+      if (line) trackEvent("add_to_cart", { currency: "TRY", value: tl(line.unitKurus * qty), items: [cartGaItem(line, qty)] });
       setCartVersion((v) => v + 1);
       toast("Sepetinize eklendi", "success");
     } catch (e) {

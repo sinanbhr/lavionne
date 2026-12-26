@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getSetting } from "@/lib/settings";
 import { bestSellers, featuredProducts, listProducts } from "@/lib/services/catalog";
 import { toCard } from "@/lib/services/cards";
-import { ProductCard } from "@/components/store/ProductCard";
+import { TrackedCards } from "@/components/store/ItemList";
 import { NewsletterForm } from "@/components/store/Newsletter";
 import { currentTheme } from "@/lib/themes";
 import { heroTexts } from "@/lib/home-hero";
@@ -78,7 +78,7 @@ export default async function HomePage() {
               <div><div className="eyebrow">02 / Editörün seçkisi</div><h2 id="featuredTitle">{home?.featuredTitle ?? "Öne çıkanlar."}</h2></div>
               <Link className="textlink" href="/urunler">Tüm ürünler ↗︎</Link>
             </div>
-            <div className="products" id="featuredGrid">{featured.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
+            <div className="products" id="featuredGrid"><TrackedCards list={{ id: "anasayfa-one-cikanlar", name: "Ana sayfa · Öne çıkanlar" }} items={featured.map(toCard)} /></div>
           </section>
         ) : null}
 
@@ -92,7 +92,7 @@ export default async function HomePage() {
             {collections.map((c) => <Link className="filter" key={c.id} href={`/koleksiyonlar/${c.slug}`}>{c.name}</Link>)}
           </div>
           {all.items.length
-            ? <div className="products" id="products">{all.items.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
+            ? <div className="products" id="products"><TrackedCards list={{ id: "anasayfa-urunler", name: "Ana sayfa · Ürünler" }} items={all.items.map(toCard)} /></div>
             : <p className="lv-empty">Yakında yeni parçalar burada olacak.</p>}
         </section>
 
@@ -102,7 +102,7 @@ export default async function HomePage() {
               <div><div className="eyebrow">LAVIONNE / FAVORİLER</div><h2>En çok satanlar.</h2></div>
               <span className="muted small" id="bestPeriod">Son {home?.bestDays ?? 30} gün · teslim edilenler</span>
             </div>
-            <div className="products" id="bestGrid">{best.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}</div>
+            <div className="products" id="bestGrid"><TrackedCards list={{ id: "anasayfa-cok-satanlar", name: "Ana sayfa · Çok satanlar" }} items={best.map(toCard)} /></div>
           </section>
         ) : null}
       </div>

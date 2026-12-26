@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { trackEvent } from "./Consent";
+import { cartGaItem, tl } from "./ga";
 import { useStore } from "./StoreProvider";
 import { TrashIcon } from "./Sprite";
 import { api } from "./api";
@@ -63,7 +65,7 @@ export function Drawer() {
   );
 }
 
-type CartItem = { variantId: string; slug: string; name: string; variantName: string; image: string | null; imageAlt: string; unitKurus: number; listKurus?: number | null; quantity: number; max: number };
+type CartItem = { variantId: string; slug: string; name: string; variantName: string; sku?: string; category?: string | null; image: string | null; imageAlt: string; unitKurus: number; listKurus?: number | null; quantity: number; max: number };
 type CartData = {
   items: CartItem[]; count: number; couponCode: string | null; couponError: string | null; warnings: string[];
   pricing: { subtotalKurus: number; discountKurus: number; shippingKurus: number; taxKurus: number; totalKurus: number; appliedCoupon: string | null; loyaltyKurus: number; loyaltyPointsUsed: number };
@@ -103,7 +105,14 @@ export function CrossSell({ title = "Bunu alanlar bunları da aldı" }: { title?
   );
 }
 
-export function CartLines({ onChange, compact = false, points = 0 }: { onChange?: (d: CartData) => void; compact?: boolean; points?: number }) {
+/** view_cart / begin_checkout: sepetin tamamı, kuponla; sayfa/çekmece açılışı başına bir kez */
+function trackCart(name: "view_cart" | "begin_checkout", d: CartData) {
+  if (!d.items.length) return;
+  trackEvent(name, { currency: "TRY", value: tl(d.pricing.subtotalKurus - d.pricing.discountKurus), ...(d.pricing.appliedCoupon ? { coupon: d.pricing.appliedCoupon } : {}), items: d.items.map((l) => cartGaItem(l, l.quantity, d.pricing.appliedCoupon)) });
+}
+
+export function CartLines({ onChange, compact = false, points = 0, track }: { onChange?: (d: CartData) => void; compact?: boolean; points?: number; track?: "view_cart" | "begin_checkout" }) {
+  const tracked = useRef(false);
   const { setCartCount, toast, closeDrawer, cartVersion } = useStore();
   const [data, setData] = useState<CartData | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,14 +121,24 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
 
   const load = () => api<CartData>(`/api/cart${points > 0 ? `?puan=${points}` : ""}`);
   useEffect(() => {
-    load().then((d) => { setData(d); onChange?.(d); setCoupon(d.couponCode ?? ""); }).catch(() => setData(null));
+    load().then((d) => {
+      setData(d); onChange?.(d); setCoupon(d.couponCode ?? "");
+      if (track && !tracked.current) { tracked.current = true; trackCart(track, d); }
+    }).catch(() => setData(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartVersion, points]);
 
   async function update(variantId: string, quantity: number) {
     setBusy(true);
     try {
+      const before = data?.items.find((i) => i.variantId === variantId);
       let d = await api<CartData>("/api/cart", { body: { variantId, quantity, mode: "set", full: true } });
+      // Adet değişimi: artış → add_to_cart, azalış/kaldırma → remove_from_cart (yalnızca değişen adet kadar)
+      const after = d.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
+      if (before && after !== before.quantity) {
+        const diff = Math.abs(after - before.quantity);
+        trackEvent(after > before.quantity ? "add_to_cart" : "remove_from_cart", { currency: "TRY", value: tl(before.unitKurus * diff), items: [cartGaItem(before, diff)] });
+      }
       if (points > 0) d = await load();
       setData(d); setCartCount(d.count); onChange?.(d);
       if (quantity === 0) toast("Ürün sepetten kaldırıldı", "success");
@@ -207,7 +226,7 @@ export function CartLines({ onChange, compact = false, points = 0 }: { onChange?
   );
 }
 
-function CartPanel() { return <CartLines />; }
+function CartPanel() { return <CartLines track="view_cart" />; }
 
 type Hit = { id: string; slug: string; name: string; image: string | null; priceKurus: number };
 function SearchPanel() {

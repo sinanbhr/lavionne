@@ -10,7 +10,9 @@ import { getSetting } from "@/lib/settings";
 import { abs, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { Breadcrumb } from "@/components/store/Listing";
 import { JsonLd } from "@/components/store/JsonLd";
-import { ProductCard, Stars } from "@/components/store/ProductCard";
+import { Stars } from "@/components/store/ProductCard";
+import { TrackedCards } from "@/components/store/ItemList";
+import { gaItem } from "@/components/store/ga";
 import { AddToCart, FavoriteButton } from "@/components/store/AddToCart";
 import { TrackOnce } from "@/components/store/Analytics";
 
@@ -72,7 +74,7 @@ export default async function ProductPage({ params, searchParams }: { params: P;
   return (
     <div className="wrap lv-page">
       <JsonLd data={[productLd, breadcrumbLd(crumbs)]} />
-      <TrackOnce name="view_item" params={{ currency: "TRY", value: price.current / 100, items: [{ item_id: variant?.sku, item_name: p.name, item_category: p.category?.name, price: price.current / 100 }] }} />
+      <TrackOnce name="view_item" params={{ currency: "TRY", value: price.current / 100, items: [gaItem({ sku: variant?.sku, name: p.name, variant: variant?.name, category: p.category?.name, priceKurus: price.current })] }} />
       <Breadcrumb items={crumbs.map((c, i) => ({ name: c.name, href: i < crumbs.length - 1 ? c.path : undefined }))} />
       <div className="lv-pdp" style={{ marginTop: 18 }}>
         <ProductGallery name={p.name} images={p.images.map((im) => ({ id: im.id, url: im.media.url, alt: im.alt ?? p.name }))} />
@@ -127,7 +129,7 @@ export default async function ProductPage({ params, searchParams }: { params: P;
       {related.length ? (
         <section className="section">
           <div className="section-head"><div><div className="eyebrow">LAVIONNE SEÇKİSİ</div><h2>Bunları da sevebilirsiniz.</h2></div></div>
-          <div className="products">{related.map((r) => <ProductCard key={r.id} p={toCard(r)} />)}</div>
+          <div className="products"><TrackedCards list={{ id: "urun-benzer", name: "Benzer ürünler" }} items={related.map(toCard)} /></div>
         </section>
       ) : null}
     </div>
