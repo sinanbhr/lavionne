@@ -21,17 +21,18 @@ const env = () => process.env.APP_ENV ?? "development";
 
 function csp(path = "") {
   const dev = process.env.NODE_ENV !== "production";
-  const ga = "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
+  // Google'ın "CSP ile Google etiketi" kılavuzundaki alan adları + Tag Assistant önizleme modu
+  const ga = "https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://tagassistant.google.com";
   // Google Ads dönüşüm etiketi (yalnızca pazarlama çerez onayıyla yüklenir) — Google'ın CSP kılavuzundaki alan adları
-  const ads = "https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://google.com https://pagead2.googlesyndication.com";
+  const ads = "https://www.googleadservices.com https://*.g.doubleclick.net https://*.doubleclick.net https://www.google.com https://google.com https://*.google.com https://www.google.com.tr https://pagead2.googlesyndication.com https://www.gstatic.com";
   return [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} ${ga} ${ads}`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://fonts.googleapis.com",
     `img-src 'self' data: blob: https:`,
-    "font-src 'self' data:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src 'self' ${ga} ${ads}${dev ? " ws:" : ""}`,
-    "frame-src 'self' https://www.paytr.com https://*.iyzipay.com https://td.doubleclick.net https://www.googletagmanager.com",
+    "frame-src 'self' https://www.paytr.com https://*.iyzipay.com https://td.doubleclick.net https://*.doubleclick.net https://*.googletagmanager.com https://tagassistant.google.com https://www.google.com",
     "form-action 'self' https://*.iyzipay.com https://www.paytr.com",
     // E-posta önizlemeleri yalnızca kendi yönetim panelimizde çerçeve içinde gösterilebilir
     path.endsWith("-onizleme") ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
