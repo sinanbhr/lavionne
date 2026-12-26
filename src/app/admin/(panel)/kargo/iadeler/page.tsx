@@ -22,8 +22,8 @@ export default async function Returns({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.k === sp.durum) ?? TABS[0];
   const [list, counts, rules] = await Promise.all([
-    db.returnRequest.findMany({ where: tab.where as Prisma.ReturnRequestWhereInput, orderBy: { requestedAt: "desc" }, take: 200, include: { order: { select: { number: true, isTest: true, customer: { select: { name: true } } } } } }),
-    Promise.all(TABS.map((t) => db.returnRequest.count({ where: t.where as Prisma.ReturnRequestWhereInput }))),
+    db.returnRequest.findMany({ where: { ...(tab.where as Prisma.ReturnRequestWhereInput), order: { isTest: false } }, orderBy: { requestedAt: "desc" }, take: 200, include: { order: { select: { number: true, isTest: true, customer: { select: { name: true } } } } } }),
+    Promise.all(TABS.map((t) => db.returnRequest.count({ where: { ...(t.where as Prisma.ReturnRequestWhereInput), order: { isTest: false } } }))),
     getSetting("returns"),
   ]);
   const back = "/admin/kargo/iadeler";
@@ -38,7 +38,7 @@ export default async function Returns({ searchParams }: { searchParams: SP }) {
       <Panel title={tab.label}>
         <Table head={["Talep", "Sipariş", "Müşteri", "Tür / sebep", "Durum", "Tarih", ""]} rows={list.map((r) => [
           <strong key="n">{r.number}</strong>,
-          <>{r.order.number}{r.order.isTest ? <> <Pill>TEST</Pill></> : null}</>,
+          <>{r.order.number}</>,
           r.order.customer.name,
           <>{r.type === "EXCHANGE" ? "Değişim" : "İade"}<br /><small>{RETURN_REASONS[r.reason as keyof typeof RETURN_REASONS]?.label ?? r.reason}{r.usage === "USED" ? " · kullanılmış" : ""}</small></>,
           <><Pill key="s" tone={r.status === "RESOLVED" ? "ok" : r.status === "REJECTED" ? "bad" : undefined}>{RETURN_STATUS_LABEL[r.status]}</Pill>{r.decision ? <><br /><small>{DECISION_LABEL[r.decision]}{r.refundKurus ? ` · ${formatTRY(r.refundKurus)}` : ""}</small></> : null}{r.objection && !r.objectionReply ? <> <Pill tone="bad">İtiraz</Pill></> : null}</>,

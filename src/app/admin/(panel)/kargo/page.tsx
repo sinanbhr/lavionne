@@ -12,17 +12,17 @@ export default async function Shipping({ searchParams }: { searchParams: SP }) {
   await requireStaffPage("orders");
   const sp = await searchParams;
   const [toShip, inTransit, refunds, shipping, openReturns] = await Promise.all([
-    db.order.findMany({ where: { status: { in: ["PAID", "PREPARING"] } }, orderBy: { paidAt: "asc" }, include: { customer: true } }),
-    db.shipment.findMany({ where: { status: { in: ["LABEL_CREATED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "EXCEPTION"] } }, orderBy: { updatedAt: "desc" }, include: { order: true } }),
-    db.refund.findMany({ orderBy: { createdAt: "desc" }, take: 30, include: { order: true } }),
+    db.order.findMany({ where: { status: { in: ["PAID", "PREPARING"] }, isTest: false }, orderBy: { paidAt: "asc" }, include: { customer: true } }),
+    db.shipment.findMany({ where: { status: { in: ["LABEL_CREATED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "EXCEPTION"] }, order: { isTest: false } }, orderBy: { updatedAt: "desc" }, include: { order: true } }),
+    db.refund.findMany({ where: { order: { isTest: false } }, orderBy: { createdAt: "desc" }, take: 30, include: { order: true } }),
     getSetting("shipping"),
-    db.returnRequest.count({ where: { OR: [{ status: { in: ["REQUESTED", "APPROVED", "RECEIVED"] } }, { objection: { not: null }, objectionReply: null }] } }),
+    db.returnRequest.count({ where: { order: { isTest: false }, OR: [{ status: { in: ["REQUESTED", "APPROVED", "RECEIVED"] } }, { objection: { not: null }, objectionReply: null }] } }),
   ]);
   return (
     <>
       <AdminHeader title="Kargo ve iade" sp={sp} desc={`Kargo modu: ${shipping.carrier === "manual" ? "manuel takip (kargo API bilgisi bekleniyor)" : shipping.carrier} · Sabit ücret ${formatTRY(shipping.flatKurus)} · ${formatTRY(shipping.freeOverKurus)} üzeri ücretsiz`} />
       <Panel title="Kargoya hazırlanacak">
-        <Table head={["Sipariş", "Müşteri", "Tutar", "Durum", "İşlem"]} rows={toShip.map((o) => [<><strong>{o.number}</strong>{o.isTest ? <> <Pill>TEST</Pill></> : null}</>, o.customer.name, formatTRY(o.totalKurus), <Pill key="s">{ORDER_LABELS[o.status]}</Pill>, <Link key="l" className="mini" href={`/admin/siparisler/${o.id}`}>Kargola</Link>])} empty="Bekleyen gönderi yok." />
+        <Table head={["Sipariş", "Müşteri", "Tutar", "Durum", "İşlem"]} rows={toShip.map((o) => [<><strong>{o.number}</strong></>, o.customer.name, formatTRY(o.totalKurus), <Pill key="s">{ORDER_LABELS[o.status]}</Pill>, <Link key="l" className="mini" href={`/admin/siparisler/${o.id}`}>Kargola</Link>])} empty="Bekleyen gönderi yok." />
       </Panel>
       <Panel title="Yoldaki gönderiler">
         <Table head={["Sipariş", "Firma", "Takip no", "Durum", "İşlem"]} rows={inTransit.map((s) => [s.order.number, carrierName(s.carrier), s.trackingNo ?? "—", <Pill key="s" tone={s.status === "EXCEPTION" ? "bad" : undefined}>{SHIPMENT_LABELS[s.status]}</Pill>, <Link key="l" className="mini" href={`/admin/siparisler/${s.orderId}`}>Güncelle</Link>])} empty="Yolda gönderi yok." />
