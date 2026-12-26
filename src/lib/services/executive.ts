@@ -3,7 +3,9 @@ import { dashboard } from "./analytics";
 import { marketingReport, roasOf } from "./marketing-report";
 import { istDay } from "./date-range";
 
-const PAID_SQL = `('PAID','PREPARING','SHIPPED','DELIVERED','PARTIALLY_REFUNDED','REFUNDED')`;
+// Ödemesi alınmış siparişler; sonradan iptal edilen (iadesi yapılmış) siparişler de brüte girer, iade ayrıca düşülür.
+// Tüm sorgular ayrıca paidAt aralığı / paidAt IS NOT NULL ile süzülür, ödenmeden iptal olanlar girmez.
+const PAID_SQL = `('PAID','PREPARING','SHIPPED','DELIVERED','PARTIALLY_REFUNDED','REFUNDED','CANCELLED')`;
 
 /** Yüzde değişim; önceki dönem 0 ise null (sonsuz artış anlamsız). */
 export function pctChange(cur: number, prev: number): number | null {

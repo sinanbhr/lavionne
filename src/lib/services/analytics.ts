@@ -5,7 +5,8 @@ export async function dashboard(since: Date, until: Date, includeTest: boolean) 
   const base = { placedAt: { gte: since, lt: until }, ...(includeTest ? {} : { isTest: false }), isDemo: false };
   const paidStatuses = ["PAID", "PREPARING", "SHIPPED", "DELIVERED", "PARTIALLY_REFUNDED", "REFUNDED"] as const;
   const [paid, cancelled, refunds, pendingShip, lowStock, costRows, dailyRows] = await Promise.all([
-    db.order.aggregate({ where: { ...base, status: { in: [...paidStatuses] } }, _sum: { totalKurus: true, shippingKurus: true, taxKurus: true, discountKurus: true }, _count: { _all: true } }),
+    // Brüt: dönemde ödemesi alınmış TÜM siparişler (sonradan iptal/iade edilenler dahil); iadeler ayrıca düşülür → net doğru çıkar
+    db.order.aggregate({ where: { ...base, OR: [{ status: { in: [...paidStatuses] } }, { status: "CANCELLED", paidAt: { not: null } }] }, _sum: { totalKurus: true, shippingKurus: true, taxKurus: true, discountKurus: true }, _count: { _all: true } }),
     db.order.count({ where: { ...base, status: "CANCELLED", paidAt: { not: null } } }),
     db.refund.aggregate({ where: { createdAt: { gte: since, lt: until }, status: { not: "REJECTED" }, order: includeTest ? {} : { isTest: false } }, _sum: { amountKurus: true }, _count: { _all: true } }),
     db.order.count({ where: { status: { in: ["PAID", "PREPARING"] }, ...(includeTest ? {} : { isTest: false }) } }),

@@ -100,6 +100,21 @@ describe("sipariş ve ödeme", () => {
     expect((await db.coupon.findUniqueOrThrow({ where: { id: coupon.id } })).usedCount).toBe(0);
   });
 
+  it("ödendikten sonra iptal/iade edilen sipariş genel bakışta eksi net satış göstermez", async () => {
+    const { order, payment } = await paidOrder(5, 1);
+    const w = mockWebhook(payment.providerToken!, payment.conversationId, "SUCCESS");
+    await processWebhook("mock", w.headers, w.body);
+    await cancelOrder(order.id, null, "Müşteri vazgeçti");
+    const { dashboard } = await import("@/lib/services/analytics");
+    const d = await dashboard(new Date(Date.now() - 864e5), new Date(Date.now() + 864e5), true);
+    const refunded = (await db.refund.aggregate({ where: { orderId: order.id }, _sum: { amountKurus: true } }))._sum.amountKurus ?? 0;
+    expect(refunded).toBe(order.totalKurus);
+    expect(d.gross).toBe(order.totalKurus);
+    expect(d.refunded).toBe(order.totalKurus);
+    expect(d.net).toBe(0);
+    expect(d.cancelled).toBe(1);
+  });
+
   it("kupon kullanım limiti ödeme bekleyen siparişleri de sayar", async () => {
     await db.coupon.create({ data: { code: "TEK", kind: "AMOUNT", value: 1000, usageLimit: 1, perCustomer: null } });
     const pc = { code: "TEK", kind: "AMOUNT" as const, value: 1000, minCartKurus: 0, maxDiscountKurus: null, productIds: [], categoryIds: [], stackable: false };
